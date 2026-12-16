@@ -61,7 +61,12 @@ function imgHTML(p){
 function gradStyle(p){ return IMAGES[p.id] ? "" : `style="background:linear-gradient(135deg,${p.grad[0]},${p.grad[1]})"`; }
 
 function renderGrid(){
-  const ORDER=[1,5,6,4,2,3,7,8,9,10]; const list = [...PRODUCTS].sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id)).filter(p =>
+  const ORDER=[1,5,6,4,2,3,7,8,9,10];
+  const trend=p=>{const n=p.name.toLowerCase();let s=0;
+    if(ORDER.includes(p.id))s+=1000-ORDER.indexOf(p.id)*10;
+    [["hoodie",90],["jacket",85],["comforter",80],["kids",75],["sweater",70],["shawl",65],["cardigan",60],["poncho",55],["saree",50],["sharee",50],["panjabi",45],["trouser",40]].forEach(([k,v])=>{if(n.includes(k))s+=v});
+    s+=Math.max(0,30-p.price/60); return s};
+  const list = [...PRODUCTS].sort((a,b)=>trend(b)-trend(a)).filter(p =>
     (activeCat === "সব" || p.cat === activeCat) &&
     (p.name + " " + p.bn + " " + p.cat).toLowerCase().includes(query.toLowerCase()));
   $("#grid").innerHTML = list.map((p, i) => `
@@ -289,6 +294,7 @@ $("#coForm").addEventListener("submit", async e => {
     const r=await fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
     const d=await r.json();
     if(r.ok && d.success){
+      fetch("/api/log-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,order_number:d.data.order_number||d.data.id,items:Object.entries(cart).map(([id,q])=>({name:byId(+id).name,price:byId(+id).price,qty:q})),total:subtotal()+delivery(),at:new Date().toISOString()})}).catch(()=>{});
       toast("✅ অর্ডার হয়ে গেছে! অর্ডার নম্বর: "+(d.data.order_number||d.data.id));
       cart={}; saveCart(); renderCart(); closeOverlay("#checkoutOverlay");
     }else{
@@ -334,3 +340,52 @@ fetch("/api/catalog").then(r=>r.json()).then(d=>{
   });
   renderGrid();
 }).catch(()=>{});
+
+/* menu drawer */
+const openMenu=o=>{$("#menuDrawer").hidden=!o;$("#menuBackdrop").hidden=!o};
+$("#menuBtn").addEventListener("click",()=>openMenu(true));
+$("#menuClose").addEventListener("click",()=>openMenu(false));
+$("#menuBackdrop").addEventListener("click",()=>openMenu(false));
+document.querySelectorAll("[data-menu-cat]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();openMenu(false);setCat(el.dataset.menuCat);document.querySelector("#grid").scrollIntoView({behavior:"smooth"})}));
+$("#menuTrack").addEventListener("click",e=>{e.preventDefault();openMenu(false);const t=document.querySelector("[data-track]")||[...document.querySelectorAll("a")].find(x=>x.textContent.includes("ট্র্যাক"));if(t)t.click()});
+$("#menuChat").addEventListener("click",e=>{e.preventDefault();openMenu(false);openChat()});
+
+/* chat + voice assistant */
+let chatOpened=false;
+function openChat(){$("#chatBox").hidden=false;if(!chatOpened){chatOpened=true;botSay("আসসালামু আলাইকুম! আমি AhyMart সহায়ক 🤖\nকোন পণ্যের দাম জানতে চান? লিখুন অথবা 🎤 চেপে মুখে বলুন।")}}
+$("#chatFab").addEventListener("click",()=>{$("#chatBox").hidden?openChat():$("#chatBox").hidden=true});
+$("#chatClose").addEventListener("click",()=>$("#chatBox").hidden=true);
+function addMsg(t,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=t;$("#chatMsgs").appendChild(d);$("#chatMsgs").scrollTop=1e9}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/[🤖🛍️❄️✅💰🚚🛒🎤💬]/g,""));u.lang="bn-BD";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function botSay(t,voice){addMsg(t,false);if(voice)speak(t)}
+function answer(q){
+  const s=q.toLowerCase();
+  const hits=PRODUCTS.filter(p=>(p.name+" "+p.bn).toLowerCase().split(/\s+/).some(w=>w.length>3&&s.includes(w.toLowerCase()))).slice(0,4);
+  if(/ডেলিভারি|delivery|চার্জ/.test(s))return "🚚 ডেলিভারি চার্জ: ঢাকার ভিতরে ৳70, ঢাকার বাইরে ৳120। সাধারণত ২–৫ দিনে পৌঁছে যায়। ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন।";
+  if(/অর্ডার|order|কিনবো|কিনতে/.test(s))return "🛒 অর্ডার করা সহজ:\n১) পছন্দের পণ্যে 'অর্ডার করুন' চাপুন\n২) নাম, মোবাইল, জেলা, থানা ও ঠিকানা দিন\n৩) 'অর্ডার করুন' চাপলেই হয়ে যাবে\nটাকা ডেলিভারির সময় দিলেই হবে (ক্যাশ অন ডেলিভারি)।";
+  if(/পেমেন্ট|বিকাশ|নগদ|টাকা/.test(s))return "💰 পেমেন্ট ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে ডেলিভারি ম্যানকে টাকা দিন। বিকাশ/নগদ/রকেটও আছে।";
+  if(/ট্র্যাক|track|কোথায়/.test(s))return "📦 অর্ডার ট্র্যাক করতে পেজের নিচে 'অর্ডার ট্র্যাক করুন'-এ অর্ডার নম্বর ও মোবাইল নম্বর দিন।";
+  if(/ফেরত|রিটার্ন|return/.test(s))return "↩️ পণ্য ক্ষতিগ্রস্ত/ভুল হলে ৭ দিনের মধ্যে ভিডিও প্রমাণসহ জানালে বদলে দেওয়া/ফেরত হয়।";
+  if(hits.length)return hits.map(p=>"• "+p.name+" — "+fmt(p.price)+" (আগের দাম "+fmt(p.old)+")").join("\n")+"\nঅর্ডার করতে পণ্যটিতে 'অর্ডার করুন' চাপুন।";
+  if(/দাম|price|কত/.test(s)){const top=[...PRODUCTS].slice(0,5);return "💰 জনপ্রিয় পণ্যের দাম:\n"+top.map(p=>"• "+p.name+" — "+fmt(p.price)).join("\n")+"\nকোন পণ্যের দাম জানতে চান, নামটা বলুন।"}
+  if(/সালাম|হ্যালো|hello|hi/.test(s))return "ওয়ালাইকুম আসসালাম! 😊 কোন পণ্য খুঁজছেন? কমফোর্টার, হুডি, শাল, শাড়ি — নাম বললেই দাম জানিয়ে দিচ্ছি।";
+  return "বুঝতে পারলাম না 😅 পণ্যের নাম বলুন (যেমন: কমফোর্টার, হুডি, শাড়ি), অথবা 'ডেলিভারি' / 'অর্ডার কিভাবে' জিজ্ঞেস করুন। মানুষের সাথে কথা বলতে মেসেঞ্জারে মেসেজ করুন।";
+}
+function sendChat(voice){
+  const inp=$("#chatInput"),q=inp.value.trim();if(!q)return;
+  addMsg(q,true);inp.value="";
+  setTimeout(()=>botSay(answer(q),voice),350);
+}
+$("#chatSend").addEventListener("click",()=>sendChat(false));
+$("#chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat(false)});
+document.querySelectorAll(".chat-quick button").forEach(b=>b.addEventListener("click",()=>{$("#chatInput").value=b.dataset.q;sendChat(false)}));
+$("#voiceBtn").addEventListener("click",()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){botSay("দুঃখিত, এই ব্রাউজারে ভয়েস সাপোর্ট নেই। Chrome ব্রাউজারে চেষ্টা করুন, অথবা লিখে পাঠান।");return}
+  const r=new SR();r.lang="bn-BD";r.interimResults=false;
+  const btn=$("#voiceBtn");btn.classList.add("listening");btn.textContent="🔴";
+  r.onresult=e=>{$("#chatInput").value=e.results[0][0].transcript;sendChat(true)};
+  r.onend=()=>{btn.classList.remove("listening");btn.textContent="🎤"};
+  r.onerror=()=>{btn.classList.remove("listening");btn.textContent="🎤";botSay("শুনতে পাইনি 😅 আবার 🎤 চেপে বলুন।")};
+  r.start();
+});

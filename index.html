@@ -44,6 +44,7 @@
       <span class="cart-label">কার্ট</span>
       <span class="cart-count" id="cartCount">0</span>
     </button>
+    <button class="menu-btn" id="menuBtn" aria-label="মেনু খুলুন">☰</button>
   </div>
 </header>
 
@@ -210,5 +211,37 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="app.js"></script>
+
+<div class="menu-drawer" id="menuDrawer" hidden>
+  <div class="menu-head"><strong>Ahy<em>Mart</em></strong><button id="menuClose" aria-label="বন্ধ করুন">✕</button></div>
+  <nav>
+    <a href="#" data-menu-cat="সব">🛍️ সব পণ্য</a>
+    <a href="#" data-menu-cat="শীতের পোশাক">❄️ শীতের পোশাক</a>
+    <a href="#" data-menu-cat="হোম ও লিভিং">🏠 হোম ও লিভিং</a>
+    <a href="#" data-menu-cat="ফ্যাশন">👗 ফ্যাশন</a>
+    <a href="#" id="menuTrack">📦 অর্ডার ট্র্যাক করুন</a>
+    <a href="#" id="menuChat">💬 চ্যাট করুন (ভয়েসসহ)</a>
+    <a href="https://m.me/61597784124546" target="_blank" rel="noopener">💙 মেসেঞ্জার</a>
+    <a href="mailto:support@ahymart.com">✉️ support@ahymart.com</a>
+  </nav>
+  <p class="menu-foot">সারাদেশে ক্যাশ অন ডেলিভারি<br>ঢাকায় ৳70 • ঢাকার বাইরে ৳120</p>
+</div>
+<div class="menu-backdrop" id="menuBackdrop" hidden></div>
+
+<button class="chat-fab" id="chatFab" aria-label="চ্যাট খুলুন">💬</button>
+<div class="chat-box" id="chatBox" hidden>
+  <div class="chat-head"><strong>🤖 AhyMart সহায়ক</strong><button id="chatClose" aria-label="বন্ধ করুন">✕</button></div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="chat-quick">
+    <button data-q="দাম কত">💰 দাম জানুন</button>
+    <button data-q="ডেলিভারি চার্জ কত">🚚 ডেলিভারি</button>
+    <button data-q="কিভাবে অর্ডার করবো">🛒 অর্ডার কিভাবে</button>
+  </div>
+  <div class="chat-in">
+    <button id="voiceBtn" aria-label="ভয়েসে বলুন">🎤</button>
+    <input id="chatInput" type="text" placeholder="লিখুন বা 🎤 চেপে বলুন…">
+    <button id="chatSend">পাঠান</button>
+  </div>
+</div>
 </body>
 </html>
