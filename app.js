@@ -274,7 +274,7 @@ $("#coForm").addEventListener("submit", async e => {
     const r=await fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
     const d=await r.json();
     if(r.ok && d.success){
-      fetch("/api/log-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,order_number:d.data.order_number||d.data.id,items:Object.entries(cart).map(([id,q])=>({name:byId(+id).name,price:byId(+id).price,qty:q})),total:subtotal()+delivery(),at:new Date().toISOString()})}).catch(()=>{});
+      fetch("/api/log-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,order_number:d.data.order_number||d.data.id,items:Object.entries(cart).map(([id,q])=>({name:byId(+id).name,price:byId(+id).price,qty:q})),total:subtotal()+delivery(),user_email:(window.__ahymartUser&&window.__ahymartUser.email)||'',user_id:(window.__ahymartUser&&window.__ahymartUser.id)||'',at:new Date().toISOString()})}).catch(()=>{});
       toast("✅ অর্ডার হয়ে গেছে! অর্ডার নম্বর: "+(d.data.order_number||d.data.id));
       cart={}; saveCart(); renderCart(); closeOverlay("#checkoutOverlay");
     }else{
@@ -363,3 +363,90 @@ document.addEventListener("click",e=>{if(!$("#menuDrawer").hidden&&!e.target.clo
 window.toggleMenu=function(e){e.stopPropagation();openMenu($("#menuDrawer").hidden)};
 window.closeMenu=function(){openMenu(false)};
 window.toggleChat=function(e){e.stopPropagation();$("#chatBox").hidden?openChat():$("#chatBox").hidden=true};
+
+/* ===== Supabase Auth (user accounts) ===== */
+const SUPABASE_URL="https://fungoqxjvmcpfqokqgaa.supabase.co";
+const SUPABASE_KEY="sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk";
+let sb=null, authMode="login";
+try{ if(window.supabase) sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
+function authErrBn(m){
+  m=(m||"").toLowerCase();
+  if(m.includes("invalid login"))return "ইমেইল বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।";
+  if(m.includes("already registered")||m.includes("already exists"))return "এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন।";
+  if(m.includes("password"))return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+  if(m.includes("email not confirmed")||m.includes("not confirmed"))return "ইমেইল নিশ্চিত করা হয়নি। ইনবক্সে পাঠানো লিংকে ক্লিক করুন।";
+  if(m.includes("valid email")||m.includes("invalid email"))return "সঠিক ইমেইল দিন।";
+  if(m.includes("rate")||m.includes("too many"))return "অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।";
+  return "সমস্যা হয়েছে, আবার চেষ্টা করুন।";
+}
+function setAuthMode(mode){
+  authMode=mode;
+  $("#tabLogin").classList.toggle("active",mode==="login");
+  $("#tabSignup").classList.toggle("active",mode==="signup");
+  $("#authNameWrap").hidden=mode!=="signup";
+  $("#authSubmit").textContent=mode==="signup"?"অ্যাকাউন্ট তৈরি করুন":"লগইন করুন";
+  $("#authPassword").autocomplete=mode==="signup"?"new-password":"current-password";
+  $("#authError").hidden=true; $("#authOk").hidden=true;
+}
+function renderAuth(user){
+  window.__ahymartUser=user||null;
+  const name=user&&((user.user_metadata&&user.user_metadata.full_name)||"");
+  $("#accountLabel").textContent=user?(name?name.split(" ")[0]:"অ্যাকাউন্ট"):"লগইন";
+  $("#authGuest").hidden=!!user;
+  $("#authUser").hidden=!user;
+  if(user){
+    $("#authUserName").textContent=name||"-";
+    $("#authUserEmail").textContent=user.email||"-";
+    if(name&&!$("#coName").value)$("#coName").value=name;
+  }
+}
+function openAuth(){ openOverlay("#authOverlay"); }
+$("#accountBtn").addEventListener("click",openAuth);
+$("#authClose").addEventListener("click",()=>closeOverlay("#authOverlay"));
+$("#tabLogin").addEventListener("click",()=>setAuthMode("login"));
+$("#tabSignup").addEventListener("click",()=>setAuthMode("signup"));
+const menuAcc=$("#menuAccount");
+if(menuAcc)menuAcc.addEventListener("click",e=>{e.preventDefault();openMenu(false);openAuth();});
+$("#authForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const err=$("#authError"),ok=$("#authOk"),btn=$("#authSubmit");
+  err.hidden=true; ok.hidden=true;
+  if(!sb){err.textContent="নেটওয়ার্ক সমস্যা, পেজ রিফ্রেশ করে আবার চেষ্টা করুন।";err.hidden=false;return;}
+  const email=$("#authEmail").value.trim(),password=$("#authPassword").value,name=$("#authName").value.trim();
+  if(authMode==="signup"&&name.length<3){err.textContent="আপনার নাম লিখুন।";err.hidden=false;return;}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent="সঠিক ইমেইল দিন।";err.hidden=false;return;}
+  if(password.length<6){err.textContent="পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";err.hidden=false;return;}
+  btn.disabled=true; btn.textContent="⏳ অপেক্ষা করুন...";
+  try{
+    if(authMode==="signup"){
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin}});
+      if(error)throw error;
+      if(data.session){toast("✅ অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম "+name.split(" ")[0]);closeOverlay("#authOverlay");}
+      else{ok.textContent="✅ অ্যাকাউন্ট তৈরি হয়েছে! ইমেইলে নিশ্চিতকরণ লিংক পাঠানো হয়েছে — ইনবক্স চেক করে লিংকে ক্লিক করুন, তারপর লগইন করুন।";ok.hidden=false;setAuthMode("login");}
+    }else{
+      const {data,error}=await sb.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      toast("✅ লগইন হয়েছে! স্বাগতম।");
+      closeOverlay("#authOverlay");
+    }
+  }catch(ex){err.textContent=authErrBn(ex&&ex.message);err.hidden=false;}
+  btn.disabled=false; btn.textContent=authMode==="signup"?"অ্যাকাউন্ট তৈরি করুন":"লগইন করুন";
+});
+$("#authForgot").addEventListener("click",async()=>{
+  const email=$("#authEmail").value.trim(),err=$("#authError"),ok=$("#authOk");
+  err.hidden=true;ok.hidden=true;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent="আগে উপরে আপনার ইমেইল লিখুন।";err.hidden=false;return;}
+  if(!sb)return;
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
+  if(error){err.textContent=authErrBn(error.message);err.hidden=false;}
+  else{ok.textContent="📧 পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে। ইনবক্স চেক করুন।";ok.hidden=false;}
+});
+$("#authLogout").addEventListener("click",async()=>{
+  if(sb)await sb.auth.signOut();
+  renderAuth(null); closeOverlay("#authOverlay"); toast("লগআউট হয়েছে। আবার আসবেন! 👋");
+});
+$("#authTrack").addEventListener("click",()=>openOverlay("#trackOverlay"));
+if(sb){
+  sb.auth.getSession().then(({data})=>renderAuth(data.session?data.session.user:null));
+  sb.auth.onAuthStateChange((event,session)=>renderAuth(session?session.user:null));
+}
