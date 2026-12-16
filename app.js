@@ -1,0 +1,249 @@
+"use strict";
+/* AhyMart storefront — pure vanilla JS.
+   Real product photos: drop files into assets/ and set the path in IMAGES below,
+   e.g. 1: "assets/comforter.jpg". Empty string = styled gradient placeholder. */
+const IMAGES = {1:"",2:"",3:"",4:"",5:"",6:"",7:"",8:"",9:"",10:""};
+
+const MESSENGER = "https://m.me/61597784124546";
+
+const PRODUCTS = [
+  {id:1, name:"Premium Twill Comforter", bn:"প্রিমিয়াম টুইল কমফোর্টার", price:1890, old:2200, cat:"হোম ও লিভিং", grad:["#1d3f7d","#ff7a00"], icon:"bed",
+   desc:"শীতের রাতে উষ্ণ ও আরামদায়ক ঘুমের জন্য প্রিমিয়াম টুইল কমফোর্টার। নরম, হালকা অথচ যথেষ্ট গরম — কিং সাইজ।"},
+  {id:2, name:"5 Pcs Comforter Set", bn:"৫ পিস কমফোর্টার সেট", price:2990, old:3400, cat:"হোম ও লিভিং", grad:["#0a1f44","#b3540a"], icon:"bed",
+   desc:"কমফোর্টার, বেডশিট ও বালিশের কভারসহ সম্পূর্ণ ৫ পিস সেট। শোবার ঘরে প্রিমিয়াম লুক আর সর্বোচ্চ আরাম।"},
+  {id:3, name:"AC Katha (এসি কাঁথা)", bn:"এসি কাঁথা", price:1790, old:2000, cat:"হোম ও লিভিং", grad:["#14532d","#0e9f5a"], icon:"bed",
+   desc:"এসি রুমের জন্য পারফেক্ট হালকা ও নরম এসি কাঁথা। সারা বছর ব্যবহারযোগ্য, সহজে ধোয়া যায়।"},
+  {id:4, name:"Panel Cotton Bedsheet", bn:"প্যানেল কটন বেডশিট", price:990, old:1200, cat:"হোম ও লিভিং", grad:["#6d28d9","#db2777"], icon:"bed",
+   desc:"১০০% সুতি প্যানেল বেডশিট — নরম, টেকসই ও রং ওঠে না। বালিশের কভারসহ।"},
+  {id:5, name:"Premium Winter Poncho", bn:"প্রিমিয়াম উইন্টার পঞ্চো", price:690, old:800, cat:"ফ্যাশন", grad:["#9a3412","#f59e0b"], icon:"shirt",
+   desc:"শীতে স্টাইলিশ ও উষ্ণ প্রিমিয়াম পঞ্চো। ফ্রি সাইজ, সব ধরনের পোশাকের সাথে মানানসই।"},
+  {id:6, name:"Viscose Cotton Shawl", bn:"ভিসকোস কটন শাল", price:790, old:900, cat:"ফ্যাশন", grad:["#7c2d12","#ea580c"], icon:"shirt",
+   desc:"নরম ভিসকোস কটন শাল — শীতের সন্ধ্যায় উষ্ণতা আর আভিজাত্য একসাথে।"},
+  {id:7, name:"Bahari Tant Saree", bn:"বাহারি তাঁত শাড়ি", price:1090, old:1300, cat:"ফ্যাশন", grad:["#831843","#e11d48"], icon:"shirt",
+   desc:"ঐতিহ্যবাহী বাহারি তাঁত শাড়ি — উৎসব ও দৈনন্দিন পরার জন্য আরামদায়ক সুতি তাঁত।"},
+  {id:8, name:"Cherry Jorjet Hijab", bn:"চেরি জর্জেট হিজাব", price:650, old:750, cat:"ফ্যাশন", grad:["#500724","#be185d"], icon:"shirt",
+   desc:"প্রিমিয়াম চেরি জর্জেট হিজাব — হালকা, নরম ও সুন্দর ফল। প্রতিদিনের ব্যবহারের জন্য পারফেক্ট।"},
+  {id:9, name:"Ladies Plush Winter Slipper", bn:"লেডিস প্লাশ উইন্টার স্লিপার", price:290, old:350, cat:"ফ্যাশন", grad:["#0f766e","#2dd4bf"], icon:"shoe",
+   desc:"শীতে পা গরম রাখতে নরম প্লাশ স্লিপার। ঘরে পরার জন্য আরামদায়ক ও টেকসই।"},
+  {id:10, name:"PVC Table Cover", bn:"পিভিসি টেবিল কভার", price:390, old:500, cat:"হোম ও লিভিং", grad:["#164e63","#0891b2"], icon:"home",
+   desc:"ওয়াটারপ্রুফ পিভিসি টেবিল কভার — ডাইনিং টেবিল থাকবে পরিষ্কার ও সুরক্ষিত, সহজে মুছে ফেলা যায়।"}
+];
+
+const ICONS = {
+  bed:'<svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M2 17h20"/><path d="M6 10V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>',
+  shirt:'<svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 5.6 16 3a4 4 0 0 1-8 0L3.6 5.6a2 2 0 0 0-1.2 2.5L4 12l3-1v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l3 1 1.6-3.9a2 2 0 0 0-1.2-2.5z"/></svg>',
+  shoe:'<svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17h20v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-2z"/><path d="M2 17c4 0 6-1.5 8-4l2-2.5c2 2.5 5 4 10 4.5V17"/></svg>',
+  home:'<svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22v-8h6v8"/></svg>'
+};
+
+const $ = s => document.querySelector(s);
+const fmt = n => "৳" + n.toLocaleString("en-IN");
+const byId = id => PRODUCTS.find(p => p.id === id);
+const discount = p => Math.round((1 - p.price / p.old) * 100);
+
+let activeCat = "সব", query = "";
+let cart = {};
+try { cart = JSON.parse(localStorage.getItem("ahymart_cart") || "{}") || {}; } catch (e) { cart = {}; }
+Object.keys(cart).forEach(k => { if (!byId(+k) || !(cart[k] > 0)) delete cart[k]; });
+
+function saveCart(){ try { localStorage.setItem("ahymart_cart", JSON.stringify(cart)); } catch (e) {} }
+function cartCount(){ return Object.values(cart).reduce((a, b) => a + b, 0); }
+function subtotal(){ return Object.entries(cart).reduce((s, [id, q]) => s + byId(+id).price * q, 0); }
+function delivery(){ return cartCount() ? +$("#areaSelect").value : 0; }
+
+function imgHTML(p){
+  if (IMAGES[p.id]) return `<img src="${IMAGES[p.id]}" alt="${p.name}" loading="lazy">`;
+  return `${ICONS[p.icon]}<span class="ph-letter">${p.name.charAt(0)}</span>`;
+}
+function gradStyle(p){ return IMAGES[p.id] ? "" : `style="background:linear-gradient(135deg,${p.grad[0]},${p.grad[1]})"`; }
+
+function renderGrid(){
+  const list = PRODUCTS.filter(p =>
+    (activeCat === "সব" || p.cat === activeCat) &&
+    (p.name + " " + p.bn + " " + p.cat).toLowerCase().includes(query.toLowerCase()));
+  $("#grid").innerHTML = list.map((p, i) => `
+    <article class="card" style="animation-delay:${i * 60}ms">
+      <div class="card-img" ${gradStyle(p)} data-open="${p.id}" role="button" aria-label="${p.name} বিস্তারিত">
+        ${imgHTML(p)}<span class="badge">-${discount(p)}% ছাড়</span>
+      </div>
+      <div class="card-body">
+        <span class="cat-tag">${p.cat}</span>
+        <h3 data-open="${p.id}">${p.name}</h3>
+        <div class="price-row"><span class="price">${fmt(p.price)}</span><span class="old">${fmt(p.old)}</span><span class="save">সাশ্রয় ${fmt(p.old - p.price)}</span></div>
+        <div class="card-actions">
+          <button class="btn btn-outline" data-add="${p.id}">🛒 কার্টে যোগ</button>
+          <button class="btn btn-primary" data-buy="${p.id}">অর্ডার করুন</button>
+        </div>
+      </div>
+    </article>`).join("");
+  $("#emptyMsg").hidden = list.length > 0;
+}
+
+function renderCart(pop){
+  const n = cartCount(), badge = $("#cartCount");
+  badge.textContent = n;
+  if (pop) { badge.classList.remove("pop"); void badge.offsetWidth; badge.classList.add("pop"); }
+  const box = $("#drawerItems");
+  if (!n) {
+    box.innerHTML = `<div class="cart-empty"><span class="big">🛒</span>আপনার কার্ট খালি।<br>পছন্দের পণ্য যোগ করুন!</div>`;
+  } else {
+    box.innerHTML = Object.entries(cart).map(([id, q]) => {
+      const p = byId(+id);
+      return `<div class="cart-item">
+        <div class="cart-thumb" ${gradStyle(p)}>${imgHTML(p)}</div>
+        <div class="cart-info">
+          <strong>${p.name}</strong><small>${fmt(p.price)} × ${q}</small>
+          <div class="cart-line">
+            <div class="qty small"><button data-dec="${p.id}" aria-label="কমান">−</button><strong>${q}</strong><button data-inc="${p.id}" aria-label="বাড়ান">+</button></div>
+            <strong>${fmt(p.price * q)}</strong>
+          </div>
+          <button class="remove" data-remove="${p.id}">✕ সরিয়ে ফেলুন</button>
+        </div></div>`;
+    }).join("");
+  }
+  $("#subTotal").textContent = fmt(subtotal());
+  $("#delCharge").textContent = fmt(delivery());
+  $("#grandTotal").textContent = fmt(subtotal() + delivery());
+  $("#checkoutBtn").disabled = !n;
+  $("#checkoutBtn").style.opacity = n ? 1 : .5;
+  saveCart();
+}
+
+let toastTimer;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2600);
+}
+
+function addToCart(id, qty){
+  cart[id] = (cart[id] || 0) + qty;
+  renderCart(true);
+  toast(`✅ ${byId(id).name} কার্টে যোগ হয়েছে`);
+}
+
+/* overlays */
+function openOverlay(sel){ $(sel).hidden = false; document.body.style.overflow = "hidden"; }
+function closeOverlay(sel){ $(sel).hidden = true; document.body.style.overflow = ""; }
+document.querySelectorAll(".overlay").forEach(o =>
+  o.addEventListener("click", e => { if (e.target === o) closeOverlay("#" + o.id); }));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") document.querySelectorAll(".overlay").forEach(o => closeOverlay("#" + o.id));
+});
+
+/* product modal */
+let modalId = null, modalQty = 1;
+function openModal(id){
+  const p = byId(id); modalId = id; modalQty = 1;
+  $("#modalImg").innerHTML = imgHTML(p) + `<span class="badge">-${discount(p)}% ছাড়</span>`;
+  $("#modalImg").style.background = IMAGES[p.id] ? "" : `linear-gradient(135deg,${p.grad[0]},${p.grad[1]})`;
+  $("#modalCat").textContent = p.cat;
+  $("#modalName").textContent = p.name;
+  $("#modalDesc").textContent = p.desc;
+  $("#modalPrice").textContent = fmt(p.price);
+  $("#modalOld").textContent = fmt(p.old);
+  $("#modalSave").textContent = "সাশ্রয় " + fmt(p.old - p.price);
+  $("#qtyVal").textContent = modalQty;
+  openOverlay("#modalOverlay");
+}
+$("#qtyMinus").onclick = () => { modalQty = Math.max(1, modalQty - 1); $("#qtyVal").textContent = modalQty; };
+$("#qtyPlus").onclick = () => { modalQty = Math.min(99, modalQty + 1); $("#qtyVal").textContent = modalQty; };
+$("#modalClose").onclick = () => closeOverlay("#modalOverlay");
+$("#modalAdd").onclick = () => { addToCart(modalId, modalQty); closeOverlay("#modalOverlay"); };
+$("#modalBuy").onclick = () => { addToCart(modalId, modalQty); closeOverlay("#modalOverlay"); openOverlay("#drawerOverlay"); };
+
+/* grid + chips + search */
+$("#grid").addEventListener("click", e => {
+  const add = e.target.closest("[data-add]"), buy = e.target.closest("[data-buy]"), open = e.target.closest("[data-open]");
+  if (add) addToCart(+add.dataset.add, 1);
+  else if (buy) { addToCart(+buy.dataset.buy, 1); openOverlay("#drawerOverlay"); }
+  else if (open) openModal(+open.dataset.open);
+});
+function setCat(cat){
+  activeCat = cat;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === cat));
+  renderGrid();
+}
+$("#chips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) setCat(c.dataset.cat); });
+document.querySelectorAll("[data-footcat]").forEach(a =>
+  a.addEventListener("click", () => setCat(a.dataset.footcat)));
+$("#searchInput").addEventListener("input", e => { query = e.target.value.trim(); renderGrid(); });
+
+/* cart drawer */
+$("#cartBtn").onclick = () => { renderCart(); openOverlay("#drawerOverlay"); };
+$("#drawerClose").onclick = () => closeOverlay("#drawerOverlay");
+$("#areaSelect").addEventListener("change", () => renderCart());
+$("#drawerItems").addEventListener("click", e => {
+  const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), rem = e.target.closest("[data-remove]");
+  if (inc) cart[inc.dataset.inc]++;
+  else if (dec) { const id = dec.dataset.dec; cart[id]--; if (cart[id] <= 0) delete cart[id]; }
+  else if (rem) delete cart[rem.dataset.remove];
+  else return;
+  renderCart();
+});
+
+/* checkout */
+function orderMessage(){
+  const name = $("#coName").value.trim(), mobile = $("#coMobile").value.trim(),
+        address = $("#coAddress").value.trim(), note = $("#coNote").value.trim();
+  const area = +$("#areaSelect").value === 70 ? "ঢাকার ভিতরে" : "ঢাকার বাইরে";
+  const lines = Object.entries(cart).map(([id, q], i) => {
+    const p = byId(+id);
+    return `${i + 1}. ${p.name} × ${q} = ${fmt(p.price * q)}`;
+  });
+  return [
+    "🛍️ নতুন অর্ডার — AhyMart (ahymart.com)", "",
+    ...lines, "",
+    `সাবটোটাল: ${fmt(subtotal())}`,
+    `ডেলিভারি চার্জ (${area}): ${fmt(delivery())}`,
+    `সর্বমোট (ক্যাশ অন ডেলিভারি): ${fmt(subtotal() + delivery())}`, "",
+    `নাম: ${name}`, `মোবাইল: ${mobile}`, `ঠিকানা: ${address}`,
+    ...(note ? [`নোট: ${note}`] : [])
+  ].join("\n");
+}
+function validate(){
+  const name = $("#coName").value.trim(), mobile = $("#coMobile").value.replace(/[\s-]/g, ""),
+        address = $("#coAddress").value.trim(), err = $("#coError");
+  let msg = "";
+  if (!cartCount()) msg = "কার্ট খালি — আগে পণ্য যোগ করুন।";
+  else if (name.length < 3) msg = "অনুগ্রহ করে আপনার নাম লিখুন।";
+  else if (!/^01[3-9]\d{8}$/.test(mobile)) msg = "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।";
+  else if (address.length < 10) msg = "সম্পূর্ণ ঠিকানা লিখুন (বাসা, রোড, এলাকা, জেলা)।";
+  err.textContent = msg; err.hidden = !msg;
+  return !msg;
+}
+$("#checkoutBtn").onclick = () => {
+  if (!cartCount()) return;
+  const area = +$("#areaSelect").value === 70 ? "ঢাকার ভিতরে" : "ঢাকার বাইরে";
+  $("#coSummary").innerHTML =
+    Object.entries(cart).map(([id, q]) => `<div><span>${byId(+id).name} × ${q}</span><span>${fmt(byId(+id).price * q)}</span></div>`).join("") +
+    `<div><span>ডেলিভারি (${area})</span><span>${fmt(delivery())}</span></div>
+     <div class="grand"><span>সর্বমোট</span><span>${fmt(subtotal() + delivery())}</span></div>`;
+  closeOverlay("#drawerOverlay"); openOverlay("#checkoutOverlay");
+};
+$("#checkoutClose").onclick = () => closeOverlay("#checkoutOverlay");
+
+async function copyOrder(){
+  const text = orderMessage();
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (_) {}
+    ta.remove(); return ok;
+  }
+}
+$("#copyBtn").onclick = async () => {
+  if (!validate()) return;
+  toast(await copyOrder() ? "📋 অর্ডার মেসেজ কপি হয়েছে!" : "কপি করা যায়নি, আবার চেষ্টা করুন");
+};
+$("#coForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!validate()) return;
+  await copyOrder();
+  toast("💬 মেসেঞ্জার খুলছে — মেসেজটি পেস্ট করে পাঠিয়ে দিন");
+  window.open(MESSENGER, "_blank", "noopener");
+});
+
+$("#year").textContent = new Date().getFullYear();
+renderGrid();
+renderCart();
