@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797452600">
+<link rel="stylesheet" href="style.css?v=1797453200">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -281,8 +281,7 @@
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=1797452600"></script>
+<script src="app.js?v=1797453200"></script>
 
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>
@@ -316,6 +315,13 @@
   </div>
 </div>
 <script>
+window.__ahymartSB={url:'https://fungoqxjvmcpfqokqgaa.supabase.co',key:'sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk',storageKey:'sb-fungoqxjvmcpfqokqgaa-auth-token'};
+window.__ahymartFetchTimeout=function(url,opts,ms){var ctl=('AbortController' in window)?new AbortController():null;var t=ctl?setTimeout(function(){ctl.abort();},ms||8000):null;opts=opts||{};if(ctl)opts.signal=ctl.signal;return fetch(url,opts).then(function(r){if(t)clearTimeout(t);return r;},function(e){if(t)clearTimeout(t);throw e;});};
+window.__ahymartStoredSession=function(){try{var raw=JSON.parse(localStorage.getItem(window.__ahymartSB.storageKey)||'null');if(!raw)return null;var sess=raw.access_token?raw:(raw.currentSession||raw.session||null);return (sess&&sess.access_token&&sess.user)?sess:null;}catch(e){return null;}};
+window.__ahymartSaveSession=function(sess){if(!sess||!sess.access_token)return null;if(!sess.expires_at&&sess.expires_in)sess.expires_at=Math.floor(Date.now()/1000)+(+sess.expires_in);window.__ahymartSession=sess;try{localStorage.setItem(window.__ahymartSB.storageKey,JSON.stringify(sess));}catch(e){}return sess;};
+window.__ahymartEnsureSession=function(){var sess=window.__ahymartStoredSession();if(!sess)return Promise.resolve(null);if(!sess.expires_at||(+sess.expires_at)*1000>Date.now()+60000)return Promise.resolve(sess);if(!sess.refresh_token)return Promise.resolve(sess);return window.__ahymartFetchTimeout(window.__ahymartSB.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':window.__ahymartSB.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:sess.refresh_token})},8000).then(function(r){return r.json().catch(function(){return null;}).then(function(d){if(r.ok&&d&&d.access_token)return window.__ahymartSaveSession(d);if(r.status===400||r.status===401){try{localStorage.removeItem(window.__ahymartSB.storageKey);}catch(e){}return null;}return sess;});}).catch(function(){return sess;});};
+window.__ahymartRest=function(path,opts,auth){opts=opts||{};return (auth?window.__ahymartEnsureSession():Promise.resolve(null)).then(function(sess){var headers={'apikey':window.__ahymartSB.key};if(opts.headers)for(var k in opts.headers)headers[k]=opts.headers[k];if(auth&&sess)headers['Authorization']='Bearer '+sess.access_token;return window.__ahymartFetchTimeout(window.__ahymartSB.url+'/rest/v1'+path,{method:opts.method||'GET',headers:headers,body:opts.body},8000);}).then(function(r){return r.text().catch(function(){return '';}).then(function(text){var data=null;try{data=text?JSON.parse(text):null;}catch(e){}if(!r.ok)throw new Error((data&&(data.message||data.msg))||('HTTP '+r.status));return data;});});};
+window.__ahymartAuthRest=function(path,body){return window.__ahymartFetchTimeout(window.__ahymartSB.url+'/auth/v1'+path,{method:'POST',headers:{'apikey':window.__ahymartSB.key,'Content-Type':'application/json'},body:JSON.stringify(body||{})},8000).then(function(r){return r.json().catch(function(){return null;}).then(function(d){if(!r.ok)throw new Error((d&&(d.msg||d.message||d.error_description||d.error))||('HTTP '+r.status));return d;});});};
 window.toggleMenu=function(e){e.stopPropagation();var d=document.getElementById('menuDrawer'),b=document.getElementById('menuBackdrop');var open=d.hidden;d.hidden=!open;b.hidden=!open;};
 window.closeMenu=function(){document.getElementById('menuDrawer').hidden=true;document.getElementById('menuBackdrop').hidden=true;};
 window.toggleChat=function(e){e.stopPropagation();var c=document.getElementById('chatBox');c.hidden=!c.hidden;if(!c.hidden&&!c.dataset.greeted){c.dataset.greeted=1;var m=document.createElement('div');m.className='msg bot';m.textContent='আসসালামু আলাইকুম! আমি AhyMart সহায়ক 🤖 কোন পণ্যের দাম জানতে চান? লিখুন অথবা 🎤 চেপে মুখে বলুন।';document.getElementById('chatMsgs').appendChild(m);}};
@@ -340,11 +346,7 @@ window.submitAuthInline=function(e){
   if(signup&&name.length<3){fail('আপনার নাম লিখুন।');return false;}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){fail('সঠিক ইমেইল দিন।');return false;}
   if(password.length<6){fail('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');return false;}
-  if(!window.supabase){fail('নেটওয়ার্ক সমস্যা, পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');return false;}
   if(btn){btn.disabled=true;btn.textContent='⏳ অপেক্ষা করুন...';}
-  var sb;
-  try{sb=window.__ahymartSb||(window.__ahymartSb=window.supabase.createClient('https://fungoqxjvmcpfqokqgaa.supabase.co','sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-fungoqxjvmcpfqokqgaa-auth-token'}}));}
-  catch(ex){fail('নেটওয়ার্ক সমস্যা, পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');return false;}
   function errBn(m){m=(m||'').toLowerCase();
     if(m.indexOf('invalid login')>-1)return 'ইমেইল বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।';
     if(m.indexOf('already registered')>-1||m.indexOf('already exists')>-1)return 'এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন।';
@@ -369,31 +371,31 @@ window.submitAuthInline=function(e){
     if(user&&displayName){
       window.__ahymartProfile=Object.assign({},window.__ahymartProfile||{},{name:displayName});
       // Persist name to profiles (only id+name, other columns preserved).
-      try{sb.from('profiles').upsert({id:user.id,name:displayName,updated_at:new Date().toISOString()}).then(function(){},function(){});}catch(e){}
+      try{window.__ahymartRest('/profiles?on_conflict=id',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({id:user.id,name:displayName,updated_at:new Date().toISOString()})},true).then(function(){},function(){});}catch(e){}
     }
     if(window.closeAuthInline)window.closeAuthInline();
     var t=document.getElementById('toast');
     if(t){t.textContent=signup?'✅ অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম।':'✅ লগইন হয়েছে! স্বাগতম।';t.hidden=false;setTimeout(function(){t.hidden=true;},3000);}
   }
   var p=signup
-    ? sb.auth.signUp({email:email,password:password,options:{data:{full_name:name},emailRedirectTo:location.origin}})
-    : sb.auth.signInWithPassword({email:email,password:password});
-  p.then(function(res){
-    if(res.error){fail(errBn(res.error.message));return;}
-    var data=res.data||{};
-    if(signup&&data.user&&data.user.identities&&data.user.identities.length===0){fail('এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন।');return;}
-    if(signup&&!data.session){
+    ? window.__ahymartAuthRest('/signup?redirect_to='+encodeURIComponent(location.origin),{email:email,password:password,data:{full_name:name}})
+    : window.__ahymartAuthRest('/token?grant_type=password',{email:email,password:password});
+  p.then(function(data){
+    data=data||{};
+    var user=data.user||(data.id?data:null);
+    if(signup&&user&&user.identities&&user.identities.length===0){fail('এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন।');return;}
+    if(signup&&!data.access_token){
       if(btn){btn.disabled=false;btn.textContent='লগইন করুন';}
       if(ok){ok.textContent='✅ অ্যাকাউন্ট তৈরি হয়েছে! ইমেইলে নিশ্চিতকরণ লিংক পাঠানো হয়েছে — ইনবক্স চেক করে লিংকে ক্লিক করুন, তারপর লগইন করুন।';ok.hidden=false;}
       if(window.setAuthTabInline)window.setAuthTabInline('login');
       return;
     }
-    done(data.user);
+    if(data.access_token)window.__ahymartSaveSession(data);
+    done(data.user||user);
   }).catch(function(ex){fail(errBn(ex&&ex.message));});
   return false;
 };
 
-window.__ahymartInlineSb=function(){if(window.__ahymartSb)return window.__ahymartSb;if(!window.supabase)return null;try{return window.__ahymartSb=window.supabase.createClient('https://fungoqxjvmcpfqokqgaa.supabase.co','sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-fungoqxjvmcpfqokqgaa-auth-token'}});}catch(e){return null;}};
 window.__ahymartEsc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 window.submitCheckoutInline=function(e){
   if(e){e.preventDefault();e.stopPropagation();}
@@ -432,15 +434,12 @@ window.submitProfileInline=function(e){
   var phone=(document.getElementById('profilePhone').value||'').replace(/[\s-]/g,'');
   if(name.length<3){fail('আপনার নাম লিখুন।');return false;}
   if(phone&&!/^01[3-9]\d{8}$/.test(phone)){fail('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।');return false;}
-  var sb=window.__ahymartInlineSb();
-  if(!sb){fail('নেটওয়ার্ক সমস্যা, পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');return false;}
   if(btn){btn.disabled=true;btn.textContent='⏳ সেভ হচ্ছে...';}
-  sb.auth.getSession().then(function(res){
-    var user=res&&res.data&&res.data.session&&res.data.session.user;
+  window.__ahymartEnsureSession().then(function(sess){
+    var user=sess&&sess.user;
     if(!user){fail('আগে লগইন করুন।');return;}
     var profile={id:user.id,name:name,phone:phone,address:(document.getElementById('profileAddress').value||'').trim(),district:document.getElementById('profileDistrict').value,updated_at:new Date().toISOString()};
-    return sb.from('profiles').upsert(profile).then(function(r){
-      if(r.error){fail('প্রোফাইল সেভ হয়নি। একটু পরে আবার চেষ্টা করুন।');return;}
+    return window.__ahymartRest('/profiles?on_conflict=id',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify(profile)},true).then(function(){
       window.__ahymartProfile=profile;
       if(window.applyProfileToForm)window.applyProfileToForm();
       var label=document.getElementById('accountLabel');
@@ -464,17 +463,14 @@ window.submitReviewInline=function(e){
   if(!productId){fail('পণ্যটি আবার খুলে রিভিউ দিন।');return false;}
   if(!(rating>=1&&rating<=5)){fail('রেটিং বেছে নিন।');return false;}
   if(comment.length<3){fail('মন্তব্য লিখুন।');return false;}
-  var sb=window.__ahymartInlineSb();
-  if(!sb){fail('নেটওয়ার্ক সমস্যা, পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');return false;}
   if(btn){btn.disabled=true;btn.textContent='⏳ পাঠানো হচ্ছে...';}
-  sb.auth.getSession().then(function(res){
-    var user=res&&res.data&&res.data.session&&res.data.session.user;
+  window.__ahymartEnsureSession().then(function(sess){
+    var user=sess&&sess.user;
     if(!user){fail('রিভিউ দিতে আগে লগইন করুন।');return;}
     var p=window.__ahymartProfile;
     var name=((p&&p.name)||(user.user_metadata&&user.user_metadata.full_name)||(user.email?user.email.split('@')[0]:'')).trim();
     if(name.length<2){fail('আপনার নাম লিখুন।');return;}
-    return sb.from('reviews').insert({product_id:productId,name:name,rating:rating,comment:comment}).then(function(r){
-      if(r.error){fail('রিভিউ পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।');return;}
+    return window.__ahymartRest('/reviews',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({product_id:productId,name:name,rating:rating,comment:comment})},true).then(function(){
       document.getElementById('reviewComment').value='';
       if(btn){btn.disabled=false;btn.textContent='⭐ রিভিউ পাঠান';}
       if(ok){ok.textContent='✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।';ok.hidden=false;}
@@ -499,40 +495,6 @@ else if(/দাম|price|কত/.test(s))r='💰 Comforter ৳1,890, Poncho ৳6
 else if(/সালাম|হ্যালো|hello|hi/.test(s))r='ওয়ালাইকুম আসসালাম! 😊 কোন পণ্য খুঁজছেন? নাম বললেই দাম জানাচ্ছি।';
 else r='পণ্যের নাম বলুন (ইয়ারবাডস, নেকব্যান্ড, হিটার, ক্যামেরা) অথবা "ডেলিভারি" / "অর্ডার কিভাবে" জিজ্ঞেস করুন।';
 setTimeout(function(){add(r,false);fetch('/api/log-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'chat',message:q,reply:r,via:'text'})}).catch(function(){})},300);};
-</script>
-<script>
-(function(){
-  var timer=null;
-  function armReviewFallback(){
-    var box=document.getElementById('reviewList'), modal=document.getElementById('modalOverlay');
-    if(!box||!modal||modal.hidden)return;
-    // Ensure reviews load even if a stale app.js opened the modal without calling it.
-    var m=(location.hash||'').match(/^#product-(\d+)$/);
-    if(m&&typeof window.loadReviews==='function'&&box.textContent.indexOf('লোড হচ্ছে')>-1){
-      try{window.loadReviews(+m[1]);}catch(e){}
-    }
-    if(timer)clearTimeout(timer);
-    timer=setTimeout(function(){
-      var b=document.getElementById('reviewList'), mo=document.getElementById('modalOverlay');
-      if(b&&mo&&!mo.hidden&&b.textContent.indexOf('লোড হচ্ছে')>-1){
-        var m2=(location.hash||'').match(/^#product-(\d+)$/);
-        if(m2&&typeof window.loadReviews==='function'){try{window.loadReviews(+m2[1]);return;}catch(e){}}
-        b.innerHTML='<p class="history-empty">রিভিউ লোড করা যায়নি। পণ্যটি বন্ধ করে আবার খুলুন।</p>';
-        var avg=document.getElementById('reviewAvg'); if(avg)avg.textContent='';
-      }
-    },20000);
-  }
-  window.armReviewFallback=armReviewFallback;
-  var modal=document.getElementById('modalOverlay');
-  if(modal&&window.MutationObserver){
-    new MutationObserver(function(){ if(!modal.hidden) armReviewFallback(); })
-      .observe(modal,{attributes:true,attributeFilter:['hidden']});
-  }
-  document.addEventListener('click',function(e){
-    if(e.target.closest&&e.target.closest('[data-open]')) setTimeout(armReviewFallback,50);
-  },true);
-  if(modal&&!modal.hidden) armReviewFallback();
-})();
 </script>
 </body>
 </html>

@@ -397,16 +397,104 @@ window.toggleChat=function(e){e.stopPropagation();$("#chatBox").hidden?openChat(
 /* ===== Supabase Auth (user accounts) ===== */
 const SUPABASE_URL="https://fungoqxjvmcpfqokqgaa.supabase.co";
 const SUPABASE_KEY="sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk";
-let sb=null, authMode="login";
-const SUPABASE_AUTH_OPTIONS={auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:"sb-fungoqxjvmcpfqokqgaa-auth-token"}};
-window.__ahymartAuthOptions=SUPABASE_AUTH_OPTIONS;
-try{
-  // ONE shared client for the whole page (app.js + inline fallbacks). Multiple
-  // clients sharing one storage key race on refresh-token rotation and can
-  // log the user out on reload.
-  sb=window.__ahymartSb||(window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,SUPABASE_AUTH_OPTIONS):null);
-  if(sb)window.__ahymartSb=sb;
-}catch(e){}
+let authMode="login";
+/* Direct REST layer — no supabase-js client. Its auth lock / auto-refresh
+   could hang getSession() and every query behind it (logout-on-reload,
+   blank profile, reviews loading forever). All calls below are plain
+   fetch() with a hard 8s abort, and the session is restored manually
+   from localStorage. */
+const SB_STORAGE_KEY="sb-fungoqxjvmcpfqokqgaa-auth-token";
+function fetchTimeout(url,opts,ms){
+  const ctl=("AbortController" in window)?new AbortController():null;
+  const t=ctl?setTimeout(()=>ctl.abort(),ms||8000):null;
+  return fetch(url,{...(opts||{}),...(ctl?{signal:ctl.signal}:{})})
+    .finally(()=>{if(t)clearTimeout(t);});
+}
+function storedSession(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(SB_STORAGE_KEY)||"null");
+    if(!raw)return null;
+    const sess=raw.access_token?raw:(raw.currentSession||raw.session||null);
+    return (sess&&sess.access_token&&sess.user)?sess:null;
+  }catch(e){return null;}
+}
+function saveSession(sess){
+  if(!sess||!sess.access_token)return null;
+  if(!sess.expires_at&&sess.expires_in)sess.expires_at=Math.floor(Date.now()/1000)+(+sess.expires_in);
+  window.__ahymartSession=sess;
+  try{localStorage.setItem(SB_STORAGE_KEY,JSON.stringify(sess));}catch(e){}
+  return sess;
+}
+function clearSession(){
+  window.__ahymartSession=null;
+  try{localStorage.removeItem(SB_STORAGE_KEY);}catch(e){}
+}
+let refreshPromise=null;
+async function refreshSession(){
+  const sess=storedSession();
+  if(!sess||!sess.refresh_token)return null;
+  if(refreshPromise)return refreshPromise;
+  refreshPromise=(async()=>{
+    try{
+      const r=await fetchTimeout(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{
+        method:"POST",
+        headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+        body:JSON.stringify({refresh_token:sess.refresh_token})
+      },8000);
+      const d=await r.json().catch(()=>null);
+      if(r.ok&&d&&d.access_token)return saveSession(d);
+      // Refresh token definitively rejected -> session is gone. Network
+      // errors / 5xx keep the stored session so a flaky connection does
+      // not log the user out on reload.
+      if(r.status===400||r.status===401){clearSession();renderAuth(null);}
+      return null;
+    }catch(e){return null;}
+    finally{refreshPromise=null;}
+  })();
+  return refreshPromise;
+}
+async function ensureSession(){
+  let sess=storedSession();
+  if(!sess)return null;
+  const exp=sess.expires_at?+sess.expires_at:0;
+  if(exp&&exp*1000<Date.now()+60000){
+    const fresh=await refreshSession();
+    if(fresh)sess=fresh;
+  }
+  window.__ahymartSession=sess;
+  return sess;
+}
+/* REST call to PostgREST. auth=true attaches the user access token
+   (refreshing first if expired, retrying once after a 401 refresh);
+   auth=false is anon (apikey only). Throws on HTTP error / timeout. */
+async function restFetch(path,opts,auth){
+  opts=opts||{};
+  const run=async(token)=>{
+    const headers={"apikey":SUPABASE_KEY,...(opts.headers||{})};
+    if(token)headers["Authorization"]="Bearer "+token;
+    const r=await fetchTimeout(SUPABASE_URL+"/rest/v1"+path,{...opts,headers},8000);
+    const text=await r.text().catch(()=>"");
+    let data=null; try{data=text?JSON.parse(text):null;}catch(e){}
+    return {r,data};
+  };
+  let token=null;
+  if(auth){const sess=await ensureSession();token=sess?sess.access_token:null;}
+  let {r,data}=await run(token);
+  if(auth&&r.status===401){
+    const fresh=await refreshSession();
+    if(fresh&&fresh.access_token!==token){({r,data}=await run(fresh.access_token));}
+  }
+  if(!r.ok)throw new Error((data&&(data.message||data.msg||data.hint))||("HTTP "+r.status));
+  return data;
+}
+async function authFetch(path,body,token){
+  const headers={"apikey":SUPABASE_KEY,"Content-Type":"application/json"};
+  if(token)headers["Authorization"]="Bearer "+token;
+  const r=await fetchTimeout(SUPABASE_URL+"/auth/v1"+path,{method:"POST",headers,body:JSON.stringify(body||{})},8000);
+  const d=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error((d&&(d.msg||d.message||d.error_description||d.error))||("HTTP "+r.status));
+  return d;
+}
 function authErrBn(m){
   m=(m||"").toLowerCase();
   if(m.includes("invalid login"))return "ইমেইল বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।";
@@ -476,7 +564,6 @@ async function handleAuthSubmit(e){
   authMode=(_ov&&_ov.dataset.mode==="signup")||!$("#authNameWrap").hidden?"signup":"login";
   const err=$("#authError"),ok=$("#authOk"),btn=$("#authSubmit");
   err.hidden=true; ok.hidden=true;
-  if(!sb){err.textContent="নেটওয়ার্ক সমস্যা, পেজ রিফ্রেশ করে আবার চেষ্টা করুন।";err.hidden=false;return;}
   const email=$("#authEmail").value.trim(),password=$("#authPassword").value,name=$("#authName").value.trim();
   if(authMode==="signup"&&name.length<3){err.textContent="আপনার নাম লিখুন।";err.hidden=false;return;}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent="সঠিক ইমেইল দিন।";err.hidden=false;return;}
@@ -484,15 +571,14 @@ async function handleAuthSubmit(e){
   btn.disabled=true; btn.textContent="⏳ অপেক্ষা করুন...";
   try{
     if(authMode==="signup"){
-      const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin}});
-      if(error)throw error;
-      if(data.user&&data.user.identities&&data.user.identities.length===0)throw new Error("already registered");
-      if(data.session){renderAuth(data.session.user||data.user,true);toast("✅ অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম "+name.split(" ")[0]);closeOverlay("#authOverlay");}
+      const data=await authFetch("/signup?redirect_to="+encodeURIComponent(location.origin),{email,password,data:{full_name:name}});
+      const user=data&&(data.user||(data.id?data:null));
+      if(user&&user.identities&&user.identities.length===0)throw new Error("already registered");
+      if(data&&data.access_token){saveSession(data);renderAuth(data.user||user,true);toast("✅ অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম "+name.split(" ")[0]);closeOverlay("#authOverlay");}
       else{ok.textContent="✅ অ্যাকাউন্ট তৈরি হয়েছে! ইমেইলে নিশ্চিতকরণ লিংক পাঠানো হয়েছে — ইনবক্স চেক করে লিংকে ক্লিক করুন, তারপর লগইন করুন।";ok.hidden=false;setAuthMode("login");}
     }else{
-      const {data,error}=await sb.auth.signInWithPassword({email,password});
-      if(error)throw error;
-      if(data.session)renderAuth(data.session.user||data.user,true);
+      const data=await authFetch("/token?grant_type=password",{email,password});
+      if(data&&data.access_token){saveSession(data);renderAuth(data.user,true);}
       toast("✅ লগইন হয়েছে! স্বাগতম।");
       closeOverlay("#authOverlay");
     }
@@ -505,14 +591,16 @@ $("#authForgot").addEventListener("click",async()=>{
   const email=$("#authEmail").value.trim(),err=$("#authError"),ok=$("#authOk");
   err.hidden=true;ok.hidden=true;
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent="আগে উপরে আপনার ইমেইল লিখুন।";err.hidden=false;return;}
-  if(!sb)return;
-  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
-  if(error){err.textContent=authErrBn(error.message);err.hidden=false;}
-  else{ok.textContent="📧 পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে। ইনবক্স চেক করুন।";ok.hidden=false;}
+  try{
+    await authFetch("/recover?redirect_to="+encodeURIComponent(location.origin),{email});
+    ok.textContent="📧 পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে। ইনবক্স চেক করুন।";ok.hidden=false;
+  }catch(ex){err.textContent=authErrBn(ex&&ex.message);err.hidden=false;}
 });
-$("#authLogout").addEventListener("click",async()=>{
-  if(sb)await sb.auth.signOut();
+$("#authLogout").addEventListener("click",()=>{
+  const sess=storedSession();
+  clearSession();
   renderAuth(null); closeOverlay("#authOverlay"); toast("লগআউট হয়েছে। আবার আসবেন! 👋");
+  if(sess)authFetch("/logout",{},sess.access_token).catch(()=>{});
 });
 $("#authTrack").addEventListener("click",()=>openOverlay("#trackOverlay"));
 
@@ -548,19 +636,18 @@ function applyProfileToForm(){
 window.applyProfileToForm=applyProfileToForm;
 let profileVersion=0;
 async function loadProfile(){
-  const user=window.__ahymartUser; if(!sb||!user)return;
+  const user=window.__ahymartUser; if(!user)return;
   const versionAtStart=profileVersion;
   const fallback=metaName(user);
   try{
-    const {data,error}=await sb.from("profiles").select("name,phone,address,district").eq("id",user.id).maybeSingle();
-    if(error)throw error;
-    let profile=data||{name:"",phone:"",address:"",district:""};
+    const rows=await restFetch("/profiles?select=name,phone,address,district&id=eq."+encodeURIComponent(user.id),{},true);
+    let profile=(rows&&rows[0])||{name:"",phone:"",address:"",district:""};
     // Profile row missing or name empty: fall back to signup metadata (full_name)
     // and persist it so the name survives everywhere (header, profile, reviews).
     if(!String(profile.name||"").trim()&&fallback){
       profile={...profile,name:fallback};
       try{
-        await sb.from("profiles").upsert({id:user.id,name:fallback,updated_at:new Date().toISOString()});
+        await restFetch("/profiles?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},body:JSON.stringify({id:user.id,name:fallback,updated_at:new Date().toISOString()})},true);
       }catch(e){/* keep local fallback even if upsert is blocked */}
     }
     if(window.__ahymartUser!==user)return; // logged out / switched meanwhile
@@ -573,8 +660,8 @@ async function loadProfile(){
   }catch(e){
     // Profiles table/policy not ready: still show metadata name in UI.
     if(fallback&&window.__ahymartUser===user){
-      window.__ahymartProfile={name:fallback,phone:"",address:"",district:""};
-      $("#profileName").value=fallback;
+      window.__ahymartProfile={phone:"",address:"",district:"",...(window.__ahymartProfile||{}),name:(window.__ahymartProfile&&window.__ahymartProfile.name)||fallback};
+      if(!$("#profileName").value.trim())$("#profileName").value=window.__ahymartProfile.name;
       setAccountLabel(fallback);
       if(window.renderReviewGate)renderReviewGate();
     }
@@ -583,14 +670,11 @@ async function loadProfile(){
 async function loadHistory(){
   const user=window.__ahymartUser,box=$("#orderHistory");
   if(!box)return;
-  if(!sb||!user){box.innerHTML='<p class="history-empty">লগইন করলে অর্ডার হিস্ট্রি দেখতে পাবেন।</p>';return;}
+  if(!user){box.innerHTML='<p class="history-empty">লগইন করলে অর্ডার হিস্ট্রি দেখতে পাবেন।</p>';return;}
   box.innerHTML='<p class="history-empty">⏳ লোড হচ্ছে…</p>';
   try{
-    const {data,error}=await sb.from("orders")
-      .select("order_number,items,total,created_at,address")
-      .ilike("note","%account: "+user.email+"%")
-      .order("created_at",{ascending:false}).limit(20);
-    if(error)throw error;
+    const q=new URLSearchParams({select:"order_number,items,total,created_at,address",note:"ilike.*account: "+user.email+"*",order:"created_at.desc",limit:"20"});
+    const data=await restFetch("/orders?"+q.toString(),{},true);
     if(!data||!data.length){box.innerHTML='<p class="history-empty">এখনো কোনো অর্ডার নেই। কেনাকাটা শুরু করুন! 🛍️</p>';return;}
     box.innerHTML=data.map(o=>{
       let items=o.items;
@@ -607,7 +691,7 @@ async function handleProfileSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__profileHandled)return;e.__profileHandled=true;}
   const user=window.__ahymartUser,err=$("#profileError"),ok=$("#profileOk"),btn=$("#profileSave");
   err.hidden=true;ok.hidden=true;
-  if(!sb||!user){err.textContent="আগে লগইন করুন।";err.hidden=false;return;}
+  if(!user){err.textContent="আগে লগইন করুন।";err.hidden=false;return;}
   const districtSel=$("#profileDistrict");
   const profile={
     id:user.id,
@@ -623,13 +707,12 @@ async function handleProfileSubmit(e){
   if(profile.phone&&!/^01[3-9]\d{8}$/.test(profile.phone)){err.textContent="সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।";err.hidden=false;return;}
   btn.disabled=true;btn.textContent="⏳ সেভ হচ্ছে...";
   try{
-    const {error}=await sb.from("profiles").upsert(profile);
-    if(error)throw error;
+    await restFetch("/profiles?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},body:JSON.stringify(profile)},true);
     profileVersion++;
     window.__ahymartProfile=profile;
     try{ // verify what actually persisted (district/address included)
-      const {data:saved}=await withTimeout(sb.from("profiles").select("name,phone,address,district").eq("id",user.id).maybeSingle(),8000);
-      if(saved)window.__ahymartProfile={...profile,...saved};
+      const rows=await restFetch("/profiles?select=name,phone,address,district&id=eq."+encodeURIComponent(user.id),{},true);
+      if(rows&&rows[0])window.__ahymartProfile={...profile,...rows[0]};
     }catch(e){/* save succeeded; keep local copy */}
     applyProfileToForm();
     setAccountLabel(profile.name);
@@ -644,18 +727,24 @@ async function handleProfileSubmit(e){
 }
 window.__ahymartProfileSubmit=handleProfileSubmit;
 $("#profileForm").addEventListener("submit",handleProfileSubmit);
-if(sb){
-  // Restore persisted session on load/reload.
-  sb.auth.getSession()
-    .then(({data,error})=>{if(!error)renderAuth(data.session?data.session.user:null);})
-    .catch(()=>{});
-  sb.auth.onAuthStateChange((event,session)=>{
-    // Defer: calling Supabase queries (loadProfile etc.) synchronously inside
-    // this callback can deadlock on the auth lock and hang session restore.
-    const user=session?session.user:null;
-    setTimeout(()=>renderAuth(user,event==="SIGNED_IN"||event==="USER_UPDATED"),0);
+/* Restore session synchronously from localStorage so the header/profile/
+   review form are correct on first paint, then refresh in background if
+   the access token is expired. No getSession()/auth-lock involved. */
+(function restoreSession(){
+  const sess=storedSession();
+  renderAuth(sess?sess.user:null);
+  if(sess){
+    window.__ahymartSession=sess;
+    ensureSession().then(fresh=>{
+      if(fresh&&window.__ahymartUser&&fresh.user&&fresh.user.id===window.__ahymartUser.id)loadProfile();
+    }).catch(()=>{});
+  }
+  window.addEventListener("storage",e=>{
+    if(e.key!==SB_STORAGE_KEY)return;
+    const s2=storedSession();
+    renderAuth(s2?s2.user:null,!!s2);
   });
-}
+})();
 
 /* ===== Product reviews (Supabase) ===== */
 const stars=n=>"★★★★★".slice(0,Math.round(n))+"☆☆☆☆☆".slice(0,5-Math.round(n));
@@ -666,15 +755,10 @@ function paintCardRatings(){
     el.innerHTML=s?`<span class="stars">${stars(s.avg)}</span> <strong>${s.avg.toFixed(1)}</strong> <small>(${s.count}টি রিভিউ)</small>`:'☆☆☆☆☆ <small>এখনো রিভিউ নেই</small>';
   });
 }
-function withTimeout(promise,ms){
-  return Promise.race([promise,new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))]);
-}
 window.paintCardRatings=paintCardRatings;
 async function loadReviewStats(){
-  if(!sb)return;
   try{
-    const {data,error}=await withTimeout(sb.from("reviews").select("product_id,rating").limit(1000),15000);
-    if(error)throw error;
+    const data=await restFetch("/reviews?select=product_id,rating&limit=1000",{},false);
     reviewStats={};
     (data||[]).forEach(r=>{const s=reviewStats[r.product_id]||(reviewStats[r.product_id]={sum:0,count:0});s.sum+=+r.rating;s.count++;});
     Object.values(reviewStats).forEach(s=>s.avg=s.sum/s.count);
@@ -721,39 +805,45 @@ function renderReviewList(data){
   }).join("");
 }
 async function fetchReviews(productId){
-  const {data,error}=await withTimeout(
-    sb.from("reviews").select("id,name,rating,comment,created_at").eq("product_id",productId).order("created_at",{ascending:false}).limit(50),
-    15000);
-  if(error)throw error;
+  const data=await restFetch("/reviews?select=id,name,rating,comment,created_at&product_id=eq."+encodeURIComponent(productId)+"&order=created_at.desc&limit=50",{},false);
   return data||[];
 }
-async function loadReviews(productId,opts){
+let reviewInFlight=null; // {productId,promise} — one load per product open
+function loadReviews(productId,opts){
   const box=$("#reviewList"),avg=$("#reviewAvg");
-  if(!box)return;
-  const seq=++reviewLoadSeq;
+  if(!box)return Promise.resolve();
+  // Review form/gate is decided by login state only — show it immediately,
+  // never wait for (or be hidden by) the list fetch.
   renderReviewGate();
   $("#reviewError").hidden=true;
   if(!(opts&&opts.preserveOk))$("#reviewOk").hidden=true;
-  if(!sb){renderReviewList([]);return;}
+  if(reviewInFlight&&reviewInFlight.productId===productId&&!(opts&&opts.force))
+    return reviewInFlight.promise;
+  const seq=++reviewLoadSeq;
   box.innerHTML='<p class="history-empty">⏳ রিভিউ লোড হচ্ছে…</p>';avg.textContent="";
-  try{
-    let data;
-    try{ data=await fetchReviews(productId); }
-    catch(e){ data=await fetchReviews(productId); } // one retry — a slow first query must not read as "no reviews"
-    if(seq!==reviewLoadSeq||modalId!==productId)return;
-    renderReviewList(data);
-    // Keep card average in sync with what the list shows.
-    if(data.length){
-      reviewStats[productId]={sum:data.reduce((sum,r)=>sum+ +r.rating,0),count:data.length};
-      reviewStats[productId].avg=reviewStats[productId].sum/data.length;
-    }else delete reviewStats[productId];
-    paintCardRatings();
-  }catch(e){
-    if(seq!==reviewLoadSeq||modalId!==productId)return;
-    avg.textContent="";
-    box.innerHTML='<p class="history-empty">রিভিউ লোড করা যায়নি। পণ্যটি বন্ধ করে আবার খুলুন।</p>';
-  }
+  const promise=(async()=>{
+    try{
+      const data=await fetchReviews(productId); // single attempt, 8s abort
+      if(seq!==reviewLoadSeq||modalId!==productId)return;
+      renderReviewList(data);
+      if(data.length){
+        reviewStats[productId]={sum:data.reduce((sum,r)=>sum+ +r.rating,0),count:data.length};
+        reviewStats[productId].avg=reviewStats[productId].sum/data.length;
+      }else delete reviewStats[productId];
+      paintCardRatings();
+    }catch(e){
+      if(seq!==reviewLoadSeq||modalId!==productId)return;
+      avg.textContent="";
+      box.innerHTML='<p class="history-empty">রিভিউ লোড করা যায়নি। <button type="button" class="btn btn-outline" onclick="retryReviews()">আবার চেষ্টা করুন</button></p>';
+    }finally{
+      if(reviewInFlight&&reviewInFlight.productId===productId)reviewInFlight=null;
+      renderReviewGate();
+    }
+  })();
+  reviewInFlight={productId,promise};
+  return promise;
 }
+window.retryReviews=function(){if(modalId)loadReviews(modalId,{force:true,preserveOk:true});};
 window.loadReviews=loadReviews;
 async function handleReviewSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__reviewHandled)return;e.__reviewHandled=true;}
@@ -766,14 +856,10 @@ async function handleReviewSubmit(e){
   if(name.length<2){err.textContent="আপনার নাম লিখুন।";err.hidden=false;return;}
   if(!(rating>=1&&rating<=5)){err.textContent="রেটিং বেছে নিন।";err.hidden=false;return;}
   if(comment.length<3){err.textContent="মন্তব্য লিখুন।";err.hidden=false;return;}
-  if(!sb){err.textContent="নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।";err.hidden=false;return;}
   btn.disabled=true;btn.textContent="⏳ পাঠানো হচ্ছে...";
   const productId=modalId;
   try{
-    const {error}=await withTimeout(
-      sb.from("reviews").insert({product_id:productId,name,rating,comment}),
-      15000);
-    if(error)throw error;
+    await restFetch("/reviews",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({product_id:productId,name,rating,comment})},true);
     const inserted={name,rating,comment,created_at:new Date().toISOString()};
     $("#reviewComment").value="";
     ok.textContent="✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।";ok.hidden=false;
@@ -787,7 +873,7 @@ async function handleReviewSubmit(e){
         box.insertAdjacentHTML("afterbegin",`<div class="review-item"><div class="review-top"><strong>${escHtml(inserted.name)}</strong><span class="stars">${stars(+inserted.rating)}</span></div><p>${escHtml(inserted.comment)}</p><small>${escHtml(date)}</small></div>`);
       }else renderReviewList([inserted]);
     }
-    await loadReviews(productId,{preserveOk:true});
+    await loadReviews(productId,{preserveOk:true,force:true});
     ok.hidden=false;
     loadReviewStats();
   }catch(ex){err.textContent="রিভিউ পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।";err.hidden=false;}
@@ -795,6 +881,7 @@ async function handleReviewSubmit(e){
 }
 window.__ahymartReviewSubmit=handleReviewSubmit;
 $("#reviewForm").addEventListener("submit",handleReviewSubmit);
+renderReviewGate();
 loadReviewStats();
 function openFromHash(){const m=location.hash.match(/^#product-(\d+)$/);if(m&&byId(+m[1]))openModal(+m[1]);}
 window.addEventListener("hashchange",openFromHash);
