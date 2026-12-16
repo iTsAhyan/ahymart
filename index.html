@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797450370">
+<link rel="stylesheet" href="style.css?v=1797450583">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -155,9 +155,13 @@
       <section class="reviews" aria-label="ক্রেতাদের রিভিউ">
         <h4>⭐ ক্রেতাদের রিভিউ <span id="reviewAvg" class="review-avg"></span></h4>
         <div id="reviewList"><p class="history-empty">রিভিউ লোড হচ্ছে…</p></div>
-        <form id="reviewForm" novalidate>
+        <div id="reviewLoginGate" hidden>
+          <p class="history-empty">রিভিউ দিতে আগে লগইন করুন।</p>
+          <button type="button" class="btn btn-primary btn-block" id="reviewLoginBtn">👤 লগইন করে রিভিউ দিন</button>
+        </div>
+        <form id="reviewForm" novalidate hidden>
           <h5>আপনার রিভিউ দিন</h5>
-          <label>আপনার নাম *<input id="reviewName" type="text" placeholder="আপনার নাম" autocomplete="name" maxlength="60" required></label>
+          <label>আপনার নাম *<input id="reviewName" type="text" placeholder="আপনার নাম" autocomplete="name" maxlength="60" readonly required></label>
           <label>রেটিং *
             <select id="reviewRating" required>
               <option value="5">★★★★★ (৫/৫) — অসাধারণ</option>
@@ -278,7 +282,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=1797450370"></script>
+<script src="app.js?v=1797450583"></script>
 
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>

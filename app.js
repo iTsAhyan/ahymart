@@ -427,6 +427,7 @@ function renderAuth(user){
   }else{
     window.__ahymartProfile=null;
   }
+  if(window.renderReviewGate)renderReviewGate();
 }
 function openAuth(){ openOverlay("#authOverlay"); if(window.__ahymartUser){loadProfile();loadHistory();} }
 window.openAuth=openAuth; window.setAuthMode=setAuthMode;
@@ -502,6 +503,7 @@ async function loadProfile(){
       $("#profileAddress").value=data.address||"";
       if(data.district)$("#profileDistrict").value=data.district;
       applyProfileToCheckout();
+      if(window.renderReviewGate)renderReviewGate();
     }
   }catch(e){/* profiles table/policy not ready yet */}
 }
@@ -549,6 +551,7 @@ $("#profileForm").addEventListener("submit",async e=>{
     if(error)throw error;
     window.__ahymartProfile=profile;
     applyProfileToCheckout();
+    if(window.renderReviewGate)renderReviewGate();
     ok.textContent="✅ প্রোফাইল সেভ হয়েছে! অর্ডারের সময় তথ্য অটো বসে যাবে।";ok.hidden=false;
     toast("✅ প্রোফাইল সেভ হয়েছে!");
   }catch(ex){
@@ -584,11 +587,24 @@ async function loadReviewStats(){
     paintCardRatings();
   }catch(e){/* reviews table not ready yet */}
 }
+
+function reviewDisplayName(){
+  const user=window.__ahymartUser,p=window.__ahymartProfile;
+  return (p&&p.name)||(user&&user.user_metadata&&user.user_metadata.full_name)||(user&&user.email?user.email.split("@")[0]:"")||"";
+}
+function renderReviewGate(){
+  const user=window.__ahymartUser,form=$("#reviewForm"),gate=$("#reviewLoginGate");
+  if(!form||!gate)return;
+  form.hidden=!user; gate.hidden=!!user;
+  if(user)$("#reviewName").value=reviewDisplayName();
+}
+window.renderReviewGate=renderReviewGate;
+const reviewLoginBtn=$("#reviewLoginBtn");
+if(reviewLoginBtn)reviewLoginBtn.addEventListener("click",()=>{closeOverlay("#modalOverlay");openAuth();});
 async function loadReviews(productId){
   const box=$("#reviewList"),avg=$("#reviewAvg");
   if(!box)return;
-  const user=window.__ahymartUser;
-  if(user&&!$("#reviewName").value)$("#reviewName").value=(user.user_metadata&&user.user_metadata.full_name)||"";
+  renderReviewGate();
   $("#reviewError").hidden=true;$("#reviewOk").hidden=true;
   if(!sb){box.innerHTML='<p class="history-empty">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনিই দিন! ⭐</p>';return;}
   box.innerHTML='<p class="history-empty">⏳ রিভিউ লোড হচ্ছে…</p>';avg.textContent="";
@@ -614,7 +630,9 @@ $("#reviewForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const err=$("#reviewError"),ok=$("#reviewOk"),btn=$("#reviewSubmit");
   err.hidden=true;ok.hidden=true;
-  const name=$("#reviewName").value.trim(),rating=+$("#reviewRating").value,comment=$("#reviewComment").value.trim();
+  if(!window.__ahymartUser){renderReviewGate();err.textContent="রিভিউ দিতে আগে লগইন করুন।";err.hidden=false;return;}
+  const name=reviewDisplayName().trim(),rating=+$("#reviewRating").value,comment=$("#reviewComment").value.trim();
+  $("#reviewName").value=name;
   if(!modalId)return;
   if(name.length<2){err.textContent="আপনার নাম লিখুন।";err.hidden=false;return;}
   if(!(rating>=1&&rating<=5)){err.textContent="রেটিং বেছে নিন।";err.hidden=false;return;}
