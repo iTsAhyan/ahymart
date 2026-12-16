@@ -27,7 +27,9 @@ export async function onRequest({request,env,params}){
   if(path==="log-order"&&request.method==="POST"){
     const body=await request.json().catch(()=>({}));
     const SB="https://fungoqxjvmcpfqokqgaa.supabase.co", KEY="sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk";
-    const row=body.type==="chat"?{message:body.message,reply:body.reply,via:body.via}:{order_number:String(body.order_number||""),customer:body.shipping_name,mobile:body.shipping_phone,address:body.shipping_address,district_id:body.district_id,thana_id:body.thana_id,items:body.items,total:body.total,note:(body.reseller_note||"")+(body.user_email?" | account: "+body.user_email:"")};
+    if(body.type!=="chat"){try{const br=await fetch(SB+"/rest/v1/rpc/is_banned",{method:"POST",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY||KEY,Authorization:"Bearer "+(env.SUPABASE_SERVICE_ROLE_KEY||KEY),"Content-Type":"application/json"},body:JSON.stringify({p_mobile:String(body.shipping_phone||"").replace(/\D/g,""),p_email:body.user_email||""})});
+      if(br.ok&&await br.json()===true)return Response.json({success:false,error:"banned"},{status:403});}catch(e){}}
+    const row=body.type==="chat"?{message:body.message,reply:body.reply,via:body.via}:{order_number:String(body.order_number||""),customer:body.shipping_name,mobile:body.shipping_phone,address:body.shipping_address,district_id:body.district_id,thana_id:body.thana_id,items:body.items,total:body.total,status:body.status||'pending',payment_method:body.payment_method||null,payment_reference:body.payment_reference||null,note:(body.reseller_note||"")+(body.user_email?" | account: "+body.user_email:"")};
     await fetch(SB+"/rest/v1/"+(body.type==="chat"?"chat":"orders"),{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).catch(()=>{});
     if(env.ORDERS){await env.ORDERS.put((body.type||"order")+":"+Date.now()+":"+(body.order_number||""),JSON.stringify(body));}
     return Response.json({success:true,stored:!!env.ORDERS});
