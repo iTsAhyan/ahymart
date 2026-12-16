@@ -39,7 +39,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <input id="searchInput" type="search" placeholder="পণ্য খুঁজুন… যেমন: কমফোর্টার, শাড়ি" aria-label="পণ্য খুঁজুন">
     </div>
-    <button class="account-btn" id="accountBtn" aria-label="অ্যাকাউন্ট">👤 <span id="accountLabel">লগইন</span></button>
+    <button class="account-btn" id="accountBtn" onclick="openAuthInline(event)" aria-label="অ্যাকাউন্ট">👤 <span id="accountLabel">লগইন</span></button>
     <button class="cart-btn" id="cartBtn" aria-label="কার্ট খুলুন">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.4 12.4A2 2 0 0 0 9.4 17h7.9a2 2 0 0 0 2-1.6L21 7H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="21" r="1.6" fill="currentColor"/><circle cx="18" cy="21" r="1.6" fill="currentColor"/></svg>
       <span class="cart-label">কার্ট</span>
@@ -201,14 +201,14 @@
 
 
 <!-- Auth modal (Supabase) -->
-<div class="overlay" id="authOverlay" hidden>
+<div class="overlay" id="authOverlay" hidden onclick="if(event.target===this)closeAuthInline()">
   <div class="modal checkout auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-    <button class="x" id="authClose" aria-label="বন্ধ করুন">✕</button>
+    <button class="x" id="authClose" onclick="closeAuthInline()" aria-label="বন্ধ করুন">✕</button>
     <div id="authGuest">
       <h3 id="authTitle">👤 আমার অ্যাকাউন্ট</h3>
       <div class="auth-tabs">
-        <button type="button" class="auth-tab active" id="tabLogin">লগইন</button>
-        <button type="button" class="auth-tab" id="tabSignup">নতুন অ্যাকাউন্ট</button>
+        <button type="button" class="auth-tab active" id="tabLogin" onclick="setAuthTabInline('login')">লগইন</button>
+        <button type="button" class="auth-tab" id="tabSignup" onclick="setAuthTabInline('signup')">নতুন অ্যাকাউন্ট</button>
       </div>
       <form id="authForm" novalidate>
         <label id="authNameWrap" hidden>আপনার নাম *<input id="authName" type="text" placeholder="যেমন: মোঃ আব্দুল্লাহ" autocomplete="name"></label>
@@ -248,7 +248,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=1797447926"></script>
+<script src="app.js?v=1797448277"></script>
 
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>
@@ -257,7 +257,7 @@
     <a href="#" data-menu-cat="শীতের পোশাক">❄️ শীতের পোশাক</a>
     <a href="#" data-menu-cat="হোম ও লিভিং">🏠 হোম ও লিভিং</a>
     <a href="#" data-menu-cat="ফ্যাশন">👗 ফ্যাশন</a>
-    <a href="#" id="menuAccount">👤 আমার অ্যাকাউন্ট</a>
+    <a href="#" id="menuAccount" onclick="openAuthInline(event)">👤 আমার অ্যাকাউন্ট</a>
     <a href="#" id="menuTrack">📦 অর্ডার ট্র্যাক করুন</a>
     <a href="#" id="menuChat">💬 চ্যাট করুন (ভয়েসসহ)</a>
     <a href="https://m.me/61597784124546" target="_blank" rel="noopener">💙 মেসেঞ্জার</a>
@@ -285,6 +285,10 @@
 window.toggleMenu=function(e){e.stopPropagation();var d=document.getElementById('menuDrawer'),b=document.getElementById('menuBackdrop');var open=d.hidden;d.hidden=!open;b.hidden=!open;};
 window.closeMenu=function(){document.getElementById('menuDrawer').hidden=true;document.getElementById('menuBackdrop').hidden=true;};
 window.toggleChat=function(e){e.stopPropagation();var c=document.getElementById('chatBox');c.hidden=!c.hidden;if(!c.hidden&&!c.dataset.greeted){c.dataset.greeted=1;var m=document.createElement('div');m.className='msg bot';m.textContent='আসসালামু আলাইকুম! আমি AhyMart সহায়ক 🤖 কোন পণ্যের দাম জানতে চান? লিখুন অথবা 🎤 চেপে মুখে বলুন।';document.getElementById('chatMsgs').appendChild(m);}};
+window.openAuthInline=function(e){if(e){e.preventDefault();e.stopPropagation();}if(window.closeMenu)window.closeMenu();document.querySelectorAll('.overlay').forEach(function(o){o.hidden=true;});var o=document.getElementById('authOverlay');o.hidden=false;document.body.style.overflow='hidden';var em=document.getElementById('authEmail');if(em&&!document.getElementById('authGuest').hidden)setTimeout(function(){em.focus();},50);};
+window.closeAuthInline=function(){document.getElementById('authOverlay').hidden=true;if(!document.querySelector('.overlay:not([hidden])'))document.body.style.overflow='';};
+window.setAuthTabInline=function(mode){if(typeof window.setAuthMode==='function'){window.setAuthMode(mode);return;}document.getElementById('tabLogin').classList.toggle('active',mode==='login');document.getElementById('tabSignup').classList.toggle('active',mode==='signup');document.getElementById('authNameWrap').hidden=mode!=='signup';document.getElementById('authSubmit').textContent=mode==='signup'?'অ্যাকাউন্ট তৈরি করুন':'লগইন করুন';document.getElementById('authPassword').autocomplete=mode==='signup'?'new-password':'current-password';document.getElementById('authError').hidden=true;document.getElementById('authOk').hidden=true;document.getElementById('authOverlay').dataset.mode=mode;};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')window.closeAuthInline();});
 document.addEventListener('click',function(e){var d=document.getElementById('menuDrawer');if(d&&!d.hidden&&!e.target.closest('#menuDrawer')&&!e.target.closest('#menuBtn'))window.closeMenu();});
 </script>
 <script>

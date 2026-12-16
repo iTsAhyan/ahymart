@@ -401,6 +401,7 @@ function renderAuth(user){
   }
 }
 function openAuth(){ openOverlay("#authOverlay"); }
+window.openAuth=openAuth; window.setAuthMode=setAuthMode;
 $("#accountBtn").addEventListener("click",openAuth);
 $("#authClose").addEventListener("click",()=>closeOverlay("#authOverlay"));
 $("#tabLogin").addEventListener("click",()=>setAuthMode("login"));
