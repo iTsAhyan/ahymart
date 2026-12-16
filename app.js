@@ -282,7 +282,7 @@ $("#coForm").addEventListener("submit", async e => {
     shipping_charge:delivery(),
     adv_charge:0, discount_amount:0,
     reseller_note:$("#coNote").value.trim()||"AhyMart website order",
-    cart_items:Object.entries(cart).map(([id,q])=>({product_id:PID[+id],quantity:q,reseller_price:byId(+id).price}))
+    cart_items:Object.entries(cart).map(([id,q])=>({product_id:PID[+id],quantity:q,reseller_price:byId(+id).price,variant:{size:"F"}}))
   };
   try{
     const r=await fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
