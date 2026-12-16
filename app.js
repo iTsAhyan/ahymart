@@ -2,13 +2,20 @@
 /* AhyMart storefront — pure vanilla JS.
    Real product photos: drop files into assets/ and set the path in IMAGES below,
    e.g. 1: "assets/comforter.jpg". Empty string = styled gradient placeholder. */
-const IMAGES = {};
+const IMAGES = {11:"assets/products/earbuds-b72.webp",12:"assets/products/neckband.webp",13:"assets/products/clothes-dryer.webp",14:"assets/products/room-heater.webp",15:"assets/products/baby-winter-suit.webp",16:"assets/products/ip-camera-a9.webp"};
 
 const VARIANT={};
 const PID={};
 const MESSENGER = "https://m.me/61597784124546";
 
-const PRODUCTS = [];
+const PRODUCTS = [
+ {id:11,name:"B72-B 6-in-1 Wireless Earbuds (3 Pairs)",bn:"৩ জোড়া ওয়্যারলেস ইয়ারবাডস ডিজিটাল ডিসপ্লেসহ — এক চার্জে পুরো পরিবারের গান আর কল।",cat:"গ্যাজেট",price:1890,old:2490,icon:"home",grad:["#0a1f44","#ff7a00"]},
+ {id:12,name:"FRB N-26 Wireless Neckband Earphone",bn:"ব্লুটুথ ৫.৪ নেকব্যান্ড — লম্বা ব্যাটারি ব্যাকআপ, পরিষ্কার সাউন্ড, সারাদিন আরামে ব্যবহার।",cat:"গ্যাজেট",price:990,old:1390,icon:"home",grad:["#123","#f80"]},
+ {id:13,name:"Portable Electric Clothes Dryer",bn:"বৃষ্টি বা শীতে কাপড় শুকানো এখন সহজ — পোর্টেবল ইলেকট্রিক ড্রায়ার, জায়গা কম লাগে।",cat:"হোম ও লিভিং",price:1790,old:2290,icon:"home",grad:["#0a1f44","#2a9d8f"]},
+ {id:14,name:"Mini Portable Electric Room Heater",bn:"শীতের রাতে ঘর গরম রাখুন — ছোট্ট পোর্টেবল হিটার, ডেস্ক বা বিছানার পাশে পারফেক্ট।",cat:"হোম ও লিভিং",price:1350,old:1790,icon:"home",grad:["#7f1d1d","#ff7a00"]},
+ {id:15,name:"Panda Baby Winter Suit",bn:"বাচ্চার জন্য নরম উষ্ণ পান্ডা উইন্টার স্যুট — শীতে আরাম আর কিউট লুক একসাথে।",cat:"শীতের পোশাক",price:790,old:1090,icon:"shirt",grad:["#334155","#f9a8d4"]},
+ {id:16,name:"A9 Wi-Fi Mini IP Camera 1080P",bn:"বাসা-দোকানের নিরাপত্তায় ওয়াই-ফাই মিনি ক্যামেরা — মোবাইলে লাইভ দেখুন যেকোনো জায়গা থেকে।",cat:"গ্যাজেট",price:890,old:1290,icon:"home",grad:["#111827","#2563eb"]}
+];
 
 const ICONS = {
   bed:'<svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M2 17h20"/><path d="M6 10V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>',
