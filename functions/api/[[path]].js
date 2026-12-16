@@ -4,6 +4,26 @@ export async function onRequest({request,env,params}){
   const url=new URL(request.url);
   const headers={Authorization:`Bearer ${env.DROPBAZAR_TOKEN}`,Accept:"application/json","Content-Type":"application/json"};
   let target,init={method:request.method,headers};
+  if(path==="catalog"){
+    const terms=["Hoodie","Jacket","Sweater","Winter","Shawl","Comforter","Blanket","Poncho","Cardigan","Kids Winter"];
+    const seen=new Set(), out=[];
+    for(const t of terms){
+      const r=await fetch(`${BASE}/products?search=${encodeURIComponent(t)}&per_page=50`,{headers});
+      const d=await r.json().catch(()=>({}));
+      let items=d.data?.data||d.data||[]; if(!Array.isArray(items)) items=[];
+      for(const x of items){
+        const key=(x.title||"").toLowerCase();
+        if(!x.stock||seen.has(key)) continue;
+        const sell=Math.round((x.suggested_price*0.85)/10)*10;
+        if(sell-x.price<220||sell<290) continue;
+        seen.add(key);
+        out.push({pid:x.id,title:x.title,price:sell,old:x.suggested_price,img:x.thumbnail,variant:(x.variants&&x.variants[0])?{[x.variants[0].unit]:x.variants[0].attribute}:{size:"F"}});
+        if(out.length>=40) break;
+      }
+      if(out.length>=40) break;
+    }
+    return Response.json({success:true,data:out});
+  }
   if(path==="track"){
     const order=(url.searchParams.get("order")||"").trim();
     const phone=(url.searchParams.get("phone")||"").replace(/\D/g,"");
