@@ -6,7 +6,6 @@ export async function onRequest({request,env,params}){
   let target,init={method:request.method,headers};
   if(path==="districts") target=`${BASE}/districts`;
   else if(path.startsWith("thanas/")) target=`${BASE}/districts/${path.split("/")[1]}/thanas`;
-  else if(path.startsWith("product/")) target=`${BASE}/products/${path.split("/")[1]}`;
   else if(path==="order"&&request.method==="POST"){target=`${BASE}/orders`;init.body=await request.text();}
   else if(path==="preview"&&request.method==="POST"){target=`${BASE}/orders/preview`;init.body=await request.text();}
   else return Response.json({success:false,error:"not found"},{status:404});
