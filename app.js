@@ -65,7 +65,7 @@ function renderGrid(){
     (activeCat === "সব" || p.cat === activeCat) &&
     (p.name + " " + p.bn + " " + p.cat + " " + keywords(p)).toLowerCase().includes(query.toLowerCase()));
   $("#grid").innerHTML = list.map((p, i) => `
-    <article class="card" style="animation-delay:${i * 60}ms">
+    <article class="card" data-product-id="${p.id}" style="animation-delay:${i * 60}ms">
       <div class="card-img" ${gradStyle(p)} data-open="${p.id}" role="button" aria-label="${p.name} বিস্তারিত">
         ${imgHTML(p)}<span class="badge">-${discount(p)}% ছাড়</span>
       </div>
@@ -357,7 +357,7 @@ function botSay(t,voice){addMsg(t,false);if(voice)speak(t)}
 function answer(q){
   const s=q.toLowerCase();
   const hits=PRODUCTS.filter(p=>(p.name+" "+p.bn+" "+keywords(p)).toLowerCase().split(/\s+/).some(w=>w.length>2&&s.includes(w))).slice(0,4);
-  if(hits.length)return hits.map(p=>"• "+p.name+" — "+fmt(p.price)+" (আগের দাম "+fmt(p.old)+")").join("\n")+"\nঅর্ডার করতে পণ্যটিতে 'অর্ডার করুন' চাপুন।";
+  if(hits.length)return hits.map(p=>"• "+p.name+" — "+fmt(p.price)+" (আগের দাম "+fmt(p.old)+") ✅ স্টকে আছে\n🔗 https://ahymart.com/#product-"+p.id).join("\n")+"\nঅর্ডার করতে লিংকে গিয়ে 'অর্ডার করুন' চাপুন।";
   if(/ডেলিভারি|delivery|চার্জ/.test(s))return "🚚 ডেলিভারি চার্জ: ঢাকার ভিতরে ৳70, ঢাকার বাইরে ৳120। সাধারণত ২–৫ দিনে পৌঁছে যায়। ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন।";
   if(/অর্ডার|order|কিনবো|কিনতে/.test(s))return "🛒 অর্ডার করা সহজ:\n১) পছন্দের পণ্যে 'অর্ডার করুন' চাপুন\n২) নাম, মোবাইল, জেলা, থানা ও ঠিকানা দিন\n৩) 'অর্ডার করুন' চাপলেই হয়ে যাবে\nটাকা ডেলিভারির সময় দিলেই হবে (ক্যাশ অন ডেলিভারি)।";
   if(/পেমেন্ট|বিকাশ|নগদ|টাকা/.test(s))return "💰 পেমেন্ট ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে ডেলিভারি ম্যানকে টাকা দিন। বিকাশ/নগদ/রকেটও আছে।";
@@ -373,6 +373,7 @@ function sendChat(voice){
   setTimeout(()=>{const r=answer(q);botSay(r,voice);fetch("/api/log-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"chat",message:q,reply:r,via:voice?"voice":"text"})}).catch(()=>{})},350);
 }
 window.__ahymartSendChat=sendChat;
+window.__ahymartProducts=PRODUCTS;window.__ahymartKeywords=KEYWORDS;
 
 /* outside-click close + toggleMenu/closeMenu/toggleChat: single inline
    implementation in index.html; app.js must not overwrite or duplicate. */

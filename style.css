@@ -343,3 +343,32 @@ label{display:block;font-weight:600;margin-top:8px}
 #reviewForm input,#reviewForm textarea,#reviewForm select{width:100%;margin-top:6px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font-family:inherit;font-size:.97rem;outline:0;box-sizing:border-box;background:#fff}
 #reviewForm input:focus,#reviewForm textarea:focus,#reviewForm select:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,122,0,.14)}
 @media(max-width:620px){.modal-body{padding:20px}.card-actions{flex-direction:row;flex-wrap:wrap}.card-actions .btn{flex:1 1 30%;font-size:.82rem;padding:9px 4px}}
+
+/* shopkeeper avatar chat */
+.chat-head{gap:10px;padding:10px 12px}
+.chat-avatar{position:relative;width:48px;height:48px;flex:0 0 48px}
+.chat-avatar svg{width:48px;height:48px;display:block;animation:avatarBob 3s ease-in-out infinite}
+.chat-avatar .eye{transform-origin:center;animation:avatarBlink 4.5s infinite}
+.chat-avatar .mouth{transform-origin:32px 39px}
+.chat-avatar.speaking svg{animation:avatarBob .45s ease-in-out infinite}
+.chat-avatar.speaking .mouth{animation:mouthTalk .28s ease-in-out infinite alternate}
+.chat-avatar.listening svg{animation:avatarBob 1s ease-in-out infinite}
+.chat-avatar.listening::after{content:"";position:absolute;inset:-4px;border:3px solid #ff7a00;border-radius:50%;animation:listeningPulse 1s ease-out infinite}
+.chat-online{position:absolute;right:1px;bottom:2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #0a1f44}
+.chat-head-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.chat-head-txt strong{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head-txt small{opacity:.85;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#voiceToggle{font-size:18px;padding:6px}
+@keyframes avatarBob{50%{transform:translateY(-2px)}}
+@keyframes avatarBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes mouthTalk{from{transform:scaleY(.45)}to{transform:scaleY(1.7)}}
+@keyframes listeningPulse{from{transform:scale(.92);opacity:1}to{transform:scale(1.18);opacity:0}}
+.chat-product{margin-top:9px;border:1px solid #ffd9b3;background:#fff7ef;border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:5px}
+.chat-product strong{font-size:14px;line-height:1.35}
+.chat-product span{font-size:13px;color:#0a1f44;font-weight:700}
+.chat-product-btns{display:flex;gap:6px;flex-wrap:wrap}
+.chat-product-btns button,.chat-product-btns a{border:0;border-radius:999px;padding:7px 11px;background:#ff7a00;color:#fff;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+.chat-product-btns a{background:#0a1f44}
+.card.flash{outline:4px solid #ff7a00;outline-offset:3px;animation:cardFlash .55s ease-in-out 4}
+@keyframes cardFlash{50%{outline-color:#ffd9b3;transform:scale(1.015)}}
+@media(max-width:700px){.chat-box{width:min(340px,calc(100vw - 16px));height:min(500px,74dvh)}.chat-avatar{width:44px;height:44px;flex-basis:44px}.chat-avatar svg{width:44px;height:44px}}
