@@ -928,8 +928,9 @@ function loadReviews(productId,opts){
       if(seq!==reviewLoadSeq||modalId!==productId)return;
       // Slow/failed fetch: keep inline-loaded/cached list, or empty state.
       const inlineData=(window.__ahymartInlineReviewData&&window.__ahymartInlineReviewData[productId])||null;
-      renderReviewList(inlineData||cached||[]);
-      if(!inlineData&&!cached)box.innerHTML+='<p class="history-empty"><button type="button" class="btn btn-outline" onclick="retryReviews()">আবার চেষ্টা করুন</button></p>';
+      const fallback=(cached&&cached.length)?cached:(inlineData&&inlineData.length?inlineData:(cached||inlineData||[]));
+      renderReviewList(fallback);
+      if(!fallback.length)box.innerHTML+='<p class="history-empty"><button type="button" class="btn btn-outline" onclick="retryReviews()">আবার চেষ্টা করুন</button></p>';
     }finally{
       if(reviewInFlight&&reviewInFlight.productId===productId)reviewInFlight=null;
       renderReviewGate();
@@ -943,36 +944,52 @@ window.loadReviews=loadReviews;
 async function handleReviewSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__reviewHandled)return;e.__reviewHandled=true;}
   const err=$("#reviewError"),ok=$("#reviewOk"),btn=$("#reviewSubmit");
+  // Shared guard with the inline handler: one submit at a time, and a second
+  // dispatch right after success (comment already cleared) must not turn the
+  // success message into a validation error.
+  if(window.__ahymartReviewSubmitting)return;
+  const commentNow=$("#reviewComment").value.trim();
+  const lastOk=window.__ahymartLastReviewOk||0;
+  if(!commentNow&&Date.now()-lastOk<5000){err.hidden=true;ok.hidden=false;return;}
   err.hidden=true;ok.hidden=true;
   if(!window.__ahymartUser){renderReviewGate();err.textContent="রিভিউ দিতে আগে লগইন করুন।";err.hidden=false;return;}
-  const name=reviewDisplayName().trim(),rating=+$("#reviewRating").value,comment=$("#reviewComment").value.trim();
+  const name=reviewDisplayName().trim(),rating=+$("#reviewRating").value,comment=commentNow;
   $("#reviewName").value=name;
   if(!modalId)return;
   if(name.length<2){err.textContent="আপনার নাম লিখুন।";err.hidden=false;return;}
   if(!(rating>=1&&rating<=5)){err.textContent="রেটিং বেছে নিন।";err.hidden=false;return;}
   if(comment.length<3){err.textContent="মন্তব্য লিখুন।";err.hidden=false;return;}
+  window.__ahymartReviewSubmitting=true;
   btn.disabled=true;btn.textContent="⏳ পাঠানো হচ্ছে...";
   const productId=modalId;
   try{
     await restFetch("/reviews",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({product_id:productId,name,rating,comment})},true);
     const inserted={name,rating,comment,created_at:new Date().toISOString()};
-    cacheReviews(productId,[inserted,...(cachedReviews(productId)||[])]);
+    const prior=(cachedReviews(productId)||[]).filter(r=>!(r.name===name&&r.comment===comment&&+r.rating===rating));
+    const optimistic=[inserted,...prior];
+    cacheReviews(productId,optimistic);
+    // Clear inline loader caches (stale empty list must not overwrite this).
+    if(typeof window.__ahymartClearReviewCache==="function")window.__ahymartClearReviewCache(productId,optimistic);
     $("#reviewComment").value="";
+    err.hidden=true;
     ok.textContent="✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।";ok.hidden=false;
+    window.__ahymartLastReviewOk=Date.now();
     toast("⭐ রিভিউ দেওয়ার জন্য ধন্যবাদ!");
-    // Show the just-saved review immediately from the submitted values, then
-    // refresh the full list + card average from the server.
-    if(inserted&&modalId===productId){
+    // Optimistic render in the SAME dialog immediately.
+    if(modalId===productId)renderReviewList(optimistic);
+    // Force fresh loads bypassing every cache (app + inline), then re-assert
+    // success state and the optimistic item if a stale fetch raced back.
+    const jobs=[loadReviews(productId,{preserveOk:true,force:true})];
+    if(typeof window.__ahymartInlineLoadReviews==="function")jobs.push(window.__ahymartInlineLoadReviews(productId,true));
+    await Promise.allSettled(jobs);
+    if(modalId===productId){
       const box=$("#reviewList");
-      if(box&&box.querySelector(".review-item")){
-        const date=inserted.created_at?new Date(inserted.created_at).toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}):"";
-        box.insertAdjacentHTML("afterbegin",`<div class="review-item"><div class="review-top"><strong>${escHtml(inserted.name)}</strong><span class="stars">${stars(+inserted.rating)}</span></div><p>${escHtml(inserted.comment)}</p><small>${escHtml(date)}</small></div>`);
-      }else renderReviewList([inserted]);
+      if(box&&box.textContent.indexOf(comment)===-1)renderReviewList(optimistic);
     }
-    await loadReviews(productId,{preserveOk:true,force:true});
-    ok.hidden=false;
+    err.hidden=true;ok.hidden=false;
     loadReviewStats();
-  }catch(ex){err.textContent="রিভিউ পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।";err.hidden=false;}
+  }catch(ex){ok.hidden=true;err.textContent="রিভিউ পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।";err.hidden=false;}
+  window.__ahymartReviewSubmitting=false;
   btn.disabled=false;btn.textContent="⭐ রিভিউ পাঠান";
 }
 window.__ahymartReviewSubmit=handleReviewSubmit;
