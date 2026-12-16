@@ -1073,16 +1073,4 @@ function openFromHash(){try{const m=location.hash.match(/^#product-(\d+)$/);if(m
 window.addEventListener("hashchange",openFromHash);
 try{openFromHash();}catch(e){}
 
-/* ===== Visitor tracking (real visitors for admin panel, no IP) ===== */
-(function(){
-  try{
-    if(/^(ahyan|epay)\./.test(location.hostname))return;
-    var vid=localStorage.getItem('ahymart_visitor_id');
-    if(!vid){vid='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);localStorage.setItem('ahymart_visitor_id',vid);}
-    var sid=sessionStorage.getItem('ahymart_session_id');
-    if(!sid){sid='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);sessionStorage.setItem('ahymart_session_id',sid);}
-    fetch("https://fungoqxjvmcpfqokqgaa.supabase.co/rest/v1/page_views",{method:"POST",keepalive:true,
-      headers:{apikey:"sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk",Authorization:"Bearer sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk","Content-Type":"application/json",Prefer:"return=minimal"},
-      body:JSON.stringify({visitor_id:vid,session_id:sid,page:location.pathname+location.hash,referrer:document.referrer||null})}).catch(function(){});
-  }catch(e){}
-})();
+/* Visitor tracking moved to inline index.html (independent of app.js errors). */

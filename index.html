@@ -809,7 +809,27 @@ window.voiceChatInline=function(e){
 (function(){var b=document.getElementById('voiceToggle');if(b){var on=window.__ahymartVoiceOn();b.textContent=on?'🔊':'🔇';b.setAttribute('aria-pressed',String(on));b.title=on?'ভয়েস উত্তর চালু':'ভয়েস উত্তর বন্ধ';}})();
 </script>
 <script>window.PAYMENT_NUMBERS={bkash:'01821530064',nagad:'01821530064',rocket:'01821530064'};</script>
-<script src="app.js?v=1797461000"></script>
+<script>
+/* Visitor tracking: one page_views row per page load, unique visitor+session.
+   Inline so it runs even if app.js fails. No IP stored. */
+(function(){try{
+  if(window.__ahymartTracked)return;window.__ahymartTracked=1;
+  if(/^(ahyan|epay)\./.test(location.hostname))return;
+  var vid=localStorage.getItem('ahymart_visitor_id');
+  if(!vid){vid='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,14);localStorage.setItem('ahymart_visitor_id',vid);}
+  var sid=sessionStorage.getItem('ahymart_session_id');
+  if(!sid){sid='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,14);sessionStorage.setItem('ahymart_session_id',sid);}
+  var page=location.pathname+location.hash,last=sessionStorage.getItem('ahymart_last_pv')||'',now=Date.now();
+  var parts=last.split('|');
+  if(parts[0]===page&&now-(+parts[1]||0)<3000)return; /* dedupe double-fire/reload spam */
+  sessionStorage.setItem('ahymart_last_pv',page+'|'+now);
+  var KEY='sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk';
+  fetch('https://fungoqxjvmcpfqokqgaa.supabase.co/rest/v1/page_views',{method:'POST',keepalive:true,
+    headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify({visitor_id:vid,session_id:sid,page:page,referrer:document.referrer||null})}).catch(function(){});
+}catch(e){}})();
+</script>
+<script src="app.js?v=1797462000"></script>
 <script>
 /* Independent auto-login + review loader fallback.
    Runs AFTER app.js and does not depend on it: if app.js throws before its
