@@ -182,12 +182,14 @@
     <form id="coForm" novalidate>
       <label>আপনার নাম *<input id="coName" type="text" placeholder="যেমন: মোঃ আব্দুল্লাহ" autocomplete="name" required></label>
       <label>মোবাইল নম্বর *<input id="coMobile" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel" required></label>
+      <label>জেলা *<select id="coDistrict" required><option value="">জেলা বেছে নিন</option></select></label>
+      <label>থানা / উপজেলা *<select id="coThana" required><option value="">আগে জেলা বেছে নিন</option></select></label>
       <label>সম্পূর্ণ ঠিকানা *<textarea id="coAddress" rows="2" placeholder="বাসা/হোল্ডিং, রোড, এলাকা, জেলা" autocomplete="street-address" required></textarea></label>
       <label>নোট (ঐচ্ছিক)<input id="coNote" type="text" placeholder="রং/সাইজ বা বিশেষ নির্দেশনা"></label>
       <p class="co-error" id="coError" hidden></p>
-      <button type="submit" class="btn btn-primary btn-block" id="coSubmit" disabled>💬 মেসেঞ্জারে অর্ডার পাঠান</button>
+      <button type="submit" class="btn btn-primary btn-block" id="coSubmit" disabled>✅ অর্ডার করুন (ক্যাশ অন ডেলিভারি)</button>
       <button type="button" class="btn btn-outline btn-block" id="copyBtn" disabled>📋 অর্ডার মেসেজ কপি করুন</button>
-      <p class="modal-note">মেসেঞ্জার খুললে মেসেজটি পেস্ট করে পাঠিয়ে দিন। আমরাও কপি করে রেখেছি আপনার সুবিধার জন্য।</p>
+      <p class="modal-note">অর্ডার করলেই আমাদের টিম প্যাক করে কুরিয়ারে পাঠিয়ে দেবে। পণ্য হাতে পেয়ে ডেলিভারি ম্যানকে টাকা দিন।</p>
     </form>
   </div>
 </div>

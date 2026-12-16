@@ -4,6 +4,7 @@
    e.g. 1: "assets/comforter.jpg". Empty string = styled gradient placeholder. */
 const IMAGES = {1:"assets/products/comforter.webp",2:"assets/products/comforter-set.webp",3:"assets/products/ac-katha.webp",4:"assets/products/bedsheet.webp",5:"assets/products/poncho.webp",6:"assets/products/shawl.webp",7:"assets/products/saree.webp",8:"assets/products/hijab.webp",9:"assets/products/slipper.webp",10:"assets/products/table-cover.webp"};
 
+const PID={1:529,2:2994,3:582,4:1618,5:3617,6:3620,7:4893,8:4600,9:4965,10:447};
 const MESSENGER = "https://m.me/61597784124546";
 
 const PRODUCTS = [
@@ -220,6 +221,8 @@ function validate(){
   if (!cartCount()) msg = "কার্ট খালি — আগে পণ্য যোগ করুন।";
   else if (name.length < 3) msg = "অনুগ্রহ করে আপনার নাম লিখুন।";
   else if (!/^01[3-9]\d{8}$/.test(mobile)) msg = "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।";
+  else if (!$("#coDistrict").value) msg = "জেলা বেছে নিন।";
+  else if (!$("#coThana").value) msg = "থানা / উপজেলা বেছে নিন।";
   else if (address.length < 10) msg = "সম্পূর্ণ ঠিকানা লিখুন (বাসা, রোড, এলাকা, জেলা)।";
   err.textContent = msg; err.hidden = !msg;
   return !msg;
@@ -249,12 +252,53 @@ $("#copyBtn").onclick = async () => {
   if (!validate()) return;
   toast(await copyOrder() ? "📋 অর্ডার মেসেজ কপি হয়েছে!" : "কপি করা যায়নি, আবার চেষ্টা করুন");
 };
+async function loadDistricts(){
+  try{
+    const r=await fetch("/api/districts"); const d=await r.json();
+    const sel=$("#coDistrict");
+    (d.data||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.bn_name||x.name;sel.appendChild(o);});
+  }catch(e){}
+}
+$("#coDistrict").addEventListener("change", async e=>{
+  const sel=$("#coThana"); sel.innerHTML='<option value="">থানা বেছে নিন</option>';
+  if(!e.target.value) return;
+  try{
+    const r=await fetch("/api/thanas/"+e.target.value); const d=await r.json();
+    (d.data||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.bn_name||x.name;sel.appendChild(o);});
+  }catch(err){}
+});
+loadDistricts();
 $("#coForm").addEventListener("submit", async e => {
   e.preventDefault();
   if (!validate()) return;
-  await copyOrder();
-  toast("💬 মেসেঞ্জার খুলছে — মেসেজটি পেস্ট করে পাঠিয়ে দিন");
-  window.open(MESSENGER, "_blank", "noopener");
+  const btn=$("#coSubmit"); btn.disabled=true; btn.textContent="⏳ অর্ডার পাঠানো হচ্ছে...";
+  const payload={
+    external_order_id:"AHYMART-"+Date.now(),
+    shipping_name:$("#coName").value.trim(),
+    shipping_phone:$("#coMobile").value.replace(/[\s-]/g,""),
+    shipping_address:$("#coAddress").value.trim(),
+    district_id:+$("#coDistrict").value,
+    thana_id:+$("#coThana").value,
+    shipping_charge:delivery(),
+    adv_charge:0, discount_amount:0,
+    reseller_note:$("#coNote").value.trim()||"AhyMart website order",
+    cart_items:Object.entries(cart).map(([id,q])=>({product_id:PID[+id],quantity:q,reseller_price:byId(+id).price}))
+  };
+  try{
+    const r=await fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const d=await r.json();
+    if(r.ok && d.success){
+      toast("✅ অর্ডার হয়ে গেছে! অর্ডার নম্বর: "+(d.data.order_number||d.data.id));
+      cart={}; saveCart(); renderCart(); closeOverlay("#checkoutOverlay");
+    }else{
+      toast("⚠️ অর্ডার হয়নি: "+(d.message||"আবার চেষ্টা করুন")+" — মেসেঞ্জারে পাঠান");
+      await copyOrder(); window.open(MESSENGER,"_blank","noopener");
+    }
+  }catch(err){
+    toast("⚠️ নেটওয়ার্ক সমস্যা — মেসেঞ্জারে অর্ডার পাঠান");
+    await copyOrder(); window.open(MESSENGER,"_blank","noopener");
+  }
+  btn.disabled=false; btn.textContent="✅ অর্ডার করুন (ক্যাশ অন ডেলিভারি)";
 });
 
 $("#year").textContent = new Date().getFullYear();
