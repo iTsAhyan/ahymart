@@ -114,7 +114,7 @@
       <p>বাংলাদেশের সেরা অনলাইন শপিং অভিজ্ঞতা — মানসম্মত পণ্য, সাশ্রয়ী দাম, সারাদেশে ক্যাশ অন ডেলিভারি।</p>
     </div>
     <div><h4>ক্যাটাগরি</h4><a href="#products" data-footcat="হোম ও লিভিং">হোম ও লিভিং</a><a href="#products" data-footcat="ফ্যাশন">ফ্যাশন</a><a href="#products" data-footcat="সব">সব পণ্য</a></div>
-    <div><h4>সহায়তা</h4><a href="#delivery">ডেলিভারি নীতিমালা</a><a href="#returns">রিটার্ন ও এক্সচেঞ্জ</a><a href="#privacy">গোপনীয়তা নীতিমালা</a></div>
+    <div><h4>সহায়তা</h4><a href="#" id="trackLink">📦 অর্ডার ট্র্যাক করুন</a><a href="#delivery">ডেলিভারি নীতিমালা</a><a href="#returns">রিটার্ন ও এক্সচেঞ্জ</a><a href="#privacy">গোপনীয়তা নীতিমালা</a></div>
     <div><h4>যোগাযোগ</h4><a href="https://m.me/61597784124546" target="_blank" rel="noopener">💬 মেসেঞ্জারে মেসেজ করুন</a><a href="https://www.facebook.com/profile.php?id=61597784124546" target="_blank" rel="noopener">📘 ফেসবুক পেজ</a><p class="foot-note">অর্ডার ও যেকোনো প্রশ্নে মেসেঞ্জারে মেসেজ করুন, আমরা দ্রুত উত্তর দেবো।</p></div>
   </div>
   <div class="wrap pay-methods">
@@ -194,6 +194,18 @@
   </div>
 </div>
 
+<div class="overlay" id="trackOverlay" hidden>
+  <div class="modal checkout" role="dialog" aria-modal="true">
+    <button class="x" id="trackClose" aria-label="বন্ধ করুন">✕</button>
+    <h3>📦 অর্ডার ট্র্যাক করুন</h3>
+    <form id="trackForm">
+      <label>অর্ডার নম্বর *<input id="trackOrder" type="text" placeholder="যেমন: 10278123" required></label>
+      <label>মোবাইল নম্বর *<input id="trackPhone" type="tel" placeholder="01XXXXXXXXX" required></label>
+      <button type="submit" class="btn btn-primary btn-block">ট্র্যাক করুন</button>
+      <div id="trackResult" style="margin-top:14px"></div>
+    </form>
+  </div>
+</div>
 <div class="toast" id="toast" hidden></div>
 
 <script src="app.js"></script>

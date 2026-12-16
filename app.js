@@ -306,3 +306,20 @@ document.querySelectorAll(".overlay").forEach(o => { o.hidden = true; });
 document.body.style.overflow = "";
 renderGrid();
 renderCart();
+
+/* order tracking */
+const STATUS_BN={placed:"অর্ডার গৃহীত হয়েছে",processing:"প্যাক করা হচ্ছে",shipped:"কুরিয়ারে পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন ✅",returned:"ফেরত এসেছে",cancelled:"বাতিল হয়েছে",refunded:"টাকা ফেরত দেওয়া হয়েছে"};
+$("#trackLink").onclick=e=>{e.preventDefault();openOverlay("#trackOverlay");};
+$("#trackClose").onclick=()=>closeOverlay("#trackOverlay");
+$("#trackForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const box=$("#trackResult"); box.innerHTML="⏳ খোঁজা হচ্ছে...";
+  try{
+    const r=await fetch(`/api/track?order=${encodeURIComponent($("#trackOrder").value.trim())}&phone=${encodeURIComponent($("#trackPhone").value.trim())}`);
+    const d=await r.json();
+    if(d.success){
+      const o=d.data;
+      box.innerHTML=`<div class="co-summary"><div><span>অর্ডার নম্বর</span><span>${o.order_number}</span></div><div><span>অবস্থা</span><span>${STATUS_BN[o.status]||o.status}</span></div><div><span>পেমেন্ট</span><span>${o.payment_status||"-"}</span></div><div class="grand"><span>ডেলিভারিতে দিতে হবে</span><span>${fmt(o.cod_amount||0)}</span></div></div><p class="modal-note">সাধারণত ২–৫ দিনে ডেলিভারি হয়।</p>`;
+    }else box.innerHTML="⚠️ "+(d.message||"Order pawa jayni");
+  }catch(err){box.innerHTML="⚠️ নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।";}
+});
