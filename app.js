@@ -570,10 +570,13 @@ function paintCardRatings(){
     el.innerHTML=s?`<span class="stars">${stars(s.avg)}</span> <strong>${s.avg.toFixed(1)}</strong> <small>(${s.count}টি রিভিউ)</small>`:'☆☆☆☆☆ <small>এখনো রিভিউ নেই</small>';
   });
 }
+function withTimeout(promise,ms){
+  return Promise.race([promise,new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))]);
+}
 async function loadReviewStats(){
   if(!sb)return;
   try{
-    const {data,error}=await sb.from("reviews").select("product_id,rating").limit(1000);
+    const {data,error}=await withTimeout(sb.from("reviews").select("product_id,rating").limit(1000),6000);
     if(error)throw error;
     reviewStats={};
     (data||[]).forEach(r=>{const s=reviewStats[r.product_id]||(reviewStats[r.product_id]={sum:0,count:0});s.sum+=+r.rating;s.count++;});
@@ -587,10 +590,11 @@ async function loadReviews(productId){
   const user=window.__ahymartUser;
   if(user&&!$("#reviewName").value)$("#reviewName").value=(user.user_metadata&&user.user_metadata.full_name)||"";
   $("#reviewError").hidden=true;$("#reviewOk").hidden=true;
-  if(!sb){box.innerHTML='<p class="history-empty">রিভিউ লোড করা যায়নি।</p>';return;}
+  if(!sb){box.innerHTML='<p class="history-empty">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনিই দিন! ⭐</p>';return;}
   box.innerHTML='<p class="history-empty">⏳ রিভিউ লোড হচ্ছে…</p>';avg.textContent="";
   try{
-    const {data,error}=await sb.from("reviews").select("name,rating,comment,created_at").eq("product_id",productId).order("created_at",{ascending:false}).limit(50);
+    const {data,error}=await withTimeout(sb.from("reviews").select("name,rating,comment,created_at").eq("product_id",productId).order("created_at",{ascending:false}).limit(50),6000);
+    if(modalId!==productId)return;
     if(error)throw error;
     if(!data||!data.length){box.innerHTML='<p class="history-empty">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনিই দিন! ⭐</p>';return;}
     const mean=data.reduce((s,r)=>s+ +r.rating,0)/data.length;
@@ -599,7 +603,11 @@ async function loadReviews(productId){
       const date=r.created_at?new Date(r.created_at).toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}):"";
       return `<div class="review-item"><div class="review-top"><strong>${escHtml(r.name)}</strong><span class="stars">${stars(+r.rating)}</span></div><p>${escHtml(r.comment)}</p><small>${escHtml(date)}</small></div>`;
     }).join("");
-  }catch(e){box.innerHTML='<p class="history-empty">রিভিউ লোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।</p>';}
+  }catch(e){
+    if(modalId!==productId)return;
+    avg.textContent="";
+    box.innerHTML='<p class="history-empty">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনিই দিন! ⭐</p>';
+  }
 }
 $("#reviewForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -613,7 +621,7 @@ $("#reviewForm").addEventListener("submit",async e=>{
   if(!sb){err.textContent="নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।";err.hidden=false;return;}
   btn.disabled=true;btn.textContent="⏳ পাঠানো হচ্ছে...";
   try{
-    const {error}=await sb.from("reviews").insert({product_id:modalId,name,rating,comment});
+    const {error}=await withTimeout(sb.from("reviews").insert({product_id:modalId,name,rating,comment}),8000);
     if(error)throw error;
     $("#reviewComment").value="";
     ok.textContent="✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।";ok.hidden=false;
