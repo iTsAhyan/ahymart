@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797427459">
+<link rel="stylesheet" href="style.css?v=1797431044">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -210,7 +210,7 @@
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="app.js?v=1797427459"></script>
+<script src="app.js?v=1797431044"></script>
 
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>
@@ -238,8 +238,8 @@
   </div>
   <div class="chat-in">
     <button id="voiceBtn" aria-label="ভয়েসে বলুন">🎤</button>
-    <input id="chatInput" type="text" placeholder="লিখুন বা 🎤 চেপে বলুন…">
-    <button id="chatSend">পাঠান</button>
+    <input id="chatInput" type="text" onkeydown="if(event.key==='Enter')sendChatInline()" placeholder="লিখুন বা 🎤 চেপে বলুন…">
+    <button id="chatSend" onclick="sendChatInline()">পাঠান</button>
   </div>
 </div>
 <script>
@@ -247,6 +247,19 @@ window.toggleMenu=function(e){e.stopPropagation();var d=document.getElementById(
 window.closeMenu=function(){document.getElementById('menuDrawer').hidden=true;document.getElementById('menuBackdrop').hidden=true;};
 window.toggleChat=function(e){e.stopPropagation();var c=document.getElementById('chatBox');c.hidden=!c.hidden;if(!c.hidden&&!c.dataset.greeted){c.dataset.greeted=1;var m=document.createElement('div');m.className='msg bot';m.textContent='আসসালামু আলাইকুম! আমি AhyMart সহায়ক 🤖 কোন পণ্যের দাম জানতে চান? লিখুন অথবা 🎤 চেপে মুখে বলুন।';document.getElementById('chatMsgs').appendChild(m);}};
 document.addEventListener('click',function(e){var d=document.getElementById('menuDrawer');if(d&&!d.hidden&&!e.target.closest('#menuDrawer')&&!e.target.closest('#menuBtn'))window.closeMenu();});
+</script>
+<script>
+window.sendChatInline=function(){var inp=document.getElementById('chatInput'),q=inp.value.trim();if(!q)return;var box=document.getElementById('chatMsgs');function add(t,me){var d=document.createElement('div');d.className='msg '+(me?'me':'bot');d.textContent=t;box.appendChild(d);box.scrollTop=1e9}add(q,true);inp.value='';var s=q.toLowerCase(),r;
+if(/ডেলিভারি|delivery|চার্জ/.test(s))r='🚚 ডেলিভারি চার্জ: ঢাকার ভিতরে ৳70, বাইরে ৳120। ২–৫ দিনে পৌঁছায়। ক্যাশ অন ডেলিভারি।';
+else if(/অর্ডার|order|কিন/.test(s))r='🛒 পণ্যে "অর্ডার করুন" চাপুন, নাম-মোবাইল-জেলা-থানা-ঠিকানা দিন, অর্ডার হয়ে যাবে। টাকা ডেলিভারির সময়।';
+else if(/কমফোর্টার|comforter/.test(s))r='• Premium Twill Comforter — ৳1,890\n• 5 Pcs Comforter Set — ৳2,990\nঅর্ডার করতে পণ্যে চাপুন।';
+else if(/পঞ্চো|poncho/.test(s))r='• Premium Winter Poncho — ৳690';
+else if(/শাল|shawl/.test(s))r='• Viscose Cotton Shawl — ৳790';
+else if(/শাড়ি|saree/.test(s))r='• Bahari Tant Saree — ৳1,090';
+else if(/দাম|price|কত/.test(s))r='💰 Comforter ৳1,890, Poncho ৳690, Shawl ৳790, Bedsheet ৳990। কোনটার দাম জানতে চান?';
+else if(/সালাম|হ্যালো|hello|hi/.test(s))r='ওয়ালাইকুম আসসালাম! 😊 কোন পণ্য খুঁজছেন? নাম বললেই দাম জানাচ্ছি।';
+else r='পণ্যের নাম বলুন (কমফোর্টার, পঞ্চো, শাল, শাড়ি) অথবা "ডেলিভারি" / "অর্ডার কিভাবে" জিজ্ঞেস করুন।';
+setTimeout(function(){add(r,false);fetch('/api/log-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'chat',message:q,reply:r,via:'text'})}).catch(function(){})},300);};
 </script>
 </body>
 </html>
