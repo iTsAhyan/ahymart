@@ -419,19 +419,30 @@ function setAuthMode(mode){
   $("#authPassword").autocomplete=mode==="signup"?"new-password":"current-password";
   $("#authError").hidden=true; $("#authOk").hidden=true;
 }
+function metaName(user){
+  const m=(user&&user.user_metadata)||{};
+  return String(m.full_name||m.name||"").trim();
+}
+function setAccountLabel(name){
+  const n=String(name||"").trim();
+  $("#accountLabel").textContent=n?n.split(/\s+/)[0]:"অ্যাকাউন্ট";
+}
 function renderAuth(user){
   window.__ahymartUser=user||null;
-  const name=user&&((user.user_metadata&&user.user_metadata.full_name)||"");
-  $("#accountLabel").textContent=user?(name?name.split(" ")[0]:"অ্যাকাউন্ট"):"লগইন";
+  const name=metaName(user);
+  const profileName=(window.__ahymartProfile&&window.__ahymartProfile.name)||"";
+  if(user)setAccountLabel(profileName||name); else $("#accountLabel").textContent="লগইন";
   $("#authGuest").hidden=!!user;
   $("#authUser").hidden=!user;
   if(user){
     $("#profileEmail").value=user.email||"";
-    if(name&&!$("#profileName").value)$("#profileName").value=name;
-    if(name&&!$("#coName").value)$("#coName").value=name;
+    const shown=profileName||name;
+    if(shown&&!$("#profileName").value.trim())$("#profileName").value=shown;
+    if(shown&&!$("#coName").value)$("#coName").value=shown;
     loadProfile();
   }else{
     window.__ahymartProfile=null;
+    $("#profileName").value="";
   }
   if(window.renderReviewGate)renderReviewGate();
 }
@@ -505,19 +516,39 @@ function applyProfileToCheckout(){
 window.applyProfileToCheckout=applyProfileToCheckout;
 async function loadProfile(){
   const user=window.__ahymartUser; if(!sb||!user)return;
+  const fallback=metaName(user);
   try{
     const {data,error}=await sb.from("profiles").select("name,phone,address,district").eq("id",user.id).maybeSingle();
     if(error)throw error;
-    if(data){
-      window.__ahymartProfile=data;
-      $("#profileName").value=data.name||$("#profileName").value||"";
-      $("#profilePhone").value=data.phone||"";
-      $("#profileAddress").value=data.address||"";
-      if(data.district)$("#profileDistrict").value=data.district;
-      applyProfileToCheckout();
+    let profile=data||{name:"",phone:"",address:"",district:""};
+    // Profile row missing or name empty: fall back to signup metadata (full_name)
+    // and persist it so the name survives everywhere (header, profile, reviews).
+    if(!String(profile.name||"").trim()&&fallback){
+      profile={...profile,name:fallback};
+      try{
+        await sb.from("profiles").upsert({id:user.id,name:fallback,updated_at:new Date().toISOString()});
+      }catch(e){/* keep local fallback even if upsert is blocked */}
+    }
+    if(window.__ahymartUser!==user)return; // logged out / switched meanwhile
+    window.__ahymartProfile=profile;
+    if(profile.name){
+      $("#profileName").value=profile.name;
+      setAccountLabel(profile.name);
+    }
+    $("#profilePhone").value=profile.phone||"";
+    $("#profileAddress").value=profile.address||"";
+    if(profile.district)$("#profileDistrict").value=profile.district;
+    applyProfileToCheckout();
+    if(window.renderReviewGate)renderReviewGate();
+  }catch(e){
+    // Profiles table/policy not ready: still show metadata name in UI.
+    if(fallback&&window.__ahymartUser===user){
+      window.__ahymartProfile={name:fallback,phone:"",address:"",district:""};
+      $("#profileName").value=fallback;
+      setAccountLabel(fallback);
       if(window.renderReviewGate)renderReviewGate();
     }
-  }catch(e){/* profiles table/policy not ready yet */}
+  }
 }
 async function loadHistory(){
   const user=window.__ahymartUser,box=$("#orderHistory");
@@ -562,6 +593,7 @@ async function handleProfileSubmit(e){
     const {error}=await sb.from("profiles").upsert(profile);
     if(error)throw error;
     window.__ahymartProfile=profile;
+    setAccountLabel(profile.name);
     applyProfileToCheckout();
     if(window.renderReviewGate)renderReviewGate();
     ok.textContent="✅ প্রোফাইল সেভ হয়েছে! অর্ডারের সময় তথ্য অটো বসে যাবে।";ok.hidden=false;

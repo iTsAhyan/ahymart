@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797452100">
+<link rel="stylesheet" href="style.css?v=1797452200">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -282,7 +282,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=1797452100"></script>
+<script src="app.js?v=1797452200"></script>
 
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>
@@ -357,12 +357,20 @@ window.submitAuthInline=function(e){
   function done(user){
     if(btn){btn.disabled=false;btn.textContent=signup?'অ্যাকাউন্ট তৈরি করুন':'লগইন করুন';}
     window.__ahymartUser=user||null;
+    // On login the signup name input is empty — use account metadata full_name.
+    var meta=(user&&user.user_metadata)||{};
+    var displayName=(name||meta.full_name||meta.name||'').trim();
     var label=document.getElementById('accountLabel');
-    if(label)label.textContent=name?name.split(' ')[0]:'অ্যাকাউন্ট';
+    if(label)label.textContent=displayName?displayName.split(/\s+/)[0]:'অ্যাকাউন্ট';
     var guest=document.getElementById('authGuest'),userBox=document.getElementById('authUser');
     if(guest)guest.hidden=true; if(userBox)userBox.hidden=false;
     var pe=document.getElementById('profileEmail'); if(pe)pe.value=email;
-    var pn=document.getElementById('profileName'); if(pn&&name&&!pn.value)pn.value=name;
+    var pn=document.getElementById('profileName'); if(pn&&displayName)pn.value=displayName;
+    if(user&&displayName){
+      window.__ahymartProfile=Object.assign({},window.__ahymartProfile||{},{name:displayName});
+      // Persist name to profiles (only id+name, other columns preserved).
+      try{sb.from('profiles').upsert({id:user.id,name:displayName,updated_at:new Date().toISOString()}).then(function(){},function(){});}catch(e){}
+    }
     if(window.closeAuthInline)window.closeAuthInline();
     var t=document.getElementById('toast');
     if(t){t.textContent=signup?'✅ অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম।':'✅ লগইন হয়েছে! স্বাগতম।';t.hidden=false;setTimeout(function(){t.hidden=true;},3000);}
@@ -434,6 +442,8 @@ window.submitProfileInline=function(e){
     return sb.from('profiles').upsert(profile).then(function(r){
       if(r.error){fail('প্রোফাইল সেভ হয়নি। একটু পরে আবার চেষ্টা করুন।');return;}
       window.__ahymartProfile=profile;
+      var label=document.getElementById('accountLabel');
+      if(label&&name)label.textContent=name.split(/\s+/)[0];
       if(btn){btn.disabled=false;btn.textContent='💾 প্রোফাইল সেভ করুন';}
       if(ok){ok.textContent='✅ প্রোফাইল সেভ হয়েছে! অর্ডারের সময় তথ্য অটো বসে যাবে।';ok.hidden=false;}
     });
