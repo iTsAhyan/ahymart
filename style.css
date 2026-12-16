@@ -265,3 +265,14 @@ button{font-family:inherit;cursor:pointer}
 .menu-drawer nav a{padding:9px 12px;font-size:15px;border-radius:10px}
 .menu-head{font-size:20px;margin-bottom:12px}
 .menu-foot{font-size:13px;margin-top:14px}
+
+/* responsive header: menu extreme right phone+desktop */
+.header-in{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px}
+.brand{order:unset}.search{order:unset}.cart-btn{order:unset;margin:0}.menu-btn{order:unset;margin:0;justify-self:end}
+@media(max-width:700px){
+ .header-in{grid-template-columns:auto 1fr auto auto;grid-template-areas:"brand spacer cart menu" "search search search search";gap:8px;padding-top:8px;padding-bottom:8px}
+ .brand{grid-area:brand}.search{grid-area:search;width:100%}.cart-btn{grid-area:cart;padding:9px 13px}.menu-btn{grid-area:menu}
+ .brand-text{font-size:1.2rem}.brand img{width:40px;height:40px}
+ .chat-box{right:8px;left:8px;width:auto;bottom:84px}
+ .menu-drawer{width:min(230px,74vw)}
+}
