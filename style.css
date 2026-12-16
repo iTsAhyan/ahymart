@@ -213,3 +213,6 @@ button{font-family:inherit;cursor:pointer}
 
 .pay-badge.img{background:#fff;padding:4px 10px;display:inline-flex;align-items:center;height:34px}
 .pay-badge.img img{height:26px;width:auto;display:block}
+
+.pay-badge.img.wide{height:44px;padding:2px 8px}
+.pay-badge.img.wide img{height:40px;border-radius:999px}
