@@ -200,6 +200,36 @@ $("#drawerItems").addEventListener("click", e => {
 });
 
 /* checkout */
+/* ===== Payment: COD / advance bKash-Nagad-Rocket with reference code ===== */
+const PAYMENT_NUMBERS = window.PAYMENT_NUMBERS || {bkash:"01821530064",nagad:"01821530064",rocket:"01821530064"};
+let payReference = "";
+function genReference(){const c="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return "AHY-"+s;}
+function payChoice(){const m=document.querySelector('input[name="payMethod"]:checked');return m?m.value:"cod";}
+function payProvider(){const m=document.querySelector('input[name="payProvider"]:checked');return m?m.value:"bkash";}
+function payAmountType(){const m=document.querySelector('input[name="payAmount"]:checked');return m?m.value:"delivery";}
+function payAmount(){return payAmountType()==="full"?subtotal()+delivery():delivery();}
+window.__ahymartPayUI=function(){
+  const adv=payChoice()==="advance",box=$("#advanceBox");if(!box)return;
+  box.hidden=!adv;
+  if(adv&&!payReference)payReference=genReference();
+  if(adv){$("#payNumber").textContent=PAYMENT_NUMBERS[payProvider()]||"";$("#payRef").textContent=payReference;$("#payAmountText").textContent=fmt(payAmount());const el=$("#epayLink");if(el)el.href="https://epay.ahymart.com/?ref="+payReference+"&amount="+payAmount();}
+};
+window.__ahymartCopyPay=async function(what){
+  const text=what==="ref"?payReference:(PAYMENT_NUMBERS[payProvider()]||"");
+  try{await navigator.clipboard.writeText(text);toast("📋 কপি হয়েছে: "+text);}catch(e){toast(text);}
+};
+async function submitPaymentClaim(ref,orderNumber){
+  const SB="https://fungoqxjvmcpfqokqgaa.supabase.co",KEY="sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk";
+  const row={reference:ref,order_number:String(orderNumber||""),customer_name:$("#coName").value.trim(),mobile:$("#coMobile").value.replace(/[\s-]/g,""),provider:payProvider(),amount:payAmount(),amount_type:payAmountType(),trxid:($("#coTrx").value.trim().toUpperCase()||null),sender_phone:($("#coSender").value.trim()||null),status:"pending"};
+  const r=await fetch(SB+"/rest/v1/payment_claims",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)});
+  return r.ok;
+}
+async function checkPaymentStatus(ref){
+  try{const r=await fetch("/api/payment-status?reference="+encodeURIComponent(ref));const d=await r.json();
+    if(d.found&&(d.status==="matched"||d.status==="approved"))toast("✅ পেমেন্ট মিলেছে! রেফারেন্স: "+ref);
+    return d;}catch(e){return null;}
+}
+
 function orderMessage(){
   const name = $("#coName").value.trim(), mobile = $("#coMobile").value.trim(),
         address = $("#coAddress").value.trim(), note = $("#coNote").value.trim();
@@ -212,7 +242,7 @@ function orderMessage(){
     "🛍️ নতুন অর্ডার — AhyMart (ahymart.com)", "",
     ...lines, "",
     `সাবটোটাল: ${fmt(subtotal())}`,
-    `⚠️ অগ্রিম বিকাশে দিতে হবে (ডেলিভারি চার্জ, ${area}): ${fmt(delivery())}`,
+    payChoice()==="advance"?`📱 অগ্রিম ${payProvider()} ${PAYMENT_NUMBERS[payProvider()]} রেফারেন্স ${payReference||genReference()} পরিমাণ ${fmt(payAmount())}`:`🚚 ক্যাশ অন ডেলিভারি (ডেলিভারি চার্জ ${area} ${fmt(delivery())})`,
     `ডেলিভারির সময় দিতে হবে (পণ্যের দাম): ${fmt(subtotal())}`,
     `সর্বমোট: ${fmt(subtotal() + delivery())}`, "",
     `নাম: ${name}`, `মোবাইল: ${mobile}`, `ঠিকানা: ${address}`,
@@ -241,7 +271,7 @@ $("#checkoutBtn").onclick = () => {
      <div><span>ডেলিভারির সময় দিতে হবে (পণ্যের দাম)</span><span>${fmt(subtotal())}</span></div>
      <div class="grand"><span>সর্বমোট</span><span>${fmt(subtotal() + delivery())}</span></div>`;
   if(window.applyProfileToCheckout)applyProfileToCheckout();
-  closeOverlay("#drawerOverlay"); openOverlay("#checkoutOverlay");
+  payReference=genReference(); if(window.__ahymartPayUI)window.__ahymartPayUI(); closeOverlay("#drawerOverlay"); openOverlay("#checkoutOverlay");
 };
 /* checkout close: inline closeOverlayInline() */
 
@@ -295,22 +325,25 @@ async function handleCheckoutSubmit(e){
     reseller_note:$("#coNote").value.trim()||"AhyMart website order",
     cart_items:Object.entries(cart).map(([id,q])=>({product_id:PID[+id],quantity:q,reseller_price:byId(+id).price,variant:VARIANT[+id]||{size:"F"}}))
   };
+  const method=payChoice(), ref=method==="advance"?(payReference||genReference()):genReference();
+  payload.reseller_note=(payload.reseller_note||"")+" | payment: "+method+(method==="advance"?(" "+payProvider()+" "+fmt(payAmount())+" ref "+ref):"")+" | status: pending_admin";
   try{
-    const r=await fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-    const d=await r.json();
-    if(r.ok && d.success){
-      fetch("/api/log-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,order_number:d.data.order_number||d.data.id,items:Object.entries(cart).map(([id,q])=>({name:byId(+id).name,price:byId(+id).price,qty:q})),total:subtotal()+delivery(),user_email:(window.__ahymartUser&&window.__ahymartUser.email)||'',user_id:(window.__ahymartUser&&window.__ahymartUser.id)||'',at:new Date().toISOString()})}).catch(()=>{});
-      toast("✅ অর্ডার হয়ে গেছে! অর্ডার নম্বর: "+(d.data.order_number||d.data.id));
-      cart={}; saveCart(); renderCart(); closeOverlay("#checkoutOverlay");
+    const orderNumber="AHYMART-"+Date.now();
+    const lr=await fetch("/api/log-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,order_number:orderNumber,items:Object.entries(cart).map(([id,q])=>({name:byId(+id).name,price:byId(+id).price,qty:q})),total:subtotal()+delivery(),user_email:(window.__ahymartUser&&window.__ahymartUser.email)||'',user_id:(window.__ahymartUser&&window.__ahymartUser.id)||'',at:new Date().toISOString()})});
+    if(!lr.ok)throw new Error("log failed");
+    if(method==="advance"){
+      const ok=await submitPaymentClaim(ref,orderNumber).catch(()=>false);
+      toast(ok?("✅ অর্ডার পেয়েছি! রেফারেন্স "+ref+" বসিয়ে "+fmt(payAmount())+" পাঠান "+PAYMENT_NUMBERS[payProvider()]+" নম্বরে। পেমেন্ট মিললেই নিশ্চিত হবে।"):("⚠️ অর্ডার সেভ হয়েছে, রেফারেন্স "+ref+" — পেমেন্ট তথ্য মেসেঞ্জারে পাঠান"));
+      setTimeout(()=>checkPaymentStatus(ref),15000);
     }else{
-      toast("⚠️ অর্ডার হয়নি: "+(d.message||"আবার চেষ্টা করুন")+" — মেসেঞ্জারে পাঠান");
-      await copyOrder(); window.open(MESSENGER,"_blank","noopener");
+      toast("✅ অর্ডার পেয়েছি! ক্যাশ অন ডেলিভারি — আমাদের টিম যাচাই করে নিশ্চিত করবে।");
     }
+    cart={}; saveCart(); renderCart(); closeOverlay("#checkoutOverlay");
   }catch(err){
     toast("⚠️ নেটওয়ার্ক সমস্যা — মেসেঞ্জারে অর্ডার পাঠান");
     await copyOrder(); window.open(MESSENGER,"_blank","noopener");
   }
-  btn.disabled=false; btn.textContent="✅ অর্ডার করুন (ক্যাশ অন ডেলিভারি)";
+  btn.disabled=false; btn.textContent="✅ অর্ডার করুন";
 }
 window.__ahymartCheckoutSubmit=handleCheckoutSubmit;
 $("#coForm").addEventListener("submit",handleCheckoutSubmit);
@@ -395,7 +428,7 @@ function answer(q){
   if(hits.length)return hits.map(p=>"• "+p.name+" — "+fmt(p.price)+" (আগের দাম "+fmt(p.old)+") ✅ স্টকে আছে\n🔗 https://ahymart.com/#product-"+p.id).join("\n")+"\nঅর্ডার করতে লিংকে গিয়ে 'অর্ডার করুন' চাপুন।";
   if(/ডেলিভারি|delivery|চার্জ/.test(s))return "🚚 ডেলিভারি চার্জ: ঢাকার ভিতরে ৳70, ঢাকার বাইরে ৳120। সাধারণত ২–৫ দিনে পৌঁছায়। ডেলিভারি চার্জ অগ্রিম বিকাশে, পণ্যের দাম ডেলিভারির সময়।";
   if(/অর্ডার|order|কিনবো|কিনতে/.test(s))return "🛒 অর্ডার করা সহজ:\n১) পছন্দের পণ্যে 'অর্ডার করুন' চাপুন\n২) নাম, মোবাইল, জেলা, থানা ও ঠিকানা দিন\n৩) 'অর্ডার করুন' চাপলেই হয়ে যাবে\nটাকা ডেলিভারির সময় দিলেই হবে (ক্যাশ অন ডেলিভারি)।";
-  if(/পেমেন্ট|বিকাশ|নগদ|টাকা/.test(s))return "💰 অর্ডার নিশ্চিত করতে ডেলিভারি চার্জ অগ্রিম বিকাশে দিতে হবে, পণ্যের দাম ডেলিভারির সময় ক্যাশ অন ডেলিভারিতে। বিকাশ/নগদ/রকেট গ্রহণযোগ্য।";
+  if(/পেমেন্ট|বিকাশ|নগদ|টাকা/.test(s))return "💰 পেমেন্ট ২ভাবে: ক্যাশ অন ডেলিভারি, অথবা অগ্রিম বিকাশ/নগদ/রকেট নম্বর 01821530064 (তিনটাতেই একই)। চেকআউটে অগ্রিম বেছে নিলে রেফারেন্স কোড (AHY-XXXXXX) পাবেন — Send Money-র রেফারেন্সে কোডটি বসিয়ে ডেলিভারি চার্জ (ঢাকায় ৳70 / বাইরে ৳120) বা পুরো টাকা পাঠালেই পেমেন্ট অটো মিলবে।";
   if(/ট্র্যাক|track|কোথায়/.test(s))return "📦 অর্ডার ট্র্যাক করতে পেজের নিচে 'অর্ডার ট্র্যাক করুন'-এ অর্ডার নম্বর ও মোবাইল নম্বর দিন।";
   if(/ফেরত|রিটার্ন|return/.test(s))return "↩️ পণ্য ক্ষতিগ্রস্ত/ভুল হলে ৭ দিনের মধ্যে ভিডিও প্রমাণসহ জানালে বদলে দেওয়া/ফেরত হয়।";
     if(/দাম|price|কত/.test(s)){const top=[...PRODUCTS].slice(0,5);return "💰 জনপ্রিয় পণ্যের দাম:\n"+top.map(p=>"• "+p.name+" — "+fmt(p.price)).join("\n")+"\nকোন পণ্যের দাম জানতে চান, নামটা বলুন।"}

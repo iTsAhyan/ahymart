@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>AhyMart Admin</title>
+<style>body{font-family:system-ui,sans-serif;background:#f6f7fb;color:#14213d;margin:0;padding:16px;max-width:1000px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #0001}
+button{background:#ff7a00;color:#fff;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:600}
+button.ghost{background:#eef1f6;color:#14213d}button.red{background:#d92d20}button.green{background:#12805c}
+input{padding:10px;border:1px solid #ccd;border-radius:9px;width:100%;box-sizing:border-box;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:7px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+.badge{padding:2px 8px;border-radius:99px;background:#fff4e8;font-size:.8rem}.wrap{overflow-x:auto}</style></head>
+<body><h2>🛍️ AhyMart Admin — Orders &amp; Payments</h2>
+<div class="card" id="loginBox"><p>Sudhu admin email diye login korun.</p>
+<input id="email" type="email" placeholder="Email" autocomplete="email">
+<input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+<button onclick="login()">Login</button> <span id="loginMsg"></span></div>
+<div id="panel" hidden>
+<p><button class="ghost" onclick="loadAll()">↻ Refresh</button> <button class="ghost" onclick="logout()">Logout</button> <span id="who"></span></p>
+<div class="card"><h3>💳 Payment Claims</h3><div class="wrap"><table id="claims"><thead><tr><th>Reference</th><th>Customer</th><th>Provider</th><th>Amount</th><th>TrxID</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>📦 Orders (latest 50)</h3><div class="wrap"><table id="orders"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Note</th><th>Time</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>📩 SMS Payments</h3><div class="wrap"><table id="sms"><thead><tr><th>Provider</th><th>Amount</th><th>TrxID</th><th>Reference</th><th>Status</th><th>Time</th></tr></thead><tbody></tbody></table></div></div>
+</div>
+<script>
+var SB='https://fungoqxjvmcpfqokqgaa.supabase.co',KEY='sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk',ADMIN='ahyancreationsltd@gmail.com';
+var tok=localStorage.getItem('ahymart_admin_token')||'';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+async function api(path,init){init=init||{};var r=await fetch(SB+path,{...init,headers:{apikey:KEY,Authorization:'Bearer '+(tok||KEY),'Content-Type':'application/json',...(init.headers||{})}});var d=await r.json().catch(function(){return null});if(!r.ok)throw new Error((d&&(d.message||d.msg))||r.status);return d}
+async function login(){try{var d=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email.value.trim(),password:pass.value})});
+ if(!d.user||d.user.email!==ADMIN){loginMsg.textContent='⛔ Ei email admin na.';return}
+ tok=d.access_token;localStorage.setItem('ahymart_admin_token',tok);show(d.user.email)}catch(e){loginMsg.textContent='⚠️ '+e.message}}
+function logout(){tok='';localStorage.removeItem('ahymart_admin_token');location.reload()}
+function show(mail){loginBox.hidden=true;panel.hidden=false;who.textContent=mail;loadAll()}
+async function setClaim(id,status){await api('/rest/v1/payment_claims?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:status})});loadAll()}
+async function loadAll(){
+ try{
+  var claims=await api('/rest/v1/payment_claims?select=*&order=created_at.desc&limit=50');
+  document.querySelector('#claims tbody').innerHTML=claims.map(function(c){return '<tr><td><b>'+esc(c.reference)+'</b><br><small>'+esc(c.created_at)+'</small></td><td>'+esc(c.customer_name)+'<br>'+esc(c.mobile)+'</td><td>'+esc(c.provider)+'</td><td>৳'+esc(c.amount)+' ('+esc(c.amount_type)+')</td><td>'+esc(c.trxid||'-')+'</td><td><span class="badge">'+esc(c.status)+'</span></td><td>'+(c.status==='approved'||c.status==='rejected'?'':'<button class="green" onclick="setClaim('+c.id+',\'approved\')">Approve</button> <button class="red" onclick="setClaim('+c.id+',\'rejected\')">Reject</button>')+'</td></tr>'}).join('')||'<tr><td colspan=7>Claim nai</td></tr>';
+  var orders=await api('/rest/v1/orders?select=*&order=id.desc&limit=50');
+  document.querySelector('#orders tbody').innerHTML=orders.map(function(o){return '<tr><td>'+esc(o.order_number)+'</td><td>'+esc(o.customer)+'<br>'+esc(o.mobile)+'<br><small>'+esc(o.address)+'</small></td><td>৳'+esc(o.total)+'</td><td><small>'+esc(o.note)+'</small></td><td><small>'+esc(o.created_at||'')+'</small></td></tr>'}).join('')||'<tr><td colspan=5>Order nai</td></tr>';
+  var sms=await api('/rest/v1/sms_payments?select=*&order=created_at.desc&limit=50');
+  document.querySelector('#sms tbody').innerHTML=sms.map(function(s){return '<tr><td>'+esc(s.provider)+'</td><td>৳'+esc(s.amount)+'</td><td>'+esc(s.trxid||'-')+'</td><td>'+esc(s.reference||'-')+'</td><td><span class="badge">'+esc(s.status)+'</span></td><td><small>'+esc(s.created_at)+'</small></td></tr>'}).join('')||'<tr><td colspan=6>SMS nai</td></tr>';
+ }catch(e){who.textContent='⚠️ '+e.message+' (SQL run korecho to?)'}
+}
+if(tok){api('/auth/v1/user').then(function(u){if(u.email===ADMIN)show(u.email)}).catch(function(){})}
+</script></body></html>

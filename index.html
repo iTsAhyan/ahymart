@@ -27,7 +27,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797459000">
+<link rel="stylesheet" href="style.css?v=1797460000">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -223,10 +223,29 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
       <label>থানা / উপজেলা *<select id="coThana" required><option value="">আগে জেলা বেছে নিন</option></select></label>
       <label>সম্পূর্ণ ঠিকানা *<textarea id="coAddress" rows="2" placeholder="বাসা/হোল্ডিং, রোড, এলাকা, জেলা" autocomplete="street-address" required></textarea></label>
       <label>নোট (ঐচ্ছিক)<input id="coNote" type="text" placeholder="রং/সাইজ বা বিশেষ নির্দেশনা"></label>
+      <fieldset class="pay-box"><legend>💳 পেমেন্টের ধরন</legend>
+        <label class="pay-opt"><input type="radio" name="payMethod" value="cod" checked onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> 🚚 ক্যাশ অন ডেলিভারি (পণ্য হাতে পেয়ে টাকা)</label>
+        <label class="pay-opt"><input type="radio" name="payMethod" value="advance" onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> 📱 অগ্রিম পেমেন্ট (বিকাশ / নগদ / রকেট)</label>
+        <div id="advanceBox" hidden>
+          <label class="pay-opt"><input type="radio" name="payAmount" value="delivery" checked onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> শুধু ডেলিভারি চার্জ অগ্রিম</label>
+          <label class="pay-opt"><input type="radio" name="payAmount" value="full" onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> পুরো টাকা অগ্রিম</label>
+          <div class="pay-providers">
+            <label class="pay-opt"><input type="radio" name="payProvider" value="bkash" checked onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> বিকাশ</label>
+            <label class="pay-opt"><input type="radio" name="payProvider" value="nagad" onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> নগদ</label>
+            <label class="pay-opt"><input type="radio" name="payProvider" value="rocket" onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> রকেট</label>
+          </div>
+          <p class="pay-line">নম্বর: <strong id="payNumber">01821530064</strong> <button type="button" class="btn btn-outline pay-copy" onclick="window.__ahymartCopyPay&&window.__ahymartCopyPay('number')">কপি</button></p>
+          <p class="pay-line">রেফারেন্স কোড: <strong id="payRef">—</strong> <button type="button" class="btn btn-outline pay-copy" onclick="window.__ahymartCopyPay&&window.__ahymartCopyPay('ref')">কপি</button></p>
+          <p class="pay-note">Send Money করার সময় রেফারেন্সে উপরের কোডটি বসাবেন। অগ্রিম দিতে হবে: <strong id="payAmountText">—</strong></p>
+          <label>TrxID (ঐচ্ছিক)<input id="coTrx" type="text" placeholder="টাকা পাঠানোর পর TrxID বসান"></label>
+          <label>যে নম্বর থেকে পাঠিয়েছেন (ঐচ্ছিক)<input id="coSender" type="tel" placeholder="01XXXXXXXXX"></label>
+          <p class="pay-note" id="payStatus"></p><p class="pay-note">অথবা আলাদা পেমেন্ট পেজে যান: <a id="epayLink" href="https://epay.ahymart.com" target="_blank" rel="noopener">epay.ahymart.com</a></p>
+        </div>
+      </fieldset>
       <p class="co-error" id="coError" hidden></p>
-      <button type="submit" class="btn btn-primary btn-block" id="coSubmit" disabled>✅ অর্ডার করুন (ক্যাশ অন ডেলিভারি)</button>
+      <button type="submit" class="btn btn-primary btn-block" id="coSubmit" disabled>✅ অর্ডার করুন</button>
       <button type="button" class="btn btn-outline btn-block" id="copyBtn" disabled>📋 অর্ডার মেসেজ কপি করুন</button>
-      <p class="advance-notice">⚠️ <strong>অর্ডার নিশ্চিত করতে ডেলিভারি চার্জ অগ্রিম বিকাশে পাঠাতে হবে।</strong> অর্ডারের পর আমাদের টিম মেসেঞ্জারে বিকাশ নম্বর জানিয়ে দেবে। পণ্যের দাম ডেলিভারির সময় পরিশোধ করবেন।</p></form>
+      <p class="advance-notice">💳 ক্যাশ অন ডেলিভারি অথবা বিকাশ/নগদ/রকেটে অগ্রিম — যেটা সুবিধা সেটাই বেছে নিন। অগ্রিম দিলে রেফারেন্স কোডটি অবশ্যই বসাবেন।</p></form>
   </div>
 </div>
 
@@ -699,7 +718,7 @@ window.__ahymartChatAnswer=function(q){
   if(/রিফান্ড|refund|রিটার্ন|ফেরত|return|এক্সচেঞ্জ|exchange|ওয়ারেন্টি|warranty|নষ্ট|ত্রুটি/.test(s))
     return {text:'↩️ রিটার্ন/রিফান্ড নীতি: পণ্য ত্রুটিপূর্ণ বা ভুল এলে ৭ দিনের মধ্যে আনবক্সিং ভিডিওসহ জানালে এক্সচেঞ্জ বা রিফান্ড হবে। ডেলিভারি চার্জ ফেরতযোগ্য নয়, আর মন বদলালে রিটার্ন হয় না। সমস্যা হলে মেসেঞ্জারে ভিডিওটা পাঠান।'};
   if(/পেমেন্ট|বিকাশ|নগদ|রকেট|bkash|nagad|rocket|অগ্রিম|advance|টাকা কিভাবে|টাকা কীভাবে/.test(s))
-    return {text:'💰 পেমেন্ট: অর্ডার নিশ্চিত করতে ডেলিভারি চার্জ (ঢাকায় ৳70 / বাইরে ৳120) অগ্রিম বিকাশে দিতে হবে — অর্ডারের পর আমাদের টিম মেসেঞ্জারে বিকাশ নম্বর জানাবে। পণ্যের দাম ডেলিভারির সময় ক্যাশ অন ডেলিভারিতে। বিকাশ/নগদ/রকেট সবই চলবে।'};
+    return {text:'💰 পেমেন্ট ২ভাবে:\n১) ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা।\n২) অগ্রিম বিকাশ/নগদ/রকেট — নম্বর: 01821530064 (তিনটাতেই একই নম্বর)।\nচেকআউটে অগ্রিম বেছে নিলে একটা রেফারেন্স কোড (AHY-XXXXXX) পাবেন, Send Money-র রেফারেন্সে সেই কোডটি বসিয়ে ডেলিভারি চার্জ (ঢাকায় ৳70 / বাইরে ৳120) বা পুরো টাকা পাঠালেই পেমেন্ট অটো মিলে যাবে। TrxID থাকলে চেকআউটে বসিয়ে দিতে পারেন।'};
   if(/ডেলিভারি|delivery|চার্জ|কত দিন|কয়দিন|কয়দিন|পৌঁছ/.test(s))
     return {text:'🚚 ডেলিভারি চার্জ: ঢাকার ভিতরে ৳70, বাইরে ৳120। সাধারণত ২–৫ দিনে পৌঁছায়। ডেলিভারি চার্জ অগ্রিম বিকাশে, পণ্যের দাম পণ্য হাতে পেয়ে।'};
   if(/ট্র্যাক|track|অর্ডার কোথায়|অর্ডার কই/.test(s))
@@ -789,7 +808,8 @@ window.voiceChatInline=function(e){
 };
 (function(){var b=document.getElementById('voiceToggle');if(b){var on=window.__ahymartVoiceOn();b.textContent=on?'🔊':'🔇';b.setAttribute('aria-pressed',String(on));b.title=on?'ভয়েস উত্তর চালু':'ভয়েস উত্তর বন্ধ';}})();
 </script>
-<script src="app.js?v=1797459000"></script>
+<script>window.PAYMENT_NUMBERS={bkash:'01821530064',nagad:'01821530064',rocket:'01821530064'};</script>
+<script src="app.js?v=1797460000"></script>
 <script>
 /* Independent auto-login + review loader fallback.
    Runs AFTER app.js and does not depend on it: if app.js throws before its

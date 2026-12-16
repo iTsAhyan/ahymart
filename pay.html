@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AhyMart Payment — epay.ahymart.com</title>
+<style>body{font-family:system-ui,sans-serif;background:#0a1f44;color:#14213d;margin:0;padding:18px}
+.card{background:#fff;border-radius:18px;padding:22px;max-width:480px;margin:24px auto;box-shadow:0 10px 30px #0005}
+h1{color:#0a1f44;font-size:1.4rem}.num{font-size:1.5rem;font-weight:800;letter-spacing:1px}
+button{background:#ff7a00;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;width:100%;margin:8px 0}
+button.ghost{background:#eef1f6;color:#14213d;width:auto;padding:5px 12px}
+input,select{padding:11px;border:1px solid #ccd;border-radius:10px;width:100%;box-sizing:border-box;margin:6px 0}
+.ref{background:#fff4e8;border:1.5px dashed #ff7a00;border-radius:12px;padding:12px;text-align:center;font-size:1.2rem;font-weight:800}
+small{color:#555;line-height:1.6}</style></head>
+<body><div class="card">
+<h1>🛍️ AhyMart Payment</h1>
+<p>বিকাশ / নগদ / রকেট — তিনটাতেই একই নম্বর:</p>
+<p class="num">01821530064 <button class="ghost" onclick="copy('01821530064')">কপি</button></p>
+<div class="ref">রেফারেন্স: <span id="refText">—</span> <button class="ghost" onclick="copy(ref)">কপি</button></div>
+<p id="amountText"></p>
+<small>Send Money করার সময় রেফারেন্সে উপরের কোডটি বসাবেন। টাকা পাঠানোর পর TrxID বসিয়ে জমা দিন (ঐচ্ছিক, রেফারেন্স মিললেই পেমেন্ট অটো নিশ্চিত হবে)।</small>
+<label>রেফারেন্স কোড<input id="refInput" placeholder="AHY-XXXXXX"></label>
+<label>পরিমাণ (৳)<input id="amountInput" type="number" min="1" placeholder="120"></label>
+<label>মাধ্যম<select id="provider"><option value="bkash">বিকাশ</option><option value="nagad">নগদ</option><option value="rocket">রকেট</option></select></label>
+<label>TrxID (ঐচ্ছিক)<input id="trxid" placeholder="TrxID"></label>
+<label>যে নম্বর থেকে পাঠিয়েছেন (ঐচ্ছিক)<input id="sender" type="tel" placeholder="01XXXXXXXXX"></label>
+<button onclick="submitClaim()">✅ পেমেন্ট জমা দিন</button>
+<button class="ghost" style="width:100%" onclick="checkStatus()">🔎 পেমেন্টের অবস্থা দেখুন</button>
+<p id="msg"></p>
+<small>সমস্যা হলে: support@ahymart.com • WhatsApp +8801865185165 • <a href="https://ahymart.com">ahymart.com</a></small>
+</div>
+<script>
+var q=new URLSearchParams(location.search);
+var ref=(q.get('ref')||'').toUpperCase(), amount=q.get('amount')||'';
+refInput.value=ref; amountInput.value=amount; refText.textContent=ref||'—';
+if(amount)amountText.innerHTML='অগ্রিম দিতে হবে: <strong>৳'+amount+'</strong>';
+function copy(t){navigator.clipboard&&navigator.clipboard.writeText(t);msg.textContent='📋 কপি হয়েছে: '+t}
+async function submitClaim(){
+ ref=refInput.value.trim().toUpperCase(); refText.textContent=ref||'—';
+ if(!/^AHY-[A-Z0-9]{6}$/.test(ref)){msg.textContent='⚠️ সঠিক রেফারেন্স কোড দিন (AHY-XXXXXX)';return}
+ if(!amountInput.value||+amountInput.value<=0){msg.textContent='⚠️ পরিমাণ দিন';return}
+ var SB='https://fungoqxjvmcpfqokqgaa.supabase.co',KEY='sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk';
+ var row={reference:ref,provider:provider.value,amount:+amountInput.value,amount_type:'delivery',trxid:trxid.value.trim().toUpperCase()||null,sender_phone:sender.value.trim()||null,status:'pending'};
+ var r=await fetch(SB+'/rest/v1/payment_claims',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
+ msg.textContent=r.ok?'✅ জমা হয়েছে! পেমেন্ট মিললেই নিশ্চিত হবে।':'⚠️ জমা হয়নি (হয়তো আগেই জমা আছে) — অবস্থা দেখুন।';
+ checkStatus();
+}
+async function checkStatus(){
+ ref=refInput.value.trim().toUpperCase(); if(!ref)return;
+ try{var r=await fetch('/api/payment-status?reference='+encodeURIComponent(ref));var d=await r.json();
+  msg.textContent=!d.found?'⏳ এখনো পেমেন্ট মেলেনি। টাকা পাঠিয়ে থাকলে একটু অপেক্ষা করুন।':
+   (d.status==='matched'||d.status==='approved')?'✅ পেমেন্ট নিশ্চিত হয়েছে! ধন্যবাদ।':'⏳ পেমেন্ট যাচাই চলছে ('+d.status+')।';
+ }catch(e){msg.textContent='⚠️ অবস্থা দেখা যাচ্ছে না, পরে আবার দেখুন।'}
+}
+if(ref)checkStatus();
+</script></body></html>
