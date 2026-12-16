@@ -599,8 +599,16 @@ function renderReviewGate(){
   if(user)$("#reviewName").value=reviewDisplayName();
 }
 window.renderReviewGate=renderReviewGate;
+function openReviewLogin(e){
+  if(e){e.preventDefault();e.stopPropagation();}
+  const auth=$("#authOverlay");
+  if(auth&&!auth.hidden)return; /* inline handler already opened it */
+  closeModal(); openAuth();
+  if(!window.__ahymartUser&&typeof window.setAuthTabInline==="function")window.setAuthTabInline("login");
+}
+window.openReviewLoginInline=openReviewLogin;
 const reviewLoginBtn=$("#reviewLoginBtn");
-if(reviewLoginBtn)reviewLoginBtn.addEventListener("click",()=>{closeOverlay("#modalOverlay");openAuth();});
+if(reviewLoginBtn)reviewLoginBtn.addEventListener("click",openReviewLogin);
 async function loadReviews(productId){
   const box=$("#reviewList"),avg=$("#reviewAvg");
   if(!box)return;
