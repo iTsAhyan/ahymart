@@ -404,30 +404,88 @@ let authMode="login";
    fetch() with a hard 8s abort, and the session is restored manually
    from localStorage. */
 const SB_STORAGE_KEY="sb-fungoqxjvmcpfqokqgaa-auth-token";
+/* Auto-login redundancy: the session is kept in THREE places so a reload
+   (or one storage being cleared/evicted) never logs the user out —
+   main localStorage key, a backup localStorage key, and a 30-day cookie.
+   Only explicit logout or a refresh-token 400/401 clears them. */
+const SB_BACKUP_KEY="ahymart_session_backup";
+const SB_COOKIE="ahymart_session";
+const PROFILE_CACHE_KEY="ahymart_profile_cache";
 function fetchTimeout(url,opts,ms){
   const ctl=("AbortController" in window)?new AbortController():null;
   const t=ctl?setTimeout(()=>ctl.abort(),ms||8000):null;
   return fetch(url,{...(opts||{}),...(ctl?{signal:ctl.signal}:{})})
     .finally(()=>{if(t)clearTimeout(t);});
 }
-function storedSession(){
+function parseSession(raw){
   try{
-    const raw=JSON.parse(localStorage.getItem(SB_STORAGE_KEY)||"null");
     if(!raw)return null;
-    const sess=raw.access_token?raw:(raw.currentSession||raw.session||null);
+    const obj=typeof raw==="string"?JSON.parse(raw):raw;
+    if(!obj)return null;
+    const sess=obj.access_token?obj:(obj.currentSession||obj.session||null);
     return (sess&&sess.access_token&&sess.user)?sess:null;
   }catch(e){return null;}
+}
+function cookieSession(){
+  try{
+    const m=document.cookie.split(";").map(c=>c.trim()).find(c=>c.startsWith(SB_COOKIE+"="));
+    return m?parseSession(decodeURIComponent(m.slice(SB_COOKIE.length+1))):null;
+  }catch(e){return null;}
+}
+function writeSessionStores(sess){
+  const json=JSON.stringify(sess);
+  try{localStorage.setItem(SB_STORAGE_KEY,json);}catch(e){}
+  try{localStorage.setItem(SB_BACKUP_KEY,json);}catch(e){}
+  try{
+    // Cookie copy is trimmed (tokens + minimal user) to stay under the
+    // ~4KB cookie limit; full session lives in localStorage.
+    const u=sess.user||{},meta=u.user_metadata||{};
+    const slim={access_token:sess.access_token,refresh_token:sess.refresh_token,expires_at:sess.expires_at,expires_in:sess.expires_in,token_type:sess.token_type,
+      user:{id:u.id,email:u.email,user_metadata:{full_name:meta.full_name||"",name:meta.name||""}}};
+    const secure=location.protocol==="https:"?"; Secure":"";
+    document.cookie=SB_COOKIE+"="+encodeURIComponent(JSON.stringify(slim))+"; Max-Age="+(30*24*60*60)+"; Path=/; SameSite=Lax"+secure;
+  }catch(e){}
+}
+function storedSession(){
+  let main=null,backup=null;
+  try{main=parseSession(localStorage.getItem(SB_STORAGE_KEY));}catch(e){}
+  try{backup=parseSession(localStorage.getItem(SB_BACKUP_KEY));}catch(e){}
+  const cookie=cookieSession();
+  const candidates=[main,backup,cookie].filter(Boolean);
+  if(!candidates.length)return null;
+  // Newest (latest expiry) wins; ties keep main > backup > cookie order.
+  candidates.sort((a,b)=>(+b.expires_at||0)-(+a.expires_at||0));
+  const sess=candidates[0];
+  // Heal any missing/stale store from the surviving copy (auto-login).
+  if(!main||main.access_token!==sess.access_token||!backup||backup.access_token!==sess.access_token||!cookie||cookie.access_token!==sess.access_token)
+    writeSessionStores(sess);
+  return sess;
 }
 function saveSession(sess){
   if(!sess||!sess.access_token)return null;
   if(!sess.expires_at&&sess.expires_in)sess.expires_at=Math.floor(Date.now()/1000)+(+sess.expires_in);
   window.__ahymartSession=sess;
-  try{localStorage.setItem(SB_STORAGE_KEY,JSON.stringify(sess));}catch(e){}
+  writeSessionStores(sess);
   return sess;
 }
 function clearSession(){
+  // Only explicit logout / refresh 400-401 reach here.
   window.__ahymartSession=null;
   try{localStorage.removeItem(SB_STORAGE_KEY);}catch(e){}
+  try{localStorage.removeItem(SB_BACKUP_KEY);}catch(e){}
+  try{localStorage.removeItem(PROFILE_CACHE_KEY);}catch(e){}
+  try{document.cookie=SB_COOKIE+"=; Max-Age=0; Path=/; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");}catch(e){}
+}
+function cacheProfile(profile,userId){
+  if(!profile||!userId)return;
+  try{localStorage.setItem(PROFILE_CACHE_KEY,JSON.stringify({user_id:userId,profile,saved_at:Date.now()}));}catch(e){}
+}
+function cachedProfile(user){
+  if(!user)return null;
+  try{
+    const raw=JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY)||"null");
+    return (raw&&raw.user_id===user.id&&raw.profile)?raw.profile:null;
+  }catch(e){return null;}
 }
 let refreshPromise=null;
 async function refreshSession(){
@@ -472,7 +530,7 @@ async function restFetch(path,opts,auth){
   const run=async(token)=>{
     const headers={"apikey":SUPABASE_KEY,...(opts.headers||{})};
     if(token)headers["Authorization"]="Bearer "+token;
-    const r=await fetchTimeout(SUPABASE_URL+"/rest/v1"+path,{...opts,headers},8000);
+    const r=await fetchTimeout(SUPABASE_URL+"/rest/v1"+path,{...opts,headers},opts.timeoutMs||8000);
     const text=await r.text().catch(()=>"");
     let data=null; try{data=text?JSON.parse(text):null;}catch(e){}
     return {r,data};
@@ -536,8 +594,16 @@ function renderAuth(user,force){
   $("#authGuest").hidden=!!user;
   $("#authUser").hidden=!user;
   if(user){
+    // Cached profile renders instantly (district/address included) while
+    // loadProfile() refreshes from REST in the background.
+    const cached=cachedProfile(user);
+    if(cached&&(!window.__ahymartProfile||window.__ahymartProfile.id!==user.id)){
+      window.__ahymartProfile={...cached,id:user.id};
+      if(cached.name)setAccountLabel(cached.name);
+      try{applyProfileToForm();applyProfileToCheckout();}catch(e){}
+    }
     $("#profileEmail").value=user.email||"";
-    const shown=profileName||name;
+    const shown=(window.__ahymartProfile&&window.__ahymartProfile.name)||profileName||name;
     if(shown&&!$("#profileName").value.trim())$("#profileName").value=shown;
     if(shown&&!$("#coName").value)$("#coName").value=shown;
     // getSession + INITIAL_SESSION + SIGNED_IN all fire for one login; loading
@@ -639,6 +705,13 @@ async function loadProfile(){
   const user=window.__ahymartUser; if(!user)return;
   const versionAtStart=profileVersion;
   const fallback=metaName(user);
+  const cached=cachedProfile(user);
+  if(cached){
+    window.__ahymartProfile={...cached,id:user.id};
+    if(cached.name)setAccountLabel(cached.name);
+    applyProfileToForm();applyProfileToCheckout();
+    if(window.renderReviewGate)renderReviewGate();
+  }
   try{
     const rows=await restFetch("/profiles?select=name,phone,address,district&id=eq."+encodeURIComponent(user.id),{},true);
     let profile=(rows&&rows[0])||{name:"",phone:"",address:"",district:""};
@@ -653,6 +726,7 @@ async function loadProfile(){
     if(window.__ahymartUser!==user)return; // logged out / switched meanwhile
     if(profileVersion!==versionAtStart)return; // user saved meanwhile — don't clobber with stale fetch
     window.__ahymartProfile=profile;
+    cacheProfile(profile,user.id);
     if(profile.name)setAccountLabel(profile.name);
     applyProfileToForm();
     applyProfileToCheckout();
@@ -714,6 +788,7 @@ async function handleProfileSubmit(e){
       const rows=await restFetch("/profiles?select=name,phone,address,district&id=eq."+encodeURIComponent(user.id),{},true);
       if(rows&&rows[0])window.__ahymartProfile={...profile,...rows[0]};
     }catch(e){/* save succeeded; keep local copy */}
+    cacheProfile(window.__ahymartProfile,user.id);
     applyProfileToForm();
     setAccountLabel(profile.name);
     applyProfileToCheckout();
@@ -740,7 +815,7 @@ $("#profileForm").addEventListener("submit",handleProfileSubmit);
     }).catch(()=>{});
   }
   window.addEventListener("storage",e=>{
-    if(e.key!==SB_STORAGE_KEY)return;
+    if(e.key!==SB_STORAGE_KEY&&e.key!==SB_BACKUP_KEY)return;
     const s2=storedSession();
     renderAuth(s2?s2.user:null,!!s2);
   });
@@ -804,8 +879,18 @@ function renderReviewList(data){
     return `<div class="review-item"><div class="review-top"><strong>${escHtml(r.name)}</strong><span class="stars">${stars(+r.rating)}</span></div><p>${escHtml(r.comment)}</p><small>${escHtml(date)}</small></div>`;
   }).join("");
 }
+function cachedReviews(productId){
+  try{
+    const raw=JSON.parse(localStorage.getItem("ahymart_reviews_cache_"+productId)||"null");
+    return (raw&&Array.isArray(raw.data))?raw.data:null;
+  }catch(e){return null;}
+}
+function cacheReviews(productId,data){
+  try{localStorage.setItem("ahymart_reviews_cache_"+productId,JSON.stringify({data:data||[],saved_at:Date.now()}));}catch(e){}
+}
 async function fetchReviews(productId){
-  const data=await restFetch("/reviews?select=id,name,rating,comment,created_at&product_id=eq."+encodeURIComponent(productId)+"&order=created_at.desc&limit=50",{},false);
+  // 3s cap: cached/empty list shows fast instead of "loading" forever.
+  const data=await restFetch("/reviews?select=id,name,rating,comment,created_at&product_id=eq."+encodeURIComponent(productId)+"&order=created_at.desc&limit=50",{timeoutMs:3000},false);
   return data||[];
 }
 let reviewInFlight=null; // {productId,promise} — one load per product open
@@ -820,10 +905,13 @@ function loadReviews(productId,opts){
   if(reviewInFlight&&reviewInFlight.productId===productId&&!(opts&&opts.force))
     return reviewInFlight.promise;
   const seq=++reviewLoadSeq;
-  box.innerHTML='<p class="history-empty">⏳ রিভিউ লোড হচ্ছে…</p>';avg.textContent="";
+  const cached=cachedReviews(productId);
+  if(cached)renderReviewList(cached); // instant, refreshed below
+  else{box.innerHTML='<p class="history-empty">⏳ রিভিউ লোড হচ্ছে…</p>';avg.textContent="";}
   const promise=(async()=>{
     try{
-      const data=await fetchReviews(productId); // single attempt, 8s abort
+      const data=await fetchReviews(productId); // single attempt, 3s abort
+      cacheReviews(productId,data);
       if(seq!==reviewLoadSeq||modalId!==productId)return;
       renderReviewList(data);
       if(data.length){
@@ -833,8 +921,9 @@ function loadReviews(productId,opts){
       paintCardRatings();
     }catch(e){
       if(seq!==reviewLoadSeq||modalId!==productId)return;
-      avg.textContent="";
-      box.innerHTML='<p class="history-empty">রিভিউ লোড করা যায়নি। <button type="button" class="btn btn-outline" onclick="retryReviews()">আবার চেষ্টা করুন</button></p>';
+      // Slow/failed fetch: keep cached list, or empty state — never stuck loading.
+      renderReviewList(cached||[]);
+      if(!cached)box.innerHTML+='<p class="history-empty"><button type="button" class="btn btn-outline" onclick="retryReviews()">আবার চেষ্টা করুন</button></p>';
     }finally{
       if(reviewInFlight&&reviewInFlight.productId===productId)reviewInFlight=null;
       renderReviewGate();
@@ -861,6 +950,7 @@ async function handleReviewSubmit(e){
   try{
     await restFetch("/reviews",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({product_id:productId,name,rating,comment})},true);
     const inserted={name,rating,comment,created_at:new Date().toISOString()};
+    cacheReviews(productId,[inserted,...(cachedReviews(productId)||[])]);
     $("#reviewComment").value="";
     ok.textContent="✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।";ok.hidden=false;
     toast("⭐ রিভিউ দেওয়ার জন্য ধন্যবাদ!");
