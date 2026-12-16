@@ -2,46 +2,13 @@
 /* AhyMart storefront — pure vanilla JS.
    Real product photos: drop files into assets/ and set the path in IMAGES below,
    e.g. 1: "assets/comforter.jpg". Empty string = styled gradient placeholder. */
-const IMAGES = {1:"assets/products/comforter.webp",2:"assets/products/comforter-set.webp",3:"assets/products/ac-katha.webp",4:"assets/products/bedsheet.webp",5:"assets/products/poncho.webp",6:"assets/products/shawl.webp",7:"assets/products/saree.webp",8:"assets/products/hijab.webp",9:"assets/products/slipper.webp",10:"assets/products/table-cover.webp",11:"assets/products/earbuds-b72.webp",12:"assets/products/room-heater.webp",13:"assets/products/ip-camera-a9.webp",14:"assets/products/clothes-dryer.webp",15:"assets/products/baby-winter-suit.webp"};
+const IMAGES = {};
 
 const VARIANT={};
-const PID={1:529,2:2994,3:582,4:1618,5:3617,6:3620,7:4893,8:4600,9:4965,10:447};
+const PID={};
 const MESSENGER = "https://m.me/61597784124546";
 
-const PRODUCTS = [
-  {id:1, name:"Premium Twill Comforter", bn:"প্রিমিয়াম টুইল কমফোর্টার", price:1890, old:2200, cat:"হোম ও লিভিং", grad:["#1d3f7d","#ff7a00"], icon:"bed",
-   desc:"শীতের রাতে উষ্ণ ও আরামদায়ক ঘুমের জন্য প্রিমিয়াম টুইল কমফোর্টার। নরম, হালকা অথচ যথেষ্ট গরম — কিং সাইজ।"},
-  {id:2, name:"5 Pcs Comforter Set", bn:"৫ পিস কমফোর্টার সেট", price:2990, old:3400, cat:"হোম ও লিভিং", grad:["#0a1f44","#b3540a"], icon:"bed",
-   desc:"কমফোর্টার, বেডশিট ও বালিশের কভারসহ সম্পূর্ণ ৫ পিস সেট। শোবার ঘরে প্রিমিয়াম লুক আর সর্বোচ্চ আরাম।"},
-  {id:3, name:"AC Katha (এসি কাঁথা)", bn:"এসি কাঁথা", price:1790, old:2000, cat:"হোম ও লিভিং", grad:["#14532d","#0e9f5a"], icon:"bed",
-   desc:"এসি রুমের জন্য পারফেক্ট হালকা ও নরম এসি কাঁথা। সারা বছর ব্যবহারযোগ্য, সহজে ধোয়া যায়।"},
-  {id:4, name:"Panel Cotton Bedsheet", bn:"প্যানেল কটন বেডশিট", price:990, old:1200, cat:"হোম ও লিভিং", grad:["#6d28d9","#db2777"], icon:"bed",
-   desc:"১০০% সুতি প্যানেল বেডশিট — নরম, টেকসই ও রং ওঠে না। বালিশের কভারসহ।"},
-  {id:5, name:"Premium Winter Poncho", bn:"প্রিমিয়াম উইন্টার পঞ্চো", price:690, old:800, cat:"ফ্যাশন", grad:["#9a3412","#f59e0b"], icon:"shirt",
-   desc:"শীতে স্টাইলিশ ও উষ্ণ প্রিমিয়াম পঞ্চো। ফ্রি সাইজ, সব ধরনের পোশাকের সাথে মানানসই।"},
-  {id:6, name:"Viscose Cotton Shawl", bn:"ভিসকোস কটন শাল", price:790, old:900, cat:"ফ্যাশন", grad:["#7c2d12","#ea580c"], icon:"shirt",
-   desc:"নরম ভিসকোস কটন শাল — শীতের সন্ধ্যায় উষ্ণতা আর আভিজাত্য একসাথে।"},
-  {id:7, name:"Bahari Tant Saree", bn:"বাহারি তাঁত শাড়ি", price:1090, old:1300, cat:"ফ্যাশন", grad:["#831843","#e11d48"], icon:"shirt",
-   desc:"ঐতিহ্যবাহী বাহারি তাঁত শাড়ি — উৎসব ও দৈনন্দিন পরার জন্য আরামদায়ক সুতি তাঁত।"},
-  {id:8, name:"Cherry Jorjet Hijab", bn:"চেরি জর্জেট হিজাব", price:650, old:750, cat:"ফ্যাশন", grad:["#500724","#be185d"], icon:"shirt",
-   desc:"প্রিমিয়াম চেরি জর্জেট হিজাব — হালকা, নরম ও সুন্দর ফল। প্রতিদিনের ব্যবহারের জন্য পারফেক্ট।"},
-  {id:9, name:"Ladies Plush Winter Slipper", bn:"লেডিস প্লাশ উইন্টার স্লিপার", price:290, old:350, cat:"ফ্যাশন", grad:["#0f766e","#2dd4bf"], icon:"shoe",
-   desc:"শীতে পা গরম রাখতে নরম প্লাশ স্লিপার। ঘরে পরার জন্য আরামদায়ক ও টেকসই।"},
-  {id:10, name:"PVC Table Cover", bn:"পিভিসি টেবিল কভার", price:390, old:500, cat:"হোম ও লিভিং", grad:["#164e63","#0891b2"], icon:"home",
-   desc:"ওয়াটারপ্রুফ পিভিসি টেবিল কভার — ডাইনিং টেবিল থাকবে পরিষ্কার ও সুরক্ষিত, সহজে মুছে ফেলা যায়।"},
-  {id:11, name:"B72-B 6-in-1 Wireless Earbuds (3 Pairs)", bn:"৩ জোড়া ওয়্যারলেস ইয়ারবাডস", price:1890, old:2490, cat:"গ্যাজেট", grad:["#0a1f44","#ff7a00"], icon:"home",
-   desc:"এক কেসেই ৩ জোড়া ইয়ারবাডস, ডিজিটাল ডিসপ্লেসহ। মিউজিক, কল ও গেমিংয়ের জন্য প্রিমিয়াম সাউন্ড।"},
-  {id:12, name:"Mini Portable Electric Room Heater", bn:"মিনি রুম হিটার", price:1350, old:1890, cat:"হোম ও লিভিং", grad:["#9a3412","#f59e0b"], icon:"home",
-   desc:"শীতে ঘর ও ডেস্ক গরম রাখতে কমপ্যাক্ট ইলেকট্রিক হিটার ফ্যান। দ্রুত গরম, কম বিদ্যুৎ খরচ।"},
-  {id:13, name:"A9 Wi-Fi Mini IP Camera 1080P", bn:"ওয়াইফাই মিনি ক্যামেরা", price:890, old:1290, cat:"গ্যাজেট", grad:["#111827","#374151"], icon:"home",
-   desc:"বাসা-দোকানের নিরাপত্তায় 1080P HD মিনি ক্যামেরা, নাইট ভিশন ও মোশন ডিটেকশনসহ। মোবাইলে লাইভ দেখুন।"},
-  {id:14, name:"Portable Electric Clothes Dryer", bn:"পোর্টেবল কাপড় শুকানোর মেশিন", price:1790, old:2390, cat:"হোম ও লিভিং", grad:["#164e63","#0891b2"], icon:"home",
-   desc:"বৃষ্টি বা শীতে ঘরে বসেই কাপড় শুকান। পোর্টেবল, ভাঁজ করা যায়, প্রায় ১০ কেজি পর্যন্ত কাপড়।"},
-  {id:15, name:"Panda Baby Winter Suit", bn:"বেবি উইন্টার স্যুট", price:790, old:1090, cat:"শীতের পোশাক", grad:["#831843","#e11d48"], icon:"shirt",
-   desc:"সোনামণির জন্য নরম ও উষ্ণ পান্ডা বেবি উইন্টার স্যুট। শীতে আরামদায়ক ও স্টাইলিশ।"},
-  {id:16, name:"3-in-1 Rechargeable Women's Razor & Eyebrow Trimmer", bn:"মহিলাদের রেজর ও আইব্রো ট্রিমার", price:850, old:1190, cat:"বিউটি", grad:["#500724","#db2777"], icon:"shirt",
-   desc:"রিচার্জেবল ৩-ইন-১ লেডিস রেজর ও আইব্রো ট্রিমার — ব্যথাহীন, সহজ ও নিরাপদ গ্রুমিং ঘরে বসেই।"}
-];
+const PRODUCTS = [];
 
 const ICONS = {
   bed:'<svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M2 17h20"/><path d="M6 10V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>',
@@ -97,6 +64,7 @@ function renderGrid(){
       </div>
     </article>`).join("");
   $("#emptyMsg").hidden = list.length > 0;
+  if (!list.length) $("#emptyMsg").textContent = "শীঘ্রই নতুন পণ্য আসছে — ওয়েবসাইট আপডেট চলছে।";
 }
 
 function renderCart(pop){
@@ -343,15 +311,7 @@ $("#trackForm").addEventListener("submit",async e=>{
   }catch(err){box.innerHTML="⚠️ নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।";}
 });
 
-/* winter catalog from API */
-fetch("/api/catalog").then(r=>r.json()).then(d=>{
-  (d.data||[]).forEach((x,i)=>{
-    const id=1000+i;
-    PID[id]=x.pid; VARIANT[id]=x.variant; IMAGES[id]=x.img;
-    PRODUCTS.push({id,name:x.title,bn:x.title,price:x.price,old:x.old,cat:"শীতের পোশাক",grad:["#0a1f44","#ff7a00"],icon:"shirt",desc:"শীতের জন্য সেরা মানের পণ্য। সারাদেশে ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন।"});
-  });
-  renderGrid();
-}).catch(()=>{});
+/* Catalog loading disabled: products will be added later after website fixes. */
 
 /* menu drawer */
 const openMenu=o=>{$("#menuDrawer").hidden=!o;$("#menuBackdrop").hidden=!o};
