@@ -24,6 +24,11 @@ export async function onRequest({request,env,params}){
     }
     return Response.json({success:true,data:out});
   }
+  if(path==="log-order"&&request.method==="POST"){
+    const body=await request.json().catch(()=>({}));
+    if(env.ORDERS){await env.ORDERS.put("order:"+Date.now()+":"+(body.order_number||""),JSON.stringify(body));}
+    return Response.json({success:true,stored:!!env.ORDERS});
+  }
   if(path==="track"){
     const order=(url.searchParams.get("order")||"").trim();
     const phone=(url.searchParams.get("phone")||"").replace(/\D/g,"");
