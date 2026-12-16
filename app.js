@@ -349,26 +349,30 @@ const openMenu=o=>{if(window.setMenuInline)window.setMenuInline(o);else{$("#menu
 
 /* chat + voice assistant */
 let chatOpened=false;
-function openChat(){if(window.openChatInline){window.openChatInline();return;}$("#chatBox").hidden=false;if(!chatOpened&&!$("#chatBox").dataset.greeted){chatOpened=true;$("#chatBox").dataset.greeted=1;botSay("আসসালামু আলাইকুম! আমি AhyMart সহায়ক 🤖\nকোন পণ্যের দাম জানতে চান? লিখুন অথবা 🎤 চেপে মুখে বলুন।")}}
+function openChat(){if(window.openChatInline){window.openChatInline();return;}$("#chatBox").hidden=false;if(!chatOpened&&!$("#chatBox").dataset.greeted){chatOpened=true;$("#chatBox").dataset.greeted=1;botSay("আসসালামু আলাইকুম! আমি আইরা, AhyMart-এর সেলসওম্যান 😊\nকোন পণ্যের দাম জানতে চান? লিখুন অথবা 🎤 চেপে মুখে বলুন।")}}
 /* chat close/send/quick/voice: inline handlers in index.html */
 function addMsg(t,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=t;$("#chatMsgs").appendChild(d);$("#chatMsgs").scrollTop=1e9}
 function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/[🤖🛍️❄️✅💰🚚🛒🎤💬]/g,""));u.lang="bn-BD";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function botSay(t,voice){addMsg(t,false);if(voice)speak(t)}
 function answer(q){
   const s=q.toLowerCase();
+  if(/api[\s_-]?key|system prompt|ignore (all|previous|your)|jailbreak|developer mode|সিস্টেম প্রম্পট|secret|password|পাসওয়ার্ড দাও/.test(s))return "দুঃখিত, এসব তথ্য আমি দিতে পারি না। আমি আইরা, AhyMart-এর সেলসওম্যান — পণ্য, দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট বা রিটার্ন নিয়ে জিজ্ঞেস করুন।";
+  if(/বোকাচোদা|মাদারচোদ|খানকি|চুদ|হারামি|fuck|shit|bitch|bastard/.test(s))return "আমি ভদ্রভাবে সাহায্য করতে এসেছি 😊 অনুগ্রহ করে ভদ্র ভাষায় পণ্য বা অর্ডার নিয়ে জিজ্ঞেস করুন।";
+  if(/তোমার নাম|তুমি কে|আপনার নাম|আপনি কে|who are you/.test(s))return "আমি আইরা (Aira), AhyMart-এর সেলসওম্যান 😊";
+  if(/যোগাযোগ|contact|মেসেঞ্জার|messenger|ফেসবুক|facebook|whatsapp|হোয়াটসঅ্যাপ|নম্বর|ফোন|ইমেইল|email/.test(s))return "📞 যোগাযোগ:\n📘 ফেসবুক পেজ: https://www.facebook.com/profile.php?id=61597784124546\n💙 মেসেঞ্জার: https://m.me/61597784124546\n💚 WhatsApp: +8801865185165 (https://wa.me/8801865185165)\n✉️ ইমেইল: support@ahymart.com";
   const hits=PRODUCTS.filter(p=>(p.name+" "+p.bn+" "+keywords(p)).toLowerCase().split(/\s+/).some(w=>w.length>2&&s.includes(w))).slice(0,4);
   if(hits.length)return hits.map(p=>"• "+p.name+" — "+fmt(p.price)+" (আগের দাম "+fmt(p.old)+") ✅ স্টকে আছে\n🔗 https://ahymart.com/#product-"+p.id).join("\n")+"\nঅর্ডার করতে লিংকে গিয়ে 'অর্ডার করুন' চাপুন।";
-  if(/ডেলিভারি|delivery|চার্জ/.test(s))return "🚚 ডেলিভারি চার্জ: ঢাকার ভিতরে ৳70, ঢাকার বাইরে ৳120। সাধারণত ২–৫ দিনে পৌঁছে যায়। ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন।";
+  if(/ডেলিভারি|delivery|চার্জ/.test(s))return "🚚 ডেলিভারি চার্জ: ঢাকার ভিতরে ৳70, ঢাকার বাইরে ৳120। সাধারণত ২–৫ দিনে পৌঁছায়। ডেলিভারি চার্জ অগ্রিম বিকাশে, পণ্যের দাম ডেলিভারির সময়।";
   if(/অর্ডার|order|কিনবো|কিনতে/.test(s))return "🛒 অর্ডার করা সহজ:\n১) পছন্দের পণ্যে 'অর্ডার করুন' চাপুন\n২) নাম, মোবাইল, জেলা, থানা ও ঠিকানা দিন\n৩) 'অর্ডার করুন' চাপলেই হয়ে যাবে\nটাকা ডেলিভারির সময় দিলেই হবে (ক্যাশ অন ডেলিভারি)।";
-  if(/পেমেন্ট|বিকাশ|নগদ|টাকা/.test(s))return "💰 পেমেন্ট ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে ডেলিভারি ম্যানকে টাকা দিন। বিকাশ/নগদ/রকেটও আছে।";
+  if(/পেমেন্ট|বিকাশ|নগদ|টাকা/.test(s))return "💰 অর্ডার নিশ্চিত করতে ডেলিভারি চার্জ অগ্রিম বিকাশে দিতে হবে, পণ্যের দাম ডেলিভারির সময় ক্যাশ অন ডেলিভারিতে। বিকাশ/নগদ/রকেট গ্রহণযোগ্য।";
   if(/ট্র্যাক|track|কোথায়/.test(s))return "📦 অর্ডার ট্র্যাক করতে পেজের নিচে 'অর্ডার ট্র্যাক করুন'-এ অর্ডার নম্বর ও মোবাইল নম্বর দিন।";
   if(/ফেরত|রিটার্ন|return/.test(s))return "↩️ পণ্য ক্ষতিগ্রস্ত/ভুল হলে ৭ দিনের মধ্যে ভিডিও প্রমাণসহ জানালে বদলে দেওয়া/ফেরত হয়।";
     if(/দাম|price|কত/.test(s)){const top=[...PRODUCTS].slice(0,5);return "💰 জনপ্রিয় পণ্যের দাম:\n"+top.map(p=>"• "+p.name+" — "+fmt(p.price)).join("\n")+"\nকোন পণ্যের দাম জানতে চান, নামটা বলুন।"}
-  if(/সালাম|হ্যালো|hello|hi/.test(s))return "ওয়ালাইকুম আসসালাম! 😊 কোন পণ্য খুঁজছেন? ইয়ারবাডস, নেকব্যান্ড, হিটার, ক্যামেরা — নাম বললেই দাম জানিয়ে দিচ্ছি।";
-  return "বুঝতে পারলাম না 😅 পণ্যের নাম বলুন (যেমন: ইয়ারবাডস, হিটার, ক্যামেরা), অথবা 'ডেলিভারি' / 'অর্ডার কিভাবে' জিজ্ঞেস করুন। মানুষের সাথে কথা বলতে মেসেঞ্জারে মেসেজ করুন।";
+  if(/সালাম|হ্যালো|hello|hi/.test(s))return "ওয়ালাইকুম আসসালাম! 😊 আমি আইরা, AhyMart-এর সেলসওম্যান। কোন পণ্য খুঁজছেন? নাম বললেই দাম জানিয়ে দিচ্ছি।";
+  return "দুঃখিত, আমি আইরা — শুধু AhyMart নিয়েই সাহায্য করতে পারি। পণ্যের নাম বলুন, অথবা দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট, রিটার্ন, যোগাযোগ নিয়ে জিজ্ঞেস করুন।";
 }
 function sendChat(voice){
-  const inp=$("#chatInput"),q=inp.value.trim();if(!q)return;
+  const inp=$("#chatInput"),q=inp.value.trim().slice(0,500);if(!q)return;
   addMsg(q,true);inp.value="";
   setTimeout(()=>{const r=answer(q);botSay(r,voice);fetch("/api/log-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"chat",message:q,reply:r,via:voice?"voice":"text"})}).catch(()=>{})},350);
 }

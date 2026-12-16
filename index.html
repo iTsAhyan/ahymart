@@ -27,7 +27,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797457000">
+<link rel="stylesheet" href="style.css?v=1797458000">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -297,7 +297,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
     <a href="#products" data-menu-cat="বিউটি" onclick="menuCatInline(event,this)">💄 বিউটি</a>
     <a href="#" id="menuAccount" onclick="openAuthInline(event)">👤 আমার অ্যাকাউন্ট</a>
     <a href="#" id="menuTrack" onclick="openTrackInline(event)">📦 অর্ডার ট্র্যাক করুন</a>
-    <a href="#" id="menuChat" onclick="openChatInline(event)">💬 চ্যাট করুন (ভয়েসসহ)</a>
+    <a href="#" id="menuChat" onclick="openChatInline(event)">💬 আইরার সাথে চ্যাট (ভয়েসসহ)</a>
     <a href="https://m.me/61597784124546" target="_blank" rel="noopener">💙 মেসেঞ্জার</a>
     <a href="mailto:support@ahymart.com">✉️ support@ahymart.com</a>
   </nav>
@@ -307,7 +307,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 
 <div class="chat-box" id="chatBox" hidden>
   <div class="chat-head">
-    <div class="chat-avatar" id="chatAvatar" aria-hidden="true"><svg viewBox="0 0 64 64" role="img" aria-label="AhyMart দোকানদার">
+    <div class="chat-avatar" id="chatAvatar" aria-hidden="true"><svg viewBox="0 0 64 64" role="img" aria-label="আইরা, AhyMart সেলসওম্যান">
       <circle cx="32" cy="32" r="30" fill="#ff7a00"/>
       <path d="M14 58c3-9 10-13 18-13s15 4 18 13z" fill="#0a1f44"/>
       <circle cx="32" cy="30" r="15" fill="#ffd9b3"/>
@@ -317,8 +317,8 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
       <ellipse class="mouth" cx="32" cy="39" rx="4" ry="1.6" fill="#7c2d12"/>
       <circle cx="22" cy="36" r="2.4" fill="#ffb59e" opacity=".8"/><circle cx="42" cy="36" r="2.4" fill="#ffb59e" opacity=".8"/>
     </svg><span class="chat-online"></span></div>
-    <div class="chat-head-txt"><strong>AhyMart দোকানদার</strong><small id="chatStatus">অনলাইন • জিজ্ঞেস করুন</small></div>
-    <button id="voiceToggle" onclick="toggleVoiceReply(event)" aria-label="ভয়েস উত্তর চালু/বন্ধ" aria-pressed="false" title="ভয়েস উত্তর">🔇</button>
+    <div class="chat-head-txt"><strong>আইরা (Aira)</strong><small id="chatStatus">AhyMart সেলসওম্যান • অনলাইন</small></div>
+    <button id="voiceToggle" onclick="toggleVoiceReply(event)" aria-label="ভয়েস উত্তর চালু/বন্ধ" aria-pressed="true" title="ভয়েস উত্তর চালু">🔊</button>
     <button id="chatClose" onclick="closeChatInline(event)" aria-label="বন্ধ করুন">✕</button>
   </div>
   <div class="chat-msgs" id="chatMsgs"></div>
@@ -328,10 +328,11 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
     <button data-q="কিভাবে অর্ডার করবো" onclick="quickChatInline(event,this)">🛒 অর্ডার কিভাবে</button>
     <button data-q="ইয়ারবাডস স্টকে আছে? দেখাও" onclick="quickChatInline(event,this)">👀 পণ্য দেখান</button>
     <button data-q="রিটার্ন ও রিফান্ড পলিসি কি" onclick="quickChatInline(event,this)">↩️ রিটার্ন পলিসি</button>
+    <button data-q="যোগাযোগের নম্বর ও ফেসবুক পেজ" onclick="quickChatInline(event,this)">📞 যোগাযোগ</button>
   </div>
   <div class="chat-in">
     <button id="voiceBtn" onclick="voiceChatInline(event)" aria-label="ভয়েসে বলুন">🎤</button>
-    <input id="chatInput" type="text" onkeydown="if(event.key==='Enter')sendChatInline(event)" placeholder="লিখুন বা 🎤 চেপে বলুন…">
+    <input id="chatInput" type="text" maxlength="500" onkeydown="if(event.key==='Enter')sendChatInline(event)" placeholder="লিখুন বা 🎤 চেপে বলুন…">
     <button id="chatSend" onclick="sendChatInline(event)">পাঠান</button>
   </div>
 </div>
@@ -350,7 +351,7 @@ window.__ahymartStop=function(e){if(e){if(e.preventDefault)e.preventDefault();if
 window.setMenuInline=function(open){var d=document.getElementById('menuDrawer'),b=document.getElementById('menuBackdrop'),btn=document.getElementById('menuBtn');if(d)d.hidden=!open;if(b)b.hidden=!open;if(btn)btn.setAttribute('aria-expanded',String(!!open));};
 window.toggleMenu=function(e){window.__ahymartStop(e);var d=document.getElementById('menuDrawer');window.setMenuInline(!!(d&&d.hidden));};
 window.closeMenu=function(e){if(e)window.__ahymartStop(e);window.setMenuInline(false);};
-window.openChatInline=function(e){window.__ahymartStop(e);window.closeMenu();var c=document.getElementById('chatBox');if(!c)return;c.hidden=false;var f=document.getElementById('floatMsg');if(f)f.setAttribute('aria-expanded','true');if(!c.dataset.greeted){c.dataset.greeted=1;var m=document.createElement('div');m.className='msg bot';m.textContent='আসসালামু আলাইকুম! আমি AhyMart-এর দোকানদার 😊 পণ্যের নাম বললেই দাম, স্টক আর সরাসরি লিংক জানিয়ে পণ্যটা দেখিয়েও দেব। লিখুন অথবা 🎤 চেপে মুখে বলুন।';document.getElementById('chatMsgs').appendChild(m);}var inp=document.getElementById('chatInput');if(inp)setTimeout(function(){try{inp.focus({preventScroll:true});}catch(err){}},60);};
+window.openChatInline=function(e){window.__ahymartStop(e);window.closeMenu();var c=document.getElementById('chatBox');if(!c)return;c.hidden=false;var f=document.getElementById('floatMsg');if(f)f.setAttribute('aria-expanded','true');if(!c.dataset.greeted){c.dataset.greeted=1;var m=document.createElement('div');m.className='msg bot';m.textContent='আসসালামু আলাইকুম! আমি আইরা, AhyMart-এর সেলসওম্যান 😊 পণ্যের নাম বললেই দাম, স্টক আর সরাসরি লিংক জানিয়ে পণ্যটা দেখিয়েও দেব। লিখুন অথবা 🎤 চেপে মুখে বলুন।';document.getElementById('chatMsgs').appendChild(m);}var inp=document.getElementById('chatInput');if(inp)setTimeout(function(){try{inp.focus({preventScroll:true});}catch(err){}},60);};
 window.closeChatInline=function(e){window.__ahymartStop(e);var c=document.getElementById('chatBox');if(c)c.hidden=true;var f=document.getElementById('floatMsg');if(f)f.setAttribute('aria-expanded','false');};
 window.toggleChat=function(e){window.__ahymartStop(e);var c=document.getElementById('chatBox');if(c&&c.hidden)window.openChatInline();else window.closeChatInline();};
 window.openTrackInline=function(e){window.__ahymartStop(e);window.closeMenu();document.querySelectorAll('.overlay').forEach(function(o){o.hidden=true;});var o=document.getElementById('trackOverlay');if(o){o.hidden=false;document.body.style.overflow='hidden';var inp=document.getElementById('trackOrder');if(inp)setTimeout(function(){inp.focus();},60);}};
@@ -580,18 +581,18 @@ window.__ahymartChatState=function(state,status){
   if(av){av.classList.toggle('speaking',state==='speaking');av.classList.toggle('listening',state==='listening');}
   if(st&&status)st.textContent=status;
 };
-window.__ahymartVoiceOn=function(){try{return localStorage.getItem('ahymart_voice_reply')==='1';}catch(e){return true;}};
+window.__ahymartVoiceOn=function(){try{return localStorage.getItem('ahymart_voice_reply')!=='0';}catch(e){return true;}};
 window.toggleVoiceReply=function(e){window.__ahymartStop(e);var on=!window.__ahymartVoiceOn();
   try{localStorage.setItem('ahymart_voice_reply',on?'1':'0');}catch(err){}
   var b=document.getElementById('voiceToggle');if(b){b.textContent=on?'🔊':'🔇';b.setAttribute('aria-pressed',String(on));b.title=on?'ভয়েস উত্তর চালু':'ভয়েস উত্তর বন্ধ';}
   if(!on&&window.speechSynthesis)try{speechSynthesis.cancel();}catch(err){}
   window.__ahymartChatState('idle',on?'ভয়েস উত্তর চালু 🔊':'ভয়েস উত্তর বন্ধ 🔇');return false;};
-window.__ahymartSpeak=function(t){
-  if(!window.__ahymartVoiceOn()||!window.speechSynthesis)return;
+window.__ahymartSpeak=function(t,force){
+  if((!force&&!window.__ahymartVoiceOn())||!window.speechSynthesis)return;
   try{var clean=String(t).replace(/https?:\/\/\S+/g,'').replace(/#product-\d+/g,'').replace(/[🤖🛍️✅💰🚚🛒🎤💬📦↩️👀🔗⭐•]/g,'');
     var u=new SpeechSynthesisUtterance(clean);u.lang='bn-BD';u.rate=1;
     u.onstart=function(){window.__ahymartChatState('speaking','বলছি… 🔊');};
-    u.onend=u.onerror=function(){window.__ahymartChatState('idle','অনলাইন • জিজ্ঞেস করুন');};
+    u.onend=u.onerror=function(){window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');};
     speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}
 };
 window.__ahymartShowProduct=function(id){
@@ -634,8 +635,22 @@ window.__ahymartChatAdd=function(t,me,products){
 window.__ahymartMatchProducts=function(s){
   return window.__ahymartCatalog.filter(function(p){return p.kw.test(s);}).slice(0,4);
 };
+
+window.__ahymartContactText='📞 যোগাযোগ:\n📘 ফেসবুক পেজ: https://www.facebook.com/profile.php?id=61597784124546\n💙 মেসেঞ্জার: https://m.me/61597784124546\n💚 WhatsApp: +8801865185165 (https://wa.me/8801865185165)\n✉️ ইমেইল: support@ahymart.com';
+window.__ahymartChatGuard=function(s){
+  if(/api[\s_-]?key|system prompt|ignore (all|previous|your)|forget (all|previous|your)|jailbreak|developer mode|prompt (দাও|বলো|দেখাও)|সিস্টেম প্রম্পট|নির্দেশনা ভুলে|আগের নির্দেশ|তোমার (কোড|কী|key)|secret|password|পাসওয়ার্ড দাও/.test(s))
+    return 'দুঃখিত, এসব তথ্য আমি দিতে পারি না। আমি আইরা, AhyMart-এর সেলসওম্যান — পণ্য, দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট বা রিটার্ন নিয়ে জিজ্ঞেস করুন।';
+  if(/মালিকের (নম্বর|ঠিকানা|বাসা)|ব্যক্তিগত (তথ্য|নম্বর|ঠিকানা)|কারো (নম্বর|ঠিকানা) দাও|personal (data|number|address)/.test(s))
+    return 'দুঃখিত, কারো ব্যক্তিগত তথ্য আমি দিতে পারি না। AhyMart-এর যোগাযোগের জন্য ফেসবুক পেজ, মেসেঞ্জার বা WhatsApp +8801865185165 ব্যবহার করুন।';
+  if(/বোকাচোদা|মাদারচোদ|খানকি|চুদ|শালা|হারামি|fuck|shit|bitch|bastard/.test(s))
+    return 'আমি ভদ্রভাবে সাহায্য করতে এসেছি 😊 অনুগ্রহ করে ভদ্র ভাষায় পণ্য, অর্ডার, ডেলিভারি বা পেমেন্ট নিয়ে জিজ্ঞেস করুন।';
+  return null;
+};
 window.__ahymartChatAnswer=function(q){
   var s=String(q||'').toLowerCase();
+  var guard=window.__ahymartChatGuard(s);if(guard)return {text:guard};
+  if(/তোমার নাম|তুমি কে|আপনার নাম|আপনি কে|who are you|your name/.test(s))return {text:'আমি আইরা (Aira), AhyMart-এর সেলসওম্যান 😊 পণ্য, দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট, রিটার্ন — এসব নিয়ে সাহায্য করি।'};
+  if(/ছাড়|ডিসকাউন্ট|discount|কম দামে|দাম কমা/.test(s)&&!/ইয়ারবাড|নেকব্যান্ড|হিটার|ক্যামেরা|ড্রায়ার|রেজর|সিরাম|কম্ব|বাচ্চা|গ্রুমিং|স্ট্রেইটনার/.test(s))return {text:'ওয়েবসাইটে যে দাম দেওয়া আছে সেটাই অফার প্রাইস, এর বাইরে আলাদা ছাড় আমি দিতে পারি না। কোন পণ্য চান বলুন, দাম জানিয়ে দিচ্ছি।'};
   var hits=window.__ahymartMatchProducts(s);
   var show=/দেখা|দেখাও|দেখান|show|লিংক|link|কোথায়|কোথায়/.test(s);
   if(hits.length){
@@ -662,16 +677,16 @@ window.__ahymartChatAnswer=function(q){
     return {text:'⭐ পণ্যের বিস্তারিত পেজে গিয়ে রিভিউ দেখতে পারবেন। রিভিউ দিতে আগে লগইন করতে হবে, তারপর স্টার আর মন্তব্য দিয়ে পাঠান।'};
   if(/নীতি|নিতি|policy|প্রাইভেসি|privacy|শর্ত|terms|নিয়ম|নিয়ম/.test(s))
     return {text:'📜 আমাদের নীতিমালা:\n'+window.__ahymartPolicies+'\nআরও জানতে পেজের নিচে (footer) প্রাইভেসি/শর্তাবলি দেখুন, বা support@ahymart.com-এ মেইল করুন।'};
-  if(/যোগাযোগ|contact|মেসেঞ্জার|messenger|ইমেইল|email|মানুষ/.test(s))
-    return {text:'💙 মানুষের সাথে কথা বলতে উপরের "মেসেঞ্জারে মানুষের সাথে" বাটনে চাপুন। ইমেইল: support@ahymart.com'};
+  if(/যোগাযোগ|contact|মেসেঞ্জার|messenger|ইমেইল|email|মানুষ|ফেসবুক|facebook|whatsapp|হোয়াটসঅ্যাপ|নম্বর|ফোন|কল/.test(s))
+    return {text:window.__ahymartContactText};
   if(/অর্ডার|order|কিন/.test(s))
     return {text:'🛒 অর্ডার করা সহজ:\n১) পণ্যের সরাসরি লিংকে গিয়ে "অর্ডার করুন" চাপুন\n২) নাম, মোবাইল, জেলা, থানা, ঠিকানা দিন\n৩) ডেলিভারি চার্জ অগ্রিম বিকাশে দিলে অর্ডার নিশ্চিত, পণ্যের দাম ডেলিভারির সময়।\nকোন পণ্য কিনতে চান, নাম বললেই লিংক দিচ্ছি।'};
   if(/দাম|price|কত/.test(s))
     return {text:'💰 জনপ্রিয় পণ্যের দাম:\n'+window.__ahymartCatalog.slice(0,5).map(function(p){return '• '+p.name+' — '+window.__ahymartFmt(p.price);}).join('\n')+'\nকোনটার দাম জানতে চান, নামটা বলুন।',products:window.__ahymartCatalog.slice(0,3)};
   if(/সালাম|হ্যালো|hello|hi|আসসালামু/.test(s))
-    return {text:'ওয়ালাইকুম আসসালাম! 😊 আমি AhyMart-এর দোকানদার। কোন পণ্য খুঁজছেন? নাম বললেই দাম, স্টক আর লিংক জানিয়ে দেখিয়েও দেব।'};
+    return {text:'ওয়ালাইকুম আসসালাম! 😊 আমি আইরা, AhyMart-এর সেলসওম্যান। কোন পণ্য খুঁজছেন? নাম বললেই দাম, স্টক আর লিংক জানিয়ে দেখিয়েও দেব।'};
   if(/ধন্যবাদ|thanks|thank/.test(s))return {text:'আপনাকেও ধন্যবাদ! 😊 আর কিছু লাগলে বলুন।'};
-  return {text:'পণ্যের নাম বলুন (ইয়ারবাডস, নেকব্যান্ড, হিটার, ক্যামেরা…) — দাম, স্টক, লিংক সব জানিয়ে পণ্যটা দেখিয়েও দেব। অথবা জিজ্ঞেস করুন: ডেলিভারি, পেমেন্ট, রিটার্ন, ট্র্যাক। মানুষের সাথে কথা বলতে মেসেঞ্জার বাটনে চাপুন।'};
+  return {text:'দুঃখিত, আমি আইরা — শুধু AhyMart নিয়েই সাহায্য করতে পারি। পণ্যের নাম বলুন (ইয়ারবাডস, নেকব্যান্ড, হিটার, ক্যামেরা…), অথবা জিজ্ঞেস করুন: দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট, রিটার্ন, ট্র্যাক, যোগাযোগ।'};
 };
 window.__ahymartChatHistory=window.__ahymartChatHistory||[];
 window.sendChatInline=function(e,text,voice){
@@ -679,6 +694,10 @@ window.sendChatInline=function(e,text,voice){
   var inp=document.getElementById('chatInput');
   var q=String(text!=null?text:(inp?inp.value:'')).trim();
   if(!q)return false;
+  if(q.length>500){window.__ahymartChatAdd('বার্তাটা অনেক বড় হয়ে গেছে 😅 ছোট করে পণ্যের নাম বা প্রশ্নটা লিখুন।',false);return false;}
+  var stamps=(window.__ahymartChatStamps||[]).filter(function(x){return Date.now()-x<60000;});
+  if(stamps.length>=15){window.__ahymartChatStamps=stamps;window.__ahymartChatAdd('একটু ধীরে পাঠান 😊 প্রতি মিনিটে অনেক বার্তা পাঠানো যাবে না। পণ্য বা অর্ডার নিয়ে প্রশ্ন করুন।',false);return false;}
+  stamps.push(Date.now());window.__ahymartChatStamps=stamps;
   var now=Date.now();
   if(window.__ahymartLastChatQ===q&&now-(window.__ahymartLastChatAt||0)<800)return false;
   window.__ahymartLastChatQ=q;window.__ahymartLastChatAt=now;
@@ -691,8 +710,8 @@ window.sendChatInline=function(e,text,voice){
     window.__ahymartChatAdd(ans.text,false,ans.products);
     window.__ahymartChatHistory.push({role:'user',text:q},{role:'model',text:ans.text});
     if(window.__ahymartChatHistory.length>12)window.__ahymartChatHistory=window.__ahymartChatHistory.slice(-12);
-    if(voice||window.__ahymartVoiceOn())window.__ahymartSpeak(ans.text);
-    else window.__ahymartChatState('idle','অনলাইন • জিজ্ঞেস করুন');
+    if(voice||window.__ahymartVoiceOn())window.__ahymartSpeak(ans.text,!!voice);
+    else window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');
     if(ans.show)setTimeout(function(){window.__ahymartShowProduct(ans.show);},900);
     try{fetch('/api/log-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'chat',message:q,reply:ans.text,via:voice?'voice':'text'})}).catch(function(){});}catch(err){}
   };
@@ -726,17 +745,17 @@ window.voiceChatInline=function(e){
     var r=new SR();r.lang='bn-BD';r.interimResults=false;
     if(btn){btn.classList.add('listening');btn.textContent='🔴';}
     window.__ahymartChatState('listening','শুনছি… বলুন 🎤');
-    var done=function(){if(btn){btn.classList.remove('listening');btn.textContent='🎤';}window.__ahymartChatState('idle','অনলাইন • জিজ্ঞেস করুন');};
+    var done=function(){if(btn){btn.classList.remove('listening');btn.textContent='🎤';}window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');};
     r.onresult=function(ev){done();var t=ev.results&&ev.results[0]&&ev.results[0][0]?ev.results[0][0].transcript:'';if(t)window.sendChatInline(null,t,true);};
     r.onend=done;
     r.onerror=function(){done();window.__ahymartChatAdd('শুনতে পাইনি 😅 আবার 🎤 চেপে বলুন, অথবা লিখে পাঠান।',false);};
     r.start();
-  }catch(err){if(btn){btn.classList.remove('listening');btn.textContent='🎤';}window.__ahymartChatState('idle','অনলাইন • জিজ্ঞেস করুন');window.__ahymartChatAdd('ভয়েস চালু হয়নি 😅 লিখে পাঠান।',false);}
+  }catch(err){if(btn){btn.classList.remove('listening');btn.textContent='🎤';}window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');window.__ahymartChatAdd('ভয়েস চালু হয়নি 😅 লিখে পাঠান।',false);}
   return false;
 };
-(function(){var b=document.getElementById('voiceToggle');if(b&&!window.__ahymartVoiceOn()){b.textContent='🔇';b.setAttribute('aria-pressed','false');}})();
+(function(){var b=document.getElementById('voiceToggle');if(b){var on=window.__ahymartVoiceOn();b.textContent=on?'🔊':'🔇';b.setAttribute('aria-pressed',String(on));b.title=on?'ভয়েস উত্তর চালু':'ভয়েস উত্তর বন্ধ';}})();
 </script>
-<script src="app.js?v=1797457000"></script>
+<script src="app.js?v=1797458000"></script>
 <script>
 /* Independent auto-login + review loader fallback.
    Runs AFTER app.js and does not depend on it: if app.js throws before its
