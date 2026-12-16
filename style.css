@@ -210,3 +210,6 @@ button{font-family:inherit;cursor:pointer}
 .pay-badge{font-size:.78rem;font-weight:700;padding:5px 12px;border-radius:999px;color:#fff}
 .pay-badge.cod{background:#16a34a}.pay-badge.bkash{background:#e2136e}.pay-badge.nagad{background:#ee4023}.pay-badge.rocket{background:#8c3494}
 .footer-credit-line{font-size:.72rem;color:#94a3b8;margin-top:6px}
+
+.pay-badge.img{background:#fff;padding:4px 10px;display:inline-flex;align-items:center;height:34px}
+.pay-badge.img img{height:26px;width:auto;display:block}
