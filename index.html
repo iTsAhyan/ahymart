@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797426991">
+<link rel="stylesheet" href="style.css?v=1797427180">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -44,7 +44,7 @@
       <span class="cart-label">কার্ট</span>
       <span class="cart-count" id="cartCount">0</span>
     </button>
-    <button class="menu-btn" id="menuBtn" aria-label="মেনু খুলুন">☰</button>
+    <button class="menu-btn" id="menuBtn" onclick="toggleMenu(event)" aria-label="মেনু খুলুন">☰</button>
   </div>
 </header>
 
@@ -129,7 +129,7 @@
   </div>
 </footer>
 
-<button class="float-msg" id="floatMsg" aria-label="চ্যাট করুন">💬</button>
+<button class="float-msg" id="floatMsg" onclick="toggleChat(event)" aria-label="চ্যাট করুন">💬</button>
 
 <!-- Product modal -->
 <div class="overlay" id="modalOverlay" hidden>
@@ -210,7 +210,7 @@
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="app.js?v=1797426991"></script>
+<script src="app.js?v=1797427180"></script>
 
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>
@@ -226,7 +226,7 @@
   </nav>
   <p class="menu-foot">সারাদেশে ক্যাশ অন ডেলিভারি<br>ঢাকায় ৳70 • ঢাকার বাইরে ৳120</p>
 </div>
-<div class="menu-backdrop" id="menuBackdrop" hidden></div>
+<div class="menu-backdrop" id="menuBackdrop" hidden onclick="closeMenu()"></div>
 
 <div class="chat-box" id="chatBox" hidden>
   <div class="chat-head"><strong>🤖 AhyMart সহায়ক</strong><button id="chatClose" aria-label="বন্ধ করুন">✕</button></div>

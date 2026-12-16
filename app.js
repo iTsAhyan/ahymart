@@ -343,8 +343,6 @@ fetch("/api/catalog").then(r=>r.json()).then(d=>{
 
 /* menu drawer */
 const openMenu=o=>{$("#menuDrawer").hidden=!o;$("#menuBackdrop").hidden=!o};
-$("#menuBtn").addEventListener("click",()=>openMenu(true));
-$("#menuBackdrop").addEventListener("click",()=>openMenu(false));
 document.querySelectorAll("[data-menu-cat]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();openMenu(false);setCat(el.dataset.menuCat);document.querySelector("#grid").scrollIntoView({behavior:"smooth"})}));
 $("#menuTrack").addEventListener("click",e=>{e.preventDefault();openMenu(false);const t=document.querySelector("[data-track]")||[...document.querySelectorAll("a")].find(x=>x.textContent.includes("ট্র্যাক"));if(t)t.click()});
 $("#menuChat").addEventListener("click",e=>{e.preventDefault();openMenu(false);openChat()});
@@ -352,7 +350,6 @@ $("#menuChat").addEventListener("click",e=>{e.preventDefault();openMenu(false);o
 /* chat + voice assistant */
 let chatOpened=false;
 function openChat(){$("#chatBox").hidden=false;if(!chatOpened){chatOpened=true;botSay("আসসালামু আলাইকুম! আমি AhyMart সহায়ক 🤖\nকোন পণ্যের দাম জানতে চান? লিখুন অথবা 🎤 চেপে মুখে বলুন।")}}
-$("#floatMsg").addEventListener("click",()=>{$("#chatBox").hidden?openChat():$("#chatBox").hidden=true});
 $("#chatClose").addEventListener("click",()=>$("#chatBox").hidden=true);
 function addMsg(t,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=t;$("#chatMsgs").appendChild(d);$("#chatMsgs").scrollTop=1e9}
 function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/[🤖🛍️❄️✅💰🚚🛒🎤💬]/g,""));u.lang="bn-BD";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -390,3 +387,7 @@ $("#voiceBtn").addEventListener("click",()=>{
 });
 
 document.addEventListener("click",e=>{if(!$("#menuDrawer").hidden&&!e.target.closest("#menuDrawer")&&!e.target.closest("#menuBtn"))openMenu(false)});
+
+window.toggleMenu=function(e){e.stopPropagation();openMenu($("#menuDrawer").hidden)};
+window.closeMenu=function(){openMenu(false)};
+window.toggleChat=function(e){e.stopPropagation();$("#chatBox").hidden?openChat():$("#chatBox").hidden=true};
