@@ -202,3 +202,5 @@ button{font-family:inherit;cursor:pointer}
 .credit{background:rgba(255,255,255,.06);border:1px solid rgba(255,122,0,.45);border-radius:14px;padding:12px 26px;text-align:center;min-width:180px}
 .credit strong{display:block;font-size:1.15rem;color:#fff;letter-spacing:.5px}
 .credit span{display:block;color:#ff9a3d;font-size:.85rem;margin-top:2px}
+
+.footer-credit-line{text-align:center;font-size:.8rem;color:#cbd5e1;padding:14px 16px 2px}
