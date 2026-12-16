@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797427180">
+<link rel="stylesheet" href="style.css?v=1797427249">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -210,7 +210,7 @@
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="app.js?v=1797427180"></script>
+<script src="app.js?v=1797427249"></script>
 
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>
@@ -242,5 +242,11 @@
     <button id="chatSend">পাঠান</button>
   </div>
 </div>
+<script>
+window.toggleMenu=function(e){e.stopPropagation();var d=document.getElementById('menuDrawer'),b=document.getElementById('menuBackdrop');var open=d.hidden;d.hidden=!open;b.hidden=!open;};
+window.closeMenu=function(){document.getElementById('menuDrawer').hidden=true;document.getElementById('menuBackdrop').hidden=true;};
+window.toggleChat=function(e){e.stopPropagation();var c=document.getElementById('chatBox');c.hidden=!c.hidden;if(!c.hidden&&!c.dataset.greeted){c.dataset.greeted=1;var m=document.createElement('div');m.className='msg bot';m.textContent='আসসালামু আলাইকুম! আমি AhyMart সহায়ক 🤖 কোন পণ্যের দাম জানতে চান? লিখুন অথবা 🎤 চেপে মুখে বলুন।';document.getElementById('chatMsgs').appendChild(m);}};
+document.addEventListener('click',function(e){var d=document.getElementById('menuDrawer');if(d&&!d.hidden&&!e.target.closest('#menuDrawer')&&!e.target.closest('#menuBtn'))window.closeMenu();});
+</script>
 </body>
 </html>
