@@ -204,3 +204,9 @@ button{font-family:inherit;cursor:pointer}
 .credit span{display:block;color:#ff9a3d;font-size:.85rem;margin-top:2px}
 
 .footer-credit-line{text-align:center;font-size:.8rem;color:#cbd5e1;padding:14px 16px 2px}
+
+.pay-methods{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:16px}
+.pay-label{font-size:.85rem;color:#cbd5e1}
+.pay-badge{font-size:.78rem;font-weight:700;padding:5px 12px;border-radius:999px;color:#fff}
+.pay-badge.cod{background:#16a34a}.pay-badge.bkash{background:#e2136e}.pay-badge.nagad{background:#ee4023}.pay-badge.rocket{background:#8c3494}
+.footer-credit-line{font-size:.72rem;color:#94a3b8;margin-top:6px}
