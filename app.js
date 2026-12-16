@@ -2,7 +2,7 @@
 /* AhyMart storefront — pure vanilla JS.
    Real product photos: drop files into assets/ and set the path in IMAGES below,
    e.g. 1: "assets/comforter.jpg". Empty string = styled gradient placeholder. */
-const IMAGES = {1:"assets/products/comforter.webp",2:"assets/products/comforter-set.webp",3:"assets/products/ac-katha.webp",4:"",5:"assets/products/poncho.webp",6:"assets/products/shawl.webp",7:"assets/products/saree.webp",8:"assets/products/hijab.webp",9:"assets/products/slipper.webp",10:"assets/products/table-cover.webp"};
+const IMAGES = {1:"assets/products/comforter.webp",2:"assets/products/comforter-set.webp",3:"assets/products/ac-katha.webp",4:"assets/products/bedsheet.webp",5:"assets/products/poncho.webp",6:"assets/products/shawl.webp",7:"assets/products/saree.webp",8:"assets/products/hijab.webp",9:"assets/products/slipper.webp",10:"assets/products/table-cover.webp"};
 
 const MESSENGER = "https://m.me/61597784124546";
 
@@ -59,7 +59,7 @@ function imgHTML(p){
 function gradStyle(p){ return IMAGES[p.id] ? "" : `style="background:linear-gradient(135deg,${p.grad[0]},${p.grad[1]})"`; }
 
 function renderGrid(){
-  const list = PRODUCTS.filter(p =>
+  const ORDER=[1,5,6,4,2,3,7,8,9,10]; const list = [...PRODUCTS].sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id)).filter(p =>
     (activeCat === "সব" || p.cat === activeCat) &&
     (p.name + " " + p.bn + " " + p.cat).toLowerCase().includes(query.toLowerCase()));
   $("#grid").innerHTML = list.map((p, i) => `
