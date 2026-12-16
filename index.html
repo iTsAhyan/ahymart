@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797447926">
+<link rel="stylesheet" href="style.css?v=1797448485">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -248,7 +248,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=1797448277"></script>
+<script src="app.js?v=1797448485"></script>
 
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>
@@ -287,7 +287,7 @@ window.closeMenu=function(){document.getElementById('menuDrawer').hidden=true;do
 window.toggleChat=function(e){e.stopPropagation();var c=document.getElementById('chatBox');c.hidden=!c.hidden;if(!c.hidden&&!c.dataset.greeted){c.dataset.greeted=1;var m=document.createElement('div');m.className='msg bot';m.textContent='আসসালামু আলাইকুম! আমি AhyMart সহায়ক 🤖 কোন পণ্যের দাম জানতে চান? লিখুন অথবা 🎤 চেপে মুখে বলুন।';document.getElementById('chatMsgs').appendChild(m);}};
 window.openAuthInline=function(e){if(e){e.preventDefault();e.stopPropagation();}if(window.closeMenu)window.closeMenu();document.querySelectorAll('.overlay').forEach(function(o){o.hidden=true;});var o=document.getElementById('authOverlay');o.hidden=false;document.body.style.overflow='hidden';var em=document.getElementById('authEmail');if(em&&!document.getElementById('authGuest').hidden)setTimeout(function(){em.focus();},50);};
 window.closeAuthInline=function(){document.getElementById('authOverlay').hidden=true;if(!document.querySelector('.overlay:not([hidden])'))document.body.style.overflow='';};
-window.setAuthTabInline=function(mode){if(typeof window.setAuthMode==='function'){window.setAuthMode(mode);return;}document.getElementById('tabLogin').classList.toggle('active',mode==='login');document.getElementById('tabSignup').classList.toggle('active',mode==='signup');document.getElementById('authNameWrap').hidden=mode!=='signup';document.getElementById('authSubmit').textContent=mode==='signup'?'অ্যাকাউন্ট তৈরি করুন':'লগইন করুন';document.getElementById('authPassword').autocomplete=mode==='signup'?'new-password':'current-password';document.getElementById('authError').hidden=true;document.getElementById('authOk').hidden=true;document.getElementById('authOverlay').dataset.mode=mode;};
+window.setAuthTabInline=function(mode){mode=mode==='signup'?'signup':'login';var signup=mode==='signup';var tabLogin=document.getElementById('tabLogin'),tabSignup=document.getElementById('tabSignup');if(tabLogin){tabLogin.classList.toggle('active',!signup);tabLogin.setAttribute('aria-selected',String(!signup));}if(tabSignup){tabSignup.classList.toggle('active',signup);tabSignup.setAttribute('aria-selected',String(signup));}var nameWrap=document.getElementById('authNameWrap');if(nameWrap)nameWrap.hidden=!signup;var submit=document.getElementById('authSubmit');if(submit)submit.textContent=signup?'অ্যাকাউন্ট তৈরি করুন':'লগইন করুন';var password=document.getElementById('authPassword');if(password)password.autocomplete=signup?'new-password':'current-password';var forgot=document.getElementById('authForgot');if(forgot)forgot.hidden=signup;var error=document.getElementById('authError');if(error)error.hidden=true;var ok=document.getElementById('authOk');if(ok)ok.hidden=true;var overlay=document.getElementById('authOverlay');if(overlay)overlay.dataset.mode=mode;try{if(typeof window.setAuthMode==='function')window.setAuthMode(mode);}catch(e){}};
 document.addEventListener('keydown',function(e){if(e.key==='Escape')window.closeAuthInline();});
 document.addEventListener('click',function(e){var d=document.getElementById('menuDrawer');if(d&&!d.hidden&&!e.target.closest('#menuDrawer')&&!e.target.closest('#menuBtn'))window.closeMenu();});
 </script>
