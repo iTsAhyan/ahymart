@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797450945">
+<link rel="stylesheet" href="style.css?v=1797451945">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -234,7 +234,7 @@
         <button type="button" class="auth-tab active" id="tabLogin" onclick="setAuthTabInline('login')">লগইন</button>
         <button type="button" class="auth-tab" id="tabSignup" onclick="setAuthTabInline('signup')">নতুন অ্যাকাউন্ট</button>
       </div>
-      <form id="authForm" novalidate>
+      <form id="authForm" novalidate onsubmit="event.preventDefault();return submitAuthInline(event)">
         <label id="authNameWrap" hidden>আপনার নাম *<input id="authName" type="text" placeholder="যেমন: মোঃ আব্দুল্লাহ" autocomplete="name"></label>
         <label>ইমেইল *<input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required></label>
         <label>পাসওয়ার্ড *<input id="authPassword" type="password" placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="current-password" required></label>
@@ -282,7 +282,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=1797450945"></script>
+<script src="app.js?v=1797451945"></script>
 
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>
@@ -323,6 +323,67 @@ window.openAuthInline=function(e){if(e){e.preventDefault();e.stopPropagation();}
 window.closeAuthInline=function(){document.getElementById('authOverlay').hidden=true;if(!document.querySelector('.overlay:not([hidden])'))document.body.style.overflow='';};
 window.openReviewLoginInline=function(e){if(e){e.preventDefault();e.stopPropagation();}var modal=document.getElementById('modalOverlay');if(modal)modal.hidden=true;if(/^#product-\d+$/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search);}catch(err){}}document.querySelectorAll('.overlay').forEach(function(o){o.hidden=true;});var auth=document.getElementById('authOverlay');if(!auth)return;auth.hidden=false;document.body.style.overflow='hidden';if(window.setAuthTabInline&&!document.getElementById('authGuest').hidden)window.setAuthTabInline('login');var em=document.getElementById('authEmail');if(em&&!document.getElementById('authGuest').hidden)setTimeout(function(){em.focus();},50);};
 window.setAuthTabInline=function(mode){mode=mode==='signup'?'signup':'login';var signup=mode==='signup';var tabLogin=document.getElementById('tabLogin'),tabSignup=document.getElementById('tabSignup');if(tabLogin){tabLogin.classList.toggle('active',!signup);tabLogin.setAttribute('aria-selected',String(!signup));}if(tabSignup){tabSignup.classList.toggle('active',signup);tabSignup.setAttribute('aria-selected',String(signup));}var nameWrap=document.getElementById('authNameWrap');if(nameWrap)nameWrap.hidden=!signup;var submit=document.getElementById('authSubmit');if(submit)submit.textContent=signup?'অ্যাকাউন্ট তৈরি করুন':'লগইন করুন';var password=document.getElementById('authPassword');if(password)password.autocomplete=signup?'new-password':'current-password';var forgot=document.getElementById('authForgot');if(forgot)forgot.hidden=signup;var error=document.getElementById('authError');if(error)error.hidden=true;var ok=document.getElementById('authOk');if(ok)ok.hidden=true;var overlay=document.getElementById('authOverlay');if(overlay)overlay.dataset.mode=mode;try{if(typeof window.setAuthMode==='function')window.setAuthMode(mode);}catch(e){}};
+window.submitAuthInline=function(e){
+  if(e){e.preventDefault();e.stopPropagation();}
+  // Preferred path: app.js handler (same event object; it dedupes the addEventListener fallback).
+  if(typeof window.__ahymartAuthSubmit==='function'){window.__ahymartAuthSubmit(e);return false;}
+  // Fallback: app.js stale/failed before registering — do Supabase auth right here.
+  var err=document.getElementById('authError'),ok=document.getElementById('authOk'),btn=document.getElementById('authSubmit');
+  function fail(m){if(err){err.textContent=m;err.hidden=false;}if(btn){btn.disabled=false;btn.textContent=signup?'অ্যাকাউন্ট তৈরি করুন':'লগইন করুন';}}
+  var overlay=document.getElementById('authOverlay');
+  var nameWrap=document.getElementById('authNameWrap');
+  var signup=(overlay&&overlay.dataset.mode==='signup')||(nameWrap&&!nameWrap.hidden);
+  if(err)err.hidden=true; if(ok)ok.hidden=true;
+  var email=(document.getElementById('authEmail').value||'').trim();
+  var password=document.getElementById('authPassword').value||'';
+  var name=(document.getElementById('authName').value||'').trim();
+  if(signup&&name.length<3){fail('আপনার নাম লিখুন।');return false;}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){fail('সঠিক ইমেইল দিন।');return false;}
+  if(password.length<6){fail('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');return false;}
+  if(!window.supabase){fail('নেটওয়ার্ক সমস্যা, পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');return false;}
+  if(btn){btn.disabled=true;btn.textContent='⏳ অপেক্ষা করুন...';}
+  var sb;
+  try{sb=window.__ahymartSb||(window.__ahymartSb=window.supabase.createClient('https://fungoqxjvmcpfqokqgaa.supabase.co','sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk'));}
+  catch(ex){fail('নেটওয়ার্ক সমস্যা, পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');return false;}
+  function errBn(m){m=(m||'').toLowerCase();
+    if(m.indexOf('invalid login')>-1)return 'ইমেইল বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।';
+    if(m.indexOf('already registered')>-1||m.indexOf('already exists')>-1)return 'এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন।';
+    if(m.indexOf('not confirmed')>-1)return 'ইমেইল নিশ্চিত করা হয়নি। ইনবক্সে পাঠানো লিংকে ক্লিক করুন।';
+    if(m.indexOf('valid email')>-1||m.indexOf('invalid email')>-1)return 'সঠিক ইমেইল দিন।';
+    if(m.indexOf('password')>-1)return 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';
+    if(m.indexOf('rate')>-1||m.indexOf('too many')>-1)return 'অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।';
+    if(m.indexOf('fetch')>-1||m.indexOf('network')>-1)return 'নেটওয়ার্ক সমস্যা, ইন্টারনেট চেক করে আবার চেষ্টা করুন।';
+    return 'সমস্যা হয়েছে, আবার চেষ্টা করুন।';}
+  function done(user){
+    if(btn){btn.disabled=false;btn.textContent=signup?'অ্যাকাউন্ট তৈরি করুন':'লগইন করুন';}
+    window.__ahymartUser=user||null;
+    var label=document.getElementById('accountLabel');
+    if(label)label.textContent=name?name.split(' ')[0]:'অ্যাকাউন্ট';
+    var guest=document.getElementById('authGuest'),userBox=document.getElementById('authUser');
+    if(guest)guest.hidden=true; if(userBox)userBox.hidden=false;
+    var pe=document.getElementById('profileEmail'); if(pe)pe.value=email;
+    var pn=document.getElementById('profileName'); if(pn&&name&&!pn.value)pn.value=name;
+    if(window.closeAuthInline)window.closeAuthInline();
+    var t=document.getElementById('toast');
+    if(t){t.textContent=signup?'✅ অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম।':'✅ লগইন হয়েছে! স্বাগতম।';t.hidden=false;setTimeout(function(){t.hidden=true;},3000);}
+  }
+  var p=signup
+    ? sb.auth.signUp({email:email,password:password,options:{data:{full_name:name},emailRedirectTo:location.origin}})
+    : sb.auth.signInWithPassword({email:email,password:password});
+  p.then(function(res){
+    if(res.error){fail(errBn(res.error.message));return;}
+    var data=res.data||{};
+    if(signup&&data.user&&data.user.identities&&data.user.identities.length===0){fail('এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন।');return;}
+    if(signup&&!data.session){
+      if(btn){btn.disabled=false;btn.textContent='লগইন করুন';}
+      if(ok){ok.textContent='✅ অ্যাকাউন্ট তৈরি হয়েছে! ইমেইলে নিশ্চিতকরণ লিংক পাঠানো হয়েছে — ইনবক্স চেক করে লিংকে ক্লিক করুন, তারপর লগইন করুন।';ok.hidden=false;}
+      if(window.setAuthTabInline)window.setAuthTabInline('login');
+      return;
+    }
+    done(data.user);
+  }).catch(function(ex){fail(errBn(ex&&ex.message));});
+  return false;
+};
 document.addEventListener('keydown',function(e){if(e.key==='Escape')window.closeAuthInline();});
 document.addEventListener('click',function(e){var d=document.getElementById('menuDrawer');if(d&&!d.hidden&&!e.target.closest('#menuDrawer')&&!e.target.closest('#menuBtn'))window.closeMenu();});
 </script>

@@ -402,10 +402,12 @@ function authErrBn(m){
   if(m.includes("email not confirmed")||m.includes("not confirmed"))return "ইমেইল নিশ্চিত করা হয়নি। ইনবক্সে পাঠানো লিংকে ক্লিক করুন।";
   if(m.includes("valid email")||m.includes("invalid email"))return "সঠিক ইমেইল দিন।";
   if(m.includes("rate")||m.includes("too many"))return "অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।";
+  if(m.includes("fetch")||m.includes("network"))return "নেটওয়ার্ক সমস্যা, ইন্টারনেট চেক করে আবার চেষ্টা করুন।";
   return "সমস্যা হয়েছে, আবার চেষ্টা করুন।";
 }
 function setAuthMode(mode){
   authMode=mode;
+  const _ov=$("#authOverlay"); if(_ov)_ov.dataset.mode=mode;
   $("#tabLogin").classList.toggle("active",mode==="login");
   $("#tabSignup").classList.toggle("active",mode==="signup");
   $("#authNameWrap").hidden=mode!=="signup";
@@ -437,8 +439,11 @@ $("#tabLogin").addEventListener("click",()=>setAuthMode("login"));
 $("#tabSignup").addEventListener("click",()=>setAuthMode("signup"));
 const menuAcc=$("#menuAccount");
 if(menuAcc)menuAcc.addEventListener("click",e=>{e.preventDefault();openMenu(false);openAuth();});
-$("#authForm").addEventListener("submit",async e=>{
-  e.preventDefault();
+async function handleAuthSubmit(e){
+  if(e){e.preventDefault();e.stopPropagation();if(e.__authHandled)return;e.__authHandled=true;}
+  // Mode from DOM (inline tab switcher) so a stale authMode can never flip login/signup.
+  const _ov=$("#authOverlay");
+  authMode=(_ov&&_ov.dataset.mode==="signup")||!$("#authNameWrap").hidden?"signup":"login";
   const err=$("#authError"),ok=$("#authOk"),btn=$("#authSubmit");
   err.hidden=true; ok.hidden=true;
   if(!sb){err.textContent="নেটওয়ার্ক সমস্যা, পেজ রিফ্রেশ করে আবার চেষ্টা করুন।";err.hidden=false;return;}
@@ -451,6 +456,7 @@ $("#authForm").addEventListener("submit",async e=>{
     if(authMode==="signup"){
       const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin}});
       if(error)throw error;
+      if(data.user&&data.user.identities&&data.user.identities.length===0)throw new Error("already registered");
       if(data.session){toast("✅ অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম "+name.split(" ")[0]);closeOverlay("#authOverlay");}
       else{ok.textContent="✅ অ্যাকাউন্ট তৈরি হয়েছে! ইমেইলে নিশ্চিতকরণ লিংক পাঠানো হয়েছে — ইনবক্স চেক করে লিংকে ক্লিক করুন, তারপর লগইন করুন।";ok.hidden=false;setAuthMode("login");}
     }else{
@@ -461,7 +467,9 @@ $("#authForm").addEventListener("submit",async e=>{
     }
   }catch(ex){err.textContent=authErrBn(ex&&ex.message);err.hidden=false;}
   btn.disabled=false; btn.textContent=authMode==="signup"?"অ্যাকাউন্ট তৈরি করুন":"লগইন করুন";
-});
+}
+window.__ahymartAuthSubmit=handleAuthSubmit;
+$("#authForm").addEventListener("submit",handleAuthSubmit);
 $("#authForgot").addEventListener("click",async()=>{
   const email=$("#authEmail").value.trim(),err=$("#authError"),ok=$("#authOk");
   err.hidden=true;ok.hidden=true;
