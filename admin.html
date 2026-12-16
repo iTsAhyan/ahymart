@@ -1,44 +1,159 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>AhyMart Admin</title>
-<style>body{font-family:system-ui,sans-serif;background:#f6f7fb;color:#14213d;margin:0;padding:16px;max-width:1000px;margin:auto}
+<meta name="robots" content="noindex,nofollow"><title>AhyMart Admin — ahyan.ahymart.com</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,'Hind Siliguri',sans-serif;background:#f2f4fa;color:#14213d;margin:0}
+header{background:#0a1f44;color:#fff;padding:14px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h2{margin:0;font-size:1.15rem;flex:1}main{max-width:1200px;margin:auto;padding:14px}
 .card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #0001}
-button{background:#ff7a00;color:#fff;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:600}
-button.ghost{background:#eef1f6;color:#14213d}button.red{background:#d92d20}button.green{background:#12805c}
-input{padding:10px;border:1px solid #ccd;border-radius:9px;width:100%;box-sizing:border-box;margin:6px 0}
-table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:7px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
-.badge{padding:2px 8px;border-radius:99px;background:#fff4e8;font-size:.8rem}.wrap{overflow-x:auto}</style></head>
-<body><h2>🛍️ AhyMart Admin — Orders &amp; Payments</h2>
-<div class="card" id="loginBox"><p>Sudhu admin email diye login korun.</p>
-<input id="email" type="email" placeholder="Email" autocomplete="email">
-<input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px #0001}.stat b{font-size:1.5rem;display:block;color:#0a1f44}
+.stat span{color:#667;font-size:.85rem}.stat.orange b{color:#ff7a00}.stat.green b{color:#12805c}.stat.red b{color:#d92d20}
+button{background:#ff7a00;color:#fff;border:0;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.85rem}
+button.ghost{background:#eef1f6;color:#14213d}button.red{background:#d92d20}button.green{background:#12805c}button.small{padding:4px 9px;font-size:.78rem}
+input,select{padding:9px;border:1px solid #ccd;border-radius:9px;margin:4px 0;font:inherit}
+table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{padding:7px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+.badge{padding:2px 9px;border-radius:99px;background:#fff4e8;font-size:.78rem;white-space:nowrap}
+.badge.green{background:#e6f4ec}.badge.red{background:#fdecea}.badge.blue{background:#e8eefc}
+.wrap{overflow-x:auto}h3{margin:4px 0 10px}.bar-row{display:flex;align-items:center;gap:8px;font-size:.82rem;margin:3px 0}
+.bar{height:14px;background:#ff7a00;border-radius:4px;min-width:2px}.bar.blue{background:#2f6fed}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+small{color:#778}.search{width:100%;max-width:420px}
+</style></head><body>
+<header><h2>🛍️ AhyMart Admin</h2><span id="who"></span>
+<button class="ghost" onclick="loadAll()">↻ Refresh</button><button class="ghost" onclick="logout()">Logout</button></header>
+<main>
+<div class="card" id="loginBox"><h3>🔐 Admin Login</h3><p><small>Sudhu admin email diye login hobe.</small></p>
+<input id="email" type="email" value="ahyanarfinofficial@gmail.com" autocomplete="email" style="width:100%">
+<input id="pass" type="password" placeholder="Password" autocomplete="current-password" style="width:100%">
 <button onclick="login()">Login</button> <span id="loginMsg"></span></div>
+
 <div id="panel" hidden>
-<p><button class="ghost" onclick="loadAll()">↻ Refresh</button> <button class="ghost" onclick="logout()">Logout</button> <span id="who"></span></p>
-<div class="card"><h3>💳 Payment Claims</h3><div class="wrap"><table id="claims"><thead><tr><th>Reference</th><th>Customer</th><th>Provider</th><th>Amount</th><th>TrxID</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
-<div class="card"><h3>📦 Orders (latest 50)</h3><div class="wrap"><table id="orders"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Note</th><th>Time</th></tr></thead><tbody></tbody></table></div></div>
-<div class="card"><h3>📩 SMS Payments</h3><div class="wrap"><table id="sms"><thead><tr><th>Provider</th><th>Amount</th><th>TrxID</th><th>Reference</th><th>Status</th><th>Time</th></tr></thead><tbody></tbody></table></div></div>
+<p><input class="search" id="search" placeholder="🔎 Search: naam / mobile / order / reference..." oninput="renderAll()"></p>
+<div class="grid" id="stats"></div>
+<div class="two">
+ <div class="card"><h3>📈 Shesh 7 din — Order</h3><div id="chartOrders"></div></div>
+ <div class="card"><h3>👀 Shesh 7 din — Visitor</h3><div id="chartVisitors"></div></div>
 </div>
+<div class="two">
+ <div class="card"><h3>🏆 Best Customer (delivered)</h3><div class="wrap"><table id="bestCust"><thead><tr><th>Customer</th><th>Delivered</th><th>Mot khoroch</th></tr></thead><tbody></tbody></table></div></div>
+ <div class="card"><h3>⚠️ Beshi Cancel Kore</h3><div class="wrap"><table id="cancelCust"><thead><tr><th>Customer</th><th>Cancel</th><th>Mot order</th><th></th></tr></thead><tbody></tbody></table></div></div>
+</div>
+<div class="two">
+ <div class="card"><h3>👥 Customer Ranking (mot order)</h3><div class="wrap"><table id="custRank"><thead><tr><th>Customer</th><th>Order</th><th>Delivered</th><th>Cancel</th><th>COD</th><th>Paid</th><th></th></tr></thead><tbody></tbody></table></div></div>
+ <div class="card"><h3>🛒 Product Order Count</h3><div class="wrap"><table id="prodRank"><thead><tr><th>Product</th><th>Order</th><th>Qty</th><th>Sales</th></tr></thead><tbody></tbody></table></div></div>
+</div>
+<div class="card"><h3>💳 Payment Claims</h3><div class="wrap"><table id="claims"><thead><tr><th>Reference</th><th>Customer</th><th>Provider</th><th>Amount</th><th>TrxID</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>📦 Orders</h3><div class="wrap"><table id="orders"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Time</th></tr></thead><tbody></tbody></table></div></div>
+<div class="two">
+ <div class="card"><h3>🚫 Banned Users</h3>
+  <p><input id="banMobile" placeholder="Mobile 01..."> <input id="banEmail" placeholder="Email (optional)"> <input id="banReason" placeholder="Reason"> <button class="red" onclick="banUser()">Ban</button></p>
+  <div class="wrap"><table id="banned"><thead><tr><th>Mobile / Email</th><th>Reason</th><th>Time</th><th></th></tr></thead><tbody></tbody></table></div></div>
+ <div class="card"><h3>📩 SMS Payments</h3><div class="wrap"><table id="sms"><thead><tr><th>Provider</th><th>Amount</th><th>TrxID</th><th>Reference</th><th>Status</th><th>Time</th></tr></thead><tbody></tbody></table></div></div>
+</div>
+<div class="card"><h3>👤 Recent Customers (account)</h3><div class="wrap"><table id="profiles"><thead><tr><th>Name</th><th>Phone</th><th>District</th><th>Address</th></tr></thead><tbody></tbody></table></div></div>
+</div></main>
 <script>
-var SB='https://fungoqxjvmcpfqokqgaa.supabase.co',KEY='sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk',ADMIN='ahyancreationsltd@gmail.com';
+var SB='https://fungoqxjvmcpfqokqgaa.supabase.co',KEY='sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk';
+var ADMINS=['ahyanarfinofficial@gmail.com','ahyancreationsltd@gmail.com'];
 var tok=localStorage.getItem('ahymart_admin_token')||'';
+var D={orders:[],claims:[],sms:[],views:[],profiles:[],banned:[]};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(n){return '৳'+Number(n||0).toLocaleString('en-IN')}
+function dt(s){return s?new Date(s).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):''}
 async function api(path,init){init=init||{};var r=await fetch(SB+path,{...init,headers:{apikey:KEY,Authorization:'Bearer '+(tok||KEY),'Content-Type':'application/json',...(init.headers||{})}});var d=await r.json().catch(function(){return null});if(!r.ok)throw new Error((d&&(d.message||d.msg))||r.status);return d}
 async function login(){try{var d=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email.value.trim(),password:pass.value})});
- if(!d.user||d.user.email!==ADMIN){loginMsg.textContent='⛔ Ei email admin na.';return}
+ if(!d.user||ADMINS.indexOf(d.user.email)<0){loginMsg.textContent='⛔ Ei email admin na.';return}
  tok=d.access_token;localStorage.setItem('ahymart_admin_token',tok);show(d.user.email)}catch(e){loginMsg.textContent='⚠️ '+e.message}}
 function logout(){tok='';localStorage.removeItem('ahymart_admin_token');location.reload()}
 function show(mail){loginBox.hidden=true;panel.hidden=false;who.textContent=mail;loadAll()}
-async function setClaim(id,status){await api('/rest/v1/payment_claims?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:status})});loadAll()}
+function payMethod(o){if(o.payment_method)return o.payment_method;var n=(o.note||'').toLowerCase();return n.indexOf('payment: advance')>=0?'advance':'cod'}
+function oStatus(o){return o.status||'pending'}
+function custKey(o){return (o.mobile||'').replace(/\D/g,'')||((o.note||'').match(/account: ([^ |]+)/)||[])[1]||o.customer||'?'}
 async function loadAll(){
  try{
-  var claims=await api('/rest/v1/payment_claims?select=*&order=created_at.desc&limit=50');
-  document.querySelector('#claims tbody').innerHTML=claims.map(function(c){return '<tr><td><b>'+esc(c.reference)+'</b><br><small>'+esc(c.created_at)+'</small></td><td>'+esc(c.customer_name)+'<br>'+esc(c.mobile)+'</td><td>'+esc(c.provider)+'</td><td>৳'+esc(c.amount)+' ('+esc(c.amount_type)+')</td><td>'+esc(c.trxid||'-')+'</td><td><span class="badge">'+esc(c.status)+'</span></td><td>'+(c.status==='approved'||c.status==='rejected'?'':'<button class="green" onclick="setClaim('+c.id+',\'approved\')">Approve</button> <button class="red" onclick="setClaim('+c.id+',\'rejected\')">Reject</button>')+'</td></tr>'}).join('')||'<tr><td colspan=7>Claim nai</td></tr>';
-  var orders=await api('/rest/v1/orders?select=*&order=id.desc&limit=50');
-  document.querySelector('#orders tbody').innerHTML=orders.map(function(o){return '<tr><td>'+esc(o.order_number)+'</td><td>'+esc(o.customer)+'<br>'+esc(o.mobile)+'<br><small>'+esc(o.address)+'</small></td><td>৳'+esc(o.total)+'</td><td><small>'+esc(o.note)+'</small></td><td><small>'+esc(o.created_at||'')+'</small></td></tr>'}).join('')||'<tr><td colspan=5>Order nai</td></tr>';
-  var sms=await api('/rest/v1/sms_payments?select=*&order=created_at.desc&limit=50');
-  document.querySelector('#sms tbody').innerHTML=sms.map(function(s){return '<tr><td>'+esc(s.provider)+'</td><td>৳'+esc(s.amount)+'</td><td>'+esc(s.trxid||'-')+'</td><td>'+esc(s.reference||'-')+'</td><td><span class="badge">'+esc(s.status)+'</span></td><td><small>'+esc(s.created_at)+'</small></td></tr>'}).join('')||'<tr><td colspan=6>SMS nai</td></tr>';
- }catch(e){who.textContent='⚠️ '+e.message+' (SQL run korecho to?)'}
+  var r=await Promise.all([
+   api('/rest/v1/orders?select=*&order=id.desc&limit=1000'),
+   api('/rest/v1/payment_claims?select=*&order=created_at.desc&limit=500').catch(function(){return[]}),
+   api('/rest/v1/sms_payments?select=*&order=created_at.desc&limit=200').catch(function(){return[]}),
+   api('/rest/v1/page_views?select=visitor_id,session_id,page,referrer,created_at&order=created_at.desc&limit=10000').catch(function(){return[]}),
+   api('/rest/v1/profiles?select=*&limit=1000').catch(function(){return[]}),
+   api('/rest/v1/banned_users?select=*&order=created_at.desc').catch(function(){return[]})
+  ]);
+  D={orders:r[0],claims:r[1],sms:r[2],views:r[3],profiles:r[4],banned:r[5]};renderAll();
+ }catch(e){who.textContent='⚠️ '+e.message+' (supabase-admin.sql run korecho to?)'}
 }
-if(tok){api('/auth/v1/user').then(function(u){if(u.email===ADMIN)show(u.email)}).catch(function(){})}
+function customers(){
+ var m={};
+ D.orders.forEach(function(o){var k=custKey(o);if(!m[k])m[k]={key:k,name:o.customer||'',mobile:o.mobile||'',orders:0,delivered:0,cancelled:0,cod:0,paid:0,spent:0,last:o.created_at};
+  var c=m[k];c.orders++;if(oStatus(o)==='delivered'){c.delivered++;c.spent+=+o.total||0}if(oStatus(o)==='cancelled')c.cancelled++;
+  if(payMethod(o)==='advance')c.paid++;else c.cod++;if(o.customer)c.name=o.customer;});
+ return Object.values(m);
+}
+function chart(el,rows,dateFn,cls){
+ var days=[];for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+ var counts=days.map(function(d){var s=d.toDateString();return rows.filter(function(r){var t=dateFn(r);return t&&new Date(t).toDateString()===s}).length});
+ var max=Math.max.apply(null,counts.concat([1]));
+ document.getElementById(el).innerHTML=days.map(function(d,i){return '<div class="bar-row"><span style="width:74px">'+d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+'</span><div class="bar '+(cls||'')+'" style="width:'+Math.round(counts[i]/max*60)+'%"></div><b>'+counts[i]+'</b></div>'}).join('');
+}
+function renderAll(){
+ var q=(document.getElementById('search').value||'').toLowerCase();
+ var O=D.orders,C=D.claims,cust=customers();
+ var today=new Date().toDateString();
+ var uniq=function(rows){return new Set(rows.map(function(v){return v.visitor_id})).size};
+ var viewsToday=D.views.filter(function(v){return new Date(v.created_at).toDateString()===today});
+ var delivered=O.filter(function(o){return oStatus(o)==='delivered'});
+ var approved=O.filter(function(o){return ['approved','shipped','delivered'].indexOf(oStatus(o))>=0});
+ var cancelled=O.filter(function(o){return oStatus(o)==='cancelled'});
+ var cod=O.filter(function(o){return payMethod(o)==='cod'}),paid=O.filter(function(o){return payMethod(o)==='advance'});
+ var revenue=delivered.reduce(function(s,o){return s+(+o.total||0)},0);
+ var advanceCollected=C.filter(function(c){return c.status==='matched'||c.status==='approved'}).reduce(function(s,c){return s+(+c.amount||0)},0);
+ var stats=[
+  ['👥 Mot Customer',cust.length,''],['👤 Account User',D.profiles.length,''],
+  ['👀 Visitor (aj)',uniq(viewsToday),'orange'],['👀 Visitor (mot)',uniq(D.views),'orange'],
+  ['📄 Page View (aj)',viewsToday.length,''],['📦 Mot Order',O.length,''],
+  ['✅ Successful (delivered)',delivered.length,'green'],['🚚 Approved/Shipped',approved.length,'green'],
+  ['❌ Cancelled',cancelled.length,'red'],['⏳ Pending',O.filter(function(o){return oStatus(o)==='pending'}).length,'orange'],
+  ['💵 COD Order',cod.length,''],['📱 Paid/Advance Order',paid.length,''],
+  ['💰 Revenue (delivered)',fmt(revenue),'green'],['💳 Advance Collected',fmt(advanceCollected),'green'],
+  ['🧾 Claim Matched',C.filter(function(c){return c.status==='matched'||c.status==='approved'}).length,''],
+  ['🧾 Claim Pending',C.filter(function(c){return c.status==='pending'}).length,'orange'],
+  ['🚫 Banned',D.banned.filter(function(b){return b.active}).length,'red'],
+  ['🎯 Conversion',uniq(D.views)?(O.length/uniq(D.views)*100).toFixed(1)+'%':'-','']
+ ];
+ document.getElementById('stats').innerHTML=stats.map(function(s){return '<div class="stat '+s[2]+'"><b>'+esc(s[1])+'</b><span>'+esc(s[0])+'</span></div>'}).join('');
+ chart('chartOrders',O,function(o){return o.created_at});
+ var seen={},uniqViews=D.views.filter(function(v){var k=v.visitor_id+new Date(v.created_at).toDateString();if(seen[k])return false;seen[k]=1;return true});
+ chart('chartVisitors',uniqViews,function(v){return v.created_at},'blue');
+ var match=function(s){return !q||String(s||'').toLowerCase().indexOf(q)>=0};
+ var banBtn=function(c){return '<button class="red small" onclick="banCustomer(\''+esc(c.mobile)+'\')">Ban</button>'};
+ document.querySelector('#bestCust tbody').innerHTML=cust.filter(function(c){return c.delivered>0&&match(c.name+c.mobile)}).sort(function(a,b){return b.delivered-a.delivered||b.spent-a.spent}).slice(0,10)
+  .map(function(c){return '<tr><td>'+esc(c.name)+'<br><small>'+esc(c.mobile)+'</small></td><td>'+c.delivered+'</td><td>'+fmt(c.spent)+'</td></tr>'}).join('')||'<tr><td colspan=3>Delivered order nai ekhono</td></tr>';
+ document.querySelector('#cancelCust tbody').innerHTML=cust.filter(function(c){return c.cancelled>0&&match(c.name+c.mobile)}).sort(function(a,b){return b.cancelled-a.cancelled}).slice(0,10)
+  .map(function(c){return '<tr><td>'+esc(c.name)+'<br><small>'+esc(c.mobile)+'</small></td><td><span class="badge red">'+c.cancelled+'</span></td><td>'+c.orders+'</td><td>'+banBtn(c)+'</td></tr>'}).join('')||'<tr><td colspan=4>Cancel nai 🎉</td></tr>';
+ document.querySelector('#custRank tbody').innerHTML=cust.filter(function(c){return match(c.name+c.mobile)}).sort(function(a,b){return b.orders-a.orders}).slice(0,20)
+  .map(function(c){return '<tr><td>'+esc(c.name)+'<br><small>'+esc(c.mobile)+'</small></td><td>'+c.orders+'</td><td>'+c.delivered+'</td><td>'+c.cancelled+'</td><td>'+c.cod+'</td><td>'+c.paid+'</td><td>'+banBtn(c)+'</td></tr>'}).join('')||'<tr><td colspan=7>Customer nai</td></tr>';
+ var prod={};
+ O.forEach(function(o){(Array.isArray(o.items)?o.items:[]).forEach(function(it){var n=it.name||'?';if(!prod[n])prod[n]={name:n,orders:0,qty:0,sales:0};prod[n].orders++;prod[n].qty+=+it.qty||1;prod[n].sales+=(+it.price||0)*(+it.qty||1)})});
+ document.querySelector('#prodRank tbody').innerHTML=Object.values(prod).filter(function(p){return match(p.name)}).sort(function(a,b){return b.qty-a.qty}).slice(0,20)
+  .map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>'+p.orders+'</td><td>'+p.qty+'</td><td>'+fmt(p.sales)+'</td></tr>'}).join('')||'<tr><td colspan=4>Order nai</td></tr>';
+ document.querySelector('#claims tbody').innerHTML=C.filter(function(c){return match(c.reference+c.customer_name+c.mobile+c.trxid)}).slice(0,50)
+  .map(function(c){return '<tr><td><b>'+esc(c.reference)+'</b><br><small>'+dt(c.created_at)+'</small></td><td>'+esc(c.customer_name)+'<br>'+esc(c.mobile)+'</td><td>'+esc(c.provider)+'</td><td>'+fmt(c.amount)+' ('+esc(c.amount_type)+')</td><td>'+esc(c.trxid||'-')+'</td><td><span class="badge '+(c.status==='approved'||c.status==='matched'?'green':c.status==='rejected'?'red':'')+'">'+esc(c.status)+'</span></td><td>'+(c.status==='approved'||c.status==='rejected'?'':'<button class="green small" onclick="setClaim('+c.id+',\'approved\')">Approve</button> <button class="red small" onclick="setClaim('+c.id+',\'rejected\')">Reject</button>')+'</td></tr>'}).join('')||'<tr><td colspan=7>Claim nai</td></tr>';
+ var sts=['pending','approved','shipped','delivered','cancelled'];
+ document.querySelector('#orders tbody').innerHTML=O.filter(function(o){return match(o.order_number+o.customer+o.mobile+(o.payment_reference||'')+(o.note||''))}).slice(0,100)
+  .map(function(o){var items=(Array.isArray(o.items)?o.items:[]).map(function(it){return esc(it.name)+' ×'+esc(it.qty)}).join('<br>');
+   return '<tr><td><b>'+esc(o.order_number)+'</b></td><td>'+esc(o.customer)+'<br>'+esc(o.mobile)+'<br><small>'+esc(o.address)+'</small></td><td><small>'+items+'</small></td><td>'+fmt(o.total)+'</td><td><span class="badge '+(payMethod(o)==='advance'?'blue':'')+'">'+(payMethod(o)==='advance'?'📱 Paid/Advance':'💵 COD')+'</span>'+(o.payment_reference?'<br><small>'+esc(o.payment_reference)+'</small>':'')+'</td><td><select onchange="setOrderStatus('+o.id+',this.value)">'+sts.map(function(s){return '<option '+(oStatus(o)===s?'selected':'')+' value="'+s+'">'+s+'</option>'}).join('')+'</select></td><td><small>'+dt(o.created_at)+'</small></td></tr>'}).join('')||'<tr><td colspan=7>Order nai</td></tr>';
+ document.querySelector('#banned tbody').innerHTML=D.banned.map(function(b){return '<tr><td>'+esc(b.mobile||'')+'<br><small>'+esc(b.email||'')+'</small></td><td>'+esc(b.reason||'-')+'</td><td><small>'+dt(b.created_at)+'</small></td><td>'+(b.active?'<button class="green small" onclick="unban('+b.id+')">Unban</button>':'<span class="badge">unbanned</span>')+'</td></tr>'}).join('')||'<tr><td colspan=4>Keu banned na</td></tr>';
+ document.querySelector('#sms tbody').innerHTML=D.sms.slice(0,50).map(function(s){return '<tr><td>'+esc(s.provider)+'</td><td>'+fmt(s.amount)+'</td><td>'+esc(s.trxid||'-')+'</td><td>'+esc(s.reference||'-')+'</td><td><span class="badge '+(s.status==='matched'?'green':'')+'">'+esc(s.status)+'</span></td><td><small>'+dt(s.created_at)+'</small></td></tr>'}).join('')||'<tr><td colspan=6>SMS nai</td></tr>';
+ document.querySelector('#profiles tbody').innerHTML=D.profiles.filter(function(p){return match(p.name+p.phone)}).slice(0,50)
+  .map(function(p){return '<tr><td>'+esc(p.name||'-')+'</td><td>'+esc(p.phone||'-')+'</td><td>'+esc(p.district||'-')+'</td><td><small>'+esc(p.address||'')+'</small></td></tr>'}).join('')||'<tr><td colspan=4>Account nai</td></tr>';
+}
+async function setClaim(id,status){await api('/rest/v1/payment_claims?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:status})});loadAll()}
+async function setOrderStatus(id,status){try{await api('/rest/v1/orders?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:status})});var o=D.orders.find(function(x){return x.id===id});if(o)o.status=status;renderAll()}catch(e){alert('Status update hoyni: '+e.message+' (supabase-admin.sql run?)')}}
+async function banCustomer(mobile){if(!mobile)return;if(!confirm(mobile+' ke ban korbe?'))return;
+ await api('/rest/v1/banned_users',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({mobile:mobile.replace(/\D/g,''),reason:'admin ban',active:true})});loadAll()}
+async function banUser(){var m=banMobile.value.replace(/\D/g,''),e=banEmail.value.trim();if(!m&&!e){alert('Mobile ba email dao');return}
+ await api('/rest/v1/banned_users',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({mobile:m||null,email:e||null,reason:banReason.value.trim()||null,active:true})});loadAll()}
+async function unban(id){await api('/rest/v1/banned_users?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:false})});loadAll()}
+if(tok){api('/auth/v1/user').then(function(u){if(ADMINS.indexOf(u.email)>=0)show(u.email)}).catch(function(){})}
 </script></body></html>

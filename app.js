@@ -312,6 +312,8 @@ loadDistricts();
 async function handleCheckoutSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__checkoutHandled)return;e.__checkoutHandled=true;}
   if (!validate()) return;
+  try{const br=await fetch("https://fungoqxjvmcpfqokqgaa.supabase.co/rest/v1/rpc/is_banned",{method:"POST",headers:{apikey:"sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk",Authorization:"Bearer sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk","Content-Type":"application/json"},body:JSON.stringify({p_mobile:$("#coMobile").value.replace(/\D/g,""),p_email:(window.__ahymartUser&&window.__ahymartUser.email)||""})});
+    if(br.ok&&await br.json()===true){toast("⛔ দুঃখিত, এই নম্বর থেকে অর্ডার করা যাবে না। যোগাযোগ: support@ahymart.com");return;}}catch(e){}
   const btn=$("#coSubmit"); btn.disabled=true; btn.textContent="⏳ অর্ডার পাঠানো হচ্ছে...";
   const payload={
     external_order_id:"AHYMART-"+Date.now(),
@@ -329,7 +331,7 @@ async function handleCheckoutSubmit(e){
   payload.reseller_note=(payload.reseller_note||"")+" | payment: "+method+(method==="advance"?(" "+payProvider()+" "+fmt(payAmount())+" ref "+ref):"")+" | status: pending_admin";
   try{
     const orderNumber="AHYMART-"+Date.now();
-    const lr=await fetch("/api/log-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,order_number:orderNumber,items:Object.entries(cart).map(([id,q])=>({name:byId(+id).name,price:byId(+id).price,qty:q})),total:subtotal()+delivery(),user_email:(window.__ahymartUser&&window.__ahymartUser.email)||'',user_id:(window.__ahymartUser&&window.__ahymartUser.id)||'',at:new Date().toISOString()})});
+    const lr=await fetch("/api/log-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,order_number:orderNumber,items:Object.entries(cart).map(([id,q])=>({name:byId(+id).name,price:byId(+id).price,qty:q})),total:subtotal()+delivery(),payment_method:method,payment_reference:ref,status:'pending',user_email:(window.__ahymartUser&&window.__ahymartUser.email)||'',user_id:(window.__ahymartUser&&window.__ahymartUser.id)||'',at:new Date().toISOString()})});
     if(!lr.ok)throw new Error("log failed");
     if(method==="advance"){
       const ok=await submitPaymentClaim(ref,orderNumber).catch(()=>false);
@@ -1070,3 +1072,17 @@ try{loadReviewStats();}catch(e){}
 function openFromHash(){try{const m=location.hash.match(/^#product-(\d+)$/);if(m&&byId(+m[1]))openModal(+m[1]);}catch(e){const m=location.hash.match(/^#product-(\d+)$/);if(m&&window.__ahymartInlineLoadReviews)window.__ahymartInlineLoadReviews(+m[1]);}}
 window.addEventListener("hashchange",openFromHash);
 try{openFromHash();}catch(e){}
+
+/* ===== Visitor tracking (real visitors for admin panel, no IP) ===== */
+(function(){
+  try{
+    if(/^(ahyan|epay)\./.test(location.hostname))return;
+    var vid=localStorage.getItem('ahymart_visitor_id');
+    if(!vid){vid='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);localStorage.setItem('ahymart_visitor_id',vid);}
+    var sid=sessionStorage.getItem('ahymart_session_id');
+    if(!sid){sid='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);sessionStorage.setItem('ahymart_session_id',sid);}
+    fetch("https://fungoqxjvmcpfqokqgaa.supabase.co/rest/v1/page_views",{method:"POST",keepalive:true,
+      headers:{apikey:"sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk",Authorization:"Bearer sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk","Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify({visitor_id:vid,session_id:sid,page:location.pathname+location.hash,referrer:document.referrer||null})}).catch(function(){});
+  }catch(e){}
+})();
