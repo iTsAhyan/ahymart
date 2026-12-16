@@ -2,7 +2,7 @@
 /* AhyMart storefront — pure vanilla JS.
    Real product photos: drop files into assets/ and set the path in IMAGES below,
    e.g. 1: "assets/comforter.jpg". Empty string = styled gradient placeholder. */
-const IMAGES = {11:"assets/products/earbuds-b72.webp",12:"assets/products/neckband.webp",13:"assets/products/clothes-dryer.webp",14:"assets/products/room-heater.webp",15:"assets/products/baby-winter-suit.webp",16:"assets/products/ip-camera-a9.webp"};
+const IMAGES = {11:"assets/products/earbuds-b72.webp",12:"assets/products/neckband.webp",13:"assets/products/clothes-dryer.webp",14:"assets/products/room-heater.webp",15:"assets/products/baby-winter-suit.webp",16:"assets/products/ip-camera-a9.webp",17:"assets/products/razor.webp",18:"assets/products/massage-comb.webp",19:"assets/products/hismile-serum.webp",20:"assets/products/scalp-comb.webp",21:"assets/products/kemei-grooming.webp",22:"assets/products/hair-straightener-comb.webp"};
 
 const VARIANT={};
 const PID={};
@@ -14,7 +14,13 @@ const PRODUCTS = [
  {id:13,name:"Portable Electric Clothes Dryer",bn:"বৃষ্টি বা শীতে কাপড় শুকানো এখন সহজ — পোর্টেবল ইলেকট্রিক ড্রায়ার, জায়গা কম লাগে।",cat:"হোম ও লিভিং",price:1790,old:2290,icon:"home",grad:["#0a1f44","#2a9d8f"]},
  {id:14,name:"Mini Portable Electric Room Heater",bn:"শীতের রাতে ঘর গরম রাখুন — ছোট্ট পোর্টেবল হিটার, ডেস্ক বা বিছানার পাশে পারফেক্ট।",cat:"হোম ও লিভিং",price:1350,old:1790,icon:"home",grad:["#7f1d1d","#ff7a00"]},
  {id:15,name:"Panda Baby Winter Suit",bn:"বাচ্চার জন্য নরম উষ্ণ পান্ডা উইন্টার স্যুট — শীতে আরাম আর কিউট লুক একসাথে।",cat:"হোম ও লিভিং",price:790,old:1090,icon:"shirt",grad:["#334155","#f9a8d4"]},
- {id:16,name:"A9 Wi-Fi Mini IP Camera 1080P",bn:"বাসা-দোকানের নিরাপত্তায় ওয়াই-ফাই মিনি ক্যামেরা — মোবাইলে লাইভ দেখুন যেকোনো জায়গা থেকে।",cat:"গ্যাজেট",price:890,old:1290,icon:"home",grad:["#111827","#2563eb"]}
+ {id:16,name:"A9 Wi-Fi Mini IP Camera 1080P",bn:"বাসা-দোকানের নিরাপত্তায় ওয়াই-ফাই মিনি ক্যামেরা — মোবাইলে লাইভ দেখুন যেকোনো জায়গা থেকে।",cat:"গ্যাজেট",price:890,old:1290,icon:"home",grad:["#111827","#2563eb"]},
+ {id:17,name:"3 in 1 Rechargeable Women's Razor & Eyebrow Trimmer",bn:"মেয়েদের জন্য রিচার্জেবল রেজর ও আইব্রো ট্রিমার — ব্যথাহীন, সহজে পরিষ্কার লুক।",cat:"বিউটি",price:850,old:1150,icon:"home",grad:["#831843","#f9a8d4"]},
+ {id:18,name:"Electric Massage Comb",bn:"মাথার ত্বকে ম্যাসাজ ও চুলের যত্নে ইলেকট্রিক ম্যাসাজ কম্ব — আরামদায়ক প্রতিদিনের কেয়ার।",cat:"বিউটি",price:1990,old:2590,icon:"home",grad:["#312e81","#a78bfa"]},
+ {id:19,name:"Hismile Teeth Whitening Serum",bn:"দাঁত সাদা ও উজ্জ্বল হাসির জন্য হোয়াইটেনিং সিরাম — ঘরে বসেই সহজ যত্ন।",cat:"বিউটি",price:690,old:990,icon:"home",grad:["#0e7490","#67e8f9"]},
+ {id:20,name:"Scalp Massage Comb",bn:"স্ক্যাল্প ম্যাসাজ কম্ব — চুলের গোড়ায় আরাম, রক্ত সঞ্চালনে সহায়ক।",cat:"বিউটি",price:590,old:850,icon:"home",grad:["#365314","#a3e635"]},
+ {id:21,name:"Kemei Grooming Kit",bn:"কেমেই গ্রুমিং কিট — দাড়ি-চুল ট্রিমিংয়ে প্রফেশনাল ফিনিশ ঘরে বসেই।",cat:"বিউটি",price:1090,old:1490,icon:"home",grad:["#111827","#f59e0b"]},
+ {id:22,name:"Hair Straightener Comb",bn:"চুল সোজা ও স্মুথ করতে হেয়ার স্ট্রেইটনার কম্ব — দ্রুত, সহজ স্টাইলিং।",cat:"বিউটি",price:850,old:1190,icon:"home",grad:["#7c2d12","#fb923c"]}
 ];
 
 const ICONS = {
@@ -47,7 +53,7 @@ function imgHTML(p){
 function gradStyle(p){ return IMAGES[p.id] ? "" : `style="background:linear-gradient(135deg,${p.grad[0]},${p.grad[1]})"`; }
 
 function renderGrid(){
-  const ORDER=[11,12,13,14,15,16,1,5,6,4,2,3,7,8,9,10];
+  const ORDER=[11,12,13,14,15,16,17,18,19,20,21,22,1,5,6,4,2,3,7,8,9,10];
   const trend=p=>{const n=p.name.toLowerCase();let s=0;
     if(ORDER.includes(p.id))s+=1000-ORDER.indexOf(p.id)*10;
     [["earbuds",90],["neckband",85],["dryer",80],["heater",75],["baby",70],["camera",65]].forEach(([k,v])=>{if(n.includes(k))s+=v});
@@ -63,9 +69,10 @@ function renderGrid(){
       <div class="card-body">
         <span class="cat-tag">${p.cat}</span>
         <h3 data-open="${p.id}">${p.name}</h3>
+        <div class="card-rating" data-rating="${p.id}">☆☆☆☆☆ <small>এখনো রিভিউ নেই</small></div>
         <div class="price-row"><span class="price">${fmt(p.price)}</span><span class="old">${fmt(p.old)}</span><span class="save">সাশ্রয় ${fmt(p.old - p.price)}</span></div>
         <div class="card-actions">
-          <button class="btn btn-outline" data-add="${p.id}">🛒 কার্টে যোগ</button>
+          <button class="btn btn-outline" data-open="${p.id}">বিস্তারিত</button><button class="btn btn-outline" data-add="${p.id}">🛒 কার্টে</button>
           <button class="btn btn-primary" data-buy="${p.id}">অর্ডার করুন</button>
         </div>
       </div>
@@ -142,18 +149,22 @@ function openModal(id){
   $("#modalImg").style.background = IMAGES[p.id] ? "" : `linear-gradient(135deg,${p.grad[0]},${p.grad[1]})`;
   $("#modalCat").textContent = p.cat;
   $("#modalName").textContent = p.name;
-  $("#modalDesc").textContent = p.desc;
+  $("#modalDesc").textContent = p.bn;
   $("#modalPrice").textContent = fmt(p.price);
   $("#modalOld").textContent = fmt(p.old);
   $("#modalSave").textContent = "সাশ্রয় " + fmt(p.old - p.price);
   $("#qtyVal").textContent = modalQty;
+  if(location.hash!=="#product-"+id)history.replaceState(null,"","#product-"+id);
   openOverlay("#modalOverlay");
+  loadReviews(id);
 }
+function closeModal(){closeOverlay("#modalOverlay");if(/^#product-\d+$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search);}
+window.openProduct=openModal;
 $("#qtyMinus").onclick = () => { modalQty = Math.max(1, modalQty - 1); $("#qtyVal").textContent = modalQty; };
 $("#qtyPlus").onclick = () => { modalQty = Math.min(99, modalQty + 1); $("#qtyVal").textContent = modalQty; };
-$("#modalClose").onclick = () => closeOverlay("#modalOverlay");
-$("#modalAdd").onclick = () => { addToCart(modalId, modalQty); closeOverlay("#modalOverlay"); };
-$("#modalBuy").onclick = () => { addToCart(modalId, modalQty); closeOverlay("#modalOverlay"); openOverlay("#drawerOverlay"); };
+$("#modalClose").onclick = closeModal;
+$("#modalAdd").onclick = () => { addToCart(modalId, modalQty); closeModal(); };
+$("#modalBuy").onclick = () => { addToCart(modalId, modalQty); closeModal(); openOverlay("#drawerOverlay"); };
 
 /* grid + chips + search */
 $("#grid").addEventListener("click", e => {
@@ -201,8 +212,9 @@ function orderMessage(){
     "🛍️ নতুন অর্ডার — AhyMart (ahymart.com)", "",
     ...lines, "",
     `সাবটোটাল: ${fmt(subtotal())}`,
-    `ডেলিভারি চার্জ (${area}): ${fmt(delivery())}`,
-    `সর্বমোট (ক্যাশ অন ডেলিভারি): ${fmt(subtotal() + delivery())}`, "",
+    `⚠️ অগ্রিম বিকাশে দিতে হবে (ডেলিভারি চার্জ, ${area}): ${fmt(delivery())}`,
+    `ডেলিভারির সময় দিতে হবে (পণ্যের দাম): ${fmt(subtotal())}`,
+    `সর্বমোট: ${fmt(subtotal() + delivery())}`, "",
     `নাম: ${name}`, `মোবাইল: ${mobile}`, `ঠিকানা: ${address}`,
     ...(note ? [`নোট: ${note}`] : [])
   ].join("\n");
@@ -225,7 +237,8 @@ $("#checkoutBtn").onclick = () => {
   const area = +$("#areaSelect").value === 70 ? "ঢাকার ভিতরে" : "ঢাকার বাইরে";
   $("#coSummary").innerHTML =
     Object.entries(cart).map(([id, q]) => `<div><span>${byId(+id).name} × ${q}</span><span>${fmt(byId(+id).price * q)}</span></div>`).join("") +
-    `<div><span>ডেলিভারি (${area})</span><span>${fmt(delivery())}</span></div>
+    `<div><span>⚠️ অগ্রিম বিকাশে দিতে হবে (ডেলিভারি চার্জ, ${area})</span><span>${fmt(delivery())}</span></div>
+     <div><span>ডেলিভারির সময় দিতে হবে (পণ্যের দাম)</span><span>${fmt(subtotal())}</span></div>
      <div class="grand"><span>সর্বমোট</span><span>${fmt(subtotal() + delivery())}</span></div>`;
   if(window.applyProfileToCheckout)applyProfileToCheckout();
   closeOverlay("#drawerOverlay"); openOverlay("#checkoutOverlay");
@@ -547,3 +560,69 @@ if(sb){
   sb.auth.getSession().then(({data})=>renderAuth(data.session?data.session.user:null));
   sb.auth.onAuthStateChange((event,session)=>renderAuth(session?session.user:null));
 }
+
+/* ===== Product reviews (Supabase) ===== */
+const stars=n=>"★★★★★".slice(0,Math.round(n))+"☆☆☆☆☆".slice(0,5-Math.round(n));
+let reviewStats={};
+function paintCardRatings(){
+  document.querySelectorAll("[data-rating]").forEach(el=>{
+    const s=reviewStats[+el.dataset.rating];
+    el.innerHTML=s?`<span class="stars">${stars(s.avg)}</span> <strong>${s.avg.toFixed(1)}</strong> <small>(${s.count}টি রিভিউ)</small>`:'☆☆☆☆☆ <small>এখনো রিভিউ নেই</small>';
+  });
+}
+async function loadReviewStats(){
+  if(!sb)return;
+  try{
+    const {data,error}=await sb.from("reviews").select("product_id,rating").limit(1000);
+    if(error)throw error;
+    reviewStats={};
+    (data||[]).forEach(r=>{const s=reviewStats[r.product_id]||(reviewStats[r.product_id]={sum:0,count:0});s.sum+=+r.rating;s.count++;});
+    Object.values(reviewStats).forEach(s=>s.avg=s.sum/s.count);
+    paintCardRatings();
+  }catch(e){/* reviews table not ready yet */}
+}
+async function loadReviews(productId){
+  const box=$("#reviewList"),avg=$("#reviewAvg");
+  if(!box)return;
+  const user=window.__ahymartUser;
+  if(user&&!$("#reviewName").value)$("#reviewName").value=(user.user_metadata&&user.user_metadata.full_name)||"";
+  $("#reviewError").hidden=true;$("#reviewOk").hidden=true;
+  if(!sb){box.innerHTML='<p class="history-empty">রিভিউ লোড করা যায়নি।</p>';return;}
+  box.innerHTML='<p class="history-empty">⏳ রিভিউ লোড হচ্ছে…</p>';avg.textContent="";
+  try{
+    const {data,error}=await sb.from("reviews").select("name,rating,comment,created_at").eq("product_id",productId).order("created_at",{ascending:false}).limit(50);
+    if(error)throw error;
+    if(!data||!data.length){box.innerHTML='<p class="history-empty">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনিই দিন! ⭐</p>';return;}
+    const mean=data.reduce((s,r)=>s+ +r.rating,0)/data.length;
+    avg.textContent=`— ${stars(mean)} ${mean.toFixed(1)}/৫ (${data.length}টি)`;
+    box.innerHTML=data.map(r=>{
+      const date=r.created_at?new Date(r.created_at).toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}):"";
+      return `<div class="review-item"><div class="review-top"><strong>${escHtml(r.name)}</strong><span class="stars">${stars(+r.rating)}</span></div><p>${escHtml(r.comment)}</p><small>${escHtml(date)}</small></div>`;
+    }).join("");
+  }catch(e){box.innerHTML='<p class="history-empty">রিভিউ লোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।</p>';}
+}
+$("#reviewForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const err=$("#reviewError"),ok=$("#reviewOk"),btn=$("#reviewSubmit");
+  err.hidden=true;ok.hidden=true;
+  const name=$("#reviewName").value.trim(),rating=+$("#reviewRating").value,comment=$("#reviewComment").value.trim();
+  if(!modalId)return;
+  if(name.length<2){err.textContent="আপনার নাম লিখুন।";err.hidden=false;return;}
+  if(!(rating>=1&&rating<=5)){err.textContent="রেটিং বেছে নিন।";err.hidden=false;return;}
+  if(comment.length<3){err.textContent="মন্তব্য লিখুন।";err.hidden=false;return;}
+  if(!sb){err.textContent="নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।";err.hidden=false;return;}
+  btn.disabled=true;btn.textContent="⏳ পাঠানো হচ্ছে...";
+  try{
+    const {error}=await sb.from("reviews").insert({product_id:modalId,name,rating,comment});
+    if(error)throw error;
+    $("#reviewComment").value="";
+    ok.textContent="✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।";ok.hidden=false;
+    toast("⭐ রিভিউ দেওয়ার জন্য ধন্যবাদ!");
+    await loadReviews(modalId);loadReviewStats();
+  }catch(ex){err.textContent="রিভিউ পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।";err.hidden=false;}
+  btn.disabled=false;btn.textContent="⭐ রিভিউ পাঠান";
+});
+loadReviewStats();
+function openFromHash(){const m=location.hash.match(/^#product-(\d+)$/);if(m&&byId(+m[1]))openModal(+m[1]);}
+window.addEventListener("hashchange",openFromHash);
+openFromHash();

@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797449271">
+<link rel="stylesheet" href="style.css?v=1797449776">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -150,7 +150,29 @@
         <button class="btn btn-outline" id="modalAdd">🛒 কার্টে যোগ করুন</button>
         <button class="btn btn-primary" id="modalBuy">এখনই অর্ডার করুন</button>
       </div>
+      <p class="advance-notice">⚠️ <strong>অর্ডার নিশ্চিত করতে ডেলিভারি চার্জ অগ্রিম বিকাশে পাঠাতে হবে</strong> (ঢাকায় ৳70 / ঢাকার বাইরে ৳120)। পণ্যের দাম ডেলিভারির সময় পরিশোধ করবেন।</p>
       <p class="modal-note">💵 ক্যাশ অন ডেলিভারি &nbsp;•&nbsp; 🚚 সারাদেশে ডেলিভারি &nbsp;•&nbsp; ↩️ ৭ দিনে রিটার্ন (ত্রুটিপূর্ণ/ভুল পণ্যে)</p>
+      <section class="reviews" aria-label="ক্রেতাদের রিভিউ">
+        <h4>⭐ ক্রেতাদের রিভিউ <span id="reviewAvg" class="review-avg"></span></h4>
+        <div id="reviewList"><p class="history-empty">রিভিউ লোড হচ্ছে…</p></div>
+        <form id="reviewForm" novalidate>
+          <h5>আপনার রিভিউ দিন</h5>
+          <label>আপনার নাম *<input id="reviewName" type="text" placeholder="আপনার নাম" autocomplete="name" maxlength="60" required></label>
+          <label>রেটিং *
+            <select id="reviewRating" required>
+              <option value="5">★★★★★ (৫/৫) — অসাধারণ</option>
+              <option value="4">★★★★☆ (৪/৫) — ভালো</option>
+              <option value="3">★★★☆☆ (৩/৫) — মোটামুটি</option>
+              <option value="2">★★☆☆☆ (২/৫) — খারাপ</option>
+              <option value="1">★☆☆☆☆ (১/৫) — খুব খারাপ</option>
+            </select>
+          </label>
+          <label>মন্তব্য *<textarea id="reviewComment" rows="3" placeholder="পণ্যটি কেমন লাগলো লিখুন…" maxlength="600" required></textarea></label>
+          <p class="co-error" id="reviewError" hidden></p>
+          <p class="auth-ok" id="reviewOk" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block" id="reviewSubmit">⭐ রিভিউ পাঠান</button>
+        </form>
+      </section>
     </div>
   </div>
 </div>
@@ -171,6 +193,7 @@
         <div><span>ডেলিভারি চার্জ</span><strong id="delCharge">৳0</strong></div>
         <div class="grand"><span>সর্বমোট</span><strong id="grandTotal">৳0</strong></div>
       </div>
+      <p class="advance-notice small">⚠️ অর্ডার নিশ্চিত করতে ডেলিভারি চার্জ অগ্রিম বিকাশে দিতে হবে। পণ্যের দাম ডেলিভারিতে।</p>
       <button class="btn btn-primary btn-block" id="checkoutBtn" disabled>অর্ডার সম্পন্ন করুন →</button>
     </div>
   </aside>
@@ -192,8 +215,7 @@
       <p class="co-error" id="coError" hidden></p>
       <button type="submit" class="btn btn-primary btn-block" id="coSubmit" disabled>✅ অর্ডার করুন (ক্যাশ অন ডেলিভারি)</button>
       <button type="button" class="btn btn-outline btn-block" id="copyBtn" disabled>📋 অর্ডার মেসেজ কপি করুন</button>
-      <p class="modal-note">অর্ডার করলেই আমাদের টিম প্যাক করে কুরিয়ারে পাঠিয়ে দেবে। পণ্য হাতে পেয়ে ডেলিভারি ম্যানকে টাকা দিন।</p>
-    <p style="background:#fff7ed;border:1px solid #fed7aa;padding:10px;border-radius:10px">⚠️ অর্ডার নিশ্চিত করতে ডেলিভারি চার্জ (ঢাকায় ৳70 / বাইরে ৳120) বিকাশে অগ্রিম পাঠাতে হবে। পণ্যের দাম ডেলিভারির সময় দিবেন।</p></form>
+      <p class="advance-notice">⚠️ <strong>অর্ডার নিশ্চিত করতে ডেলিভারি চার্জ অগ্রিম বিকাশে পাঠাতে হবে।</strong> অর্ডারের পর আমাদের টিম মেসেঞ্জারে বিকাশ নম্বর জানিয়ে দেবে। পণ্যের দাম ডেলিভারির সময় পরিশোধ করবেন।</p></form>
   </div>
 </div>
 
@@ -256,7 +278,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=1797449271"></script>
+<script src="app.js?v=1797449790"></script>
 
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>
