@@ -1,5 +1,6 @@
-/* AhyMart shopkeeper chat — Gemini proxy.
-   API key lives ONLY in Cloudflare Pages env GEMINI_API_KEY (never in code).
+/* AhyMart shopkeeper chat — Gemini (3-key rotation) + Groq backup proxy.
+   Keys live ONLY in Cloudflare Pages env: GEMINI_API_KEY, GEMINI_API_KEY_2,
+   GEMINI_API_KEY_3, GROQ_API_KEY, GROQ_API_KEY_2, GROQ_API_KEY_3 (never in code).
    No key / any error -> 503 {fallback:true} and the site answers with its
    built-in rule-based shop knowledge. */
 const CATALOG = [
@@ -34,9 +35,63 @@ ${CATALOG.map(([id, n, c, p, o]) => `${id} | ${n} | ${c} | ৳${p} | ৳${o} | �
 নীতিমালা:
 ${POLICIES}`;
 
+async function tryGemini(env, contents) {
+  const keys = [env.GEMINI_API_KEY, env.GEMINI_API_KEY_2, env.GEMINI_API_KEY_3].filter(Boolean);
+  const model = env.GEMINI_MODEL || "gemini-2.0-flash";
+  for (const key of keys) {
+    try {
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM }] },
+            contents,
+            generationConfig: { temperature: 0.3, maxOutputTokens: 400 },
+          }),
+        }
+      );
+      if (!r.ok) continue; // 429 quota / any error -> next key
+      const d = await r.json().catch(() => null);
+      const reply = d?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim();
+      if (reply) return reply;
+    } catch { /* network error -> next key */ }
+  }
+  return null;
+}
+
+async function tryGroq(env, message, history) {
+  const keys = [env.GROQ_API_KEY, env.GROQ_API_KEY_2, env.GROQ_API_KEY_3].filter(Boolean);
+  const model = env.GROQ_MODEL || "llama-3.3-70b-versatile";
+  const messages = [
+    { role: "system", content: SYSTEM },
+    ...history
+      .filter((h) => h && (h.role === "user" || h.role === "model") && h.text)
+      .map((h) => ({ role: h.role === "model" ? "assistant" : "user", content: String(h.text).slice(0, 500) })),
+    { role: "user", content: message },
+  ];
+  for (const key of keys) {
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: 400 }),
+      });
+      if (!r.ok) continue; // 429 quota / any error -> next key
+      const d = await r.json().catch(() => null);
+      const reply = d?.choices?.[0]?.message?.content?.trim();
+      if (reply) return reply;
+    } catch { /* network error -> next key */ }
+  }
+  return null;
+}
+
 export async function onRequestPost({ request, env }) {
   const fallback = () => Response.json({ fallback: true }, { status: 503 });
-  if (!env.GEMINI_API_KEY) return fallback();
+  const hasAnyKey = [env.GEMINI_API_KEY, env.GEMINI_API_KEY_2, env.GEMINI_API_KEY_3,
+    env.GROQ_API_KEY, env.GROQ_API_KEY_2, env.GROQ_API_KEY_3].some(Boolean);
+  if (!hasAnyKey) return fallback();
   let body;
   try { body = await request.json(); } catch { return fallback(); }
   const message = String(body?.message || "").trim().slice(0, 500);
@@ -48,28 +103,10 @@ export async function onRequestPost({ request, env }) {
       .map((h) => ({ role: h.role, parts: [{ text: String(h.text).slice(0, 500) }] })),
     { role: "user", parts: [{ text: message }] },
   ];
-  const model = env.GEMINI_MODEL || "gemini-2.0-flash";
-  try {
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM }] },
-          contents,
-          generationConfig: { temperature: 0.3, maxOutputTokens: 400 },
-        }),
-      }
-    );
-    if (!r.ok) return fallback();
-    const d = await r.json().catch(() => null);
-    const reply = d?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim();
-    if (!reply) return fallback();
-    return Response.json({ reply });
-  } catch {
-    return fallback();
-  }
+  // 1) Gemini keys in rotation, 2) Groq keys as backup, 3) site rule-based fallback.
+  const reply = (await tryGemini(env, contents)) || (await tryGroq(env, message, history));
+  if (!reply) return fallback();
+  return Response.json({ reply });
 }
 export async function onRequest() {
   return Response.json({ fallback: true }, { status: 405 });
