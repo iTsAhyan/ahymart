@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+/* Debug capture: last JS error -> localStorage (sanitized, no tokens/emails). */
+(function(){function clean(s){return String(s==null?'':s).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,'[email]').replace(/Bearer\s+\S+/gi,'Bearer [redacted]').replace(/[A-Za-z0-9_-]{24,}/g,'[redacted]').slice(0,300);}
+function save(kind,msg,src,line,col){try{var path='';try{path=src?new URL(src,location.href).pathname:'';}catch(e){}localStorage.setItem('ahymart_last_error',JSON.stringify({kind:kind,message:clean(msg),source:path,line:line||0,col:col||0,at:new Date().toISOString()}));}catch(e){}}
+window.onerror=function(msg,src,line,col,err){save('error',(err&&err.message)||msg,src,line,col);return false;};
+window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save('unhandledrejection',(r&&r.message)||r,'',0,0);});})();
+</script>
 <title>AhyMart — সবকিছু এক জায়গায় | সারাদেশে ক্যাশ অন ডেলিভারি • ডেলিভারি চার্জ অগ্রিম বিকাশে</title>
 <meta name="description" content="AhyMart — সবকিছু এক জায়গায়। সেরা গ্যাজেট, হোম অ্যাপ্লায়েন্স ও বিউটি পণ্য সারাদেশে ক্যাশ অন ডেলিভারিতে। অর্ডার করুন আজই!">
 <meta name="keywords" content="AhyMart, অনলাইন শপ বাংলাদেশ, ক্যাশ অন ডেলিভারি, ইয়ারবাডস, নেকব্যান্ড, রুম হিটার, আইপি ক্যামেরা, গ্যাজেট">
@@ -281,8 +288,6 @@
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="app.js?v=1797453800"></script>
-
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>
   <nav>
@@ -499,6 +504,157 @@ else if(/দাম|price|কত/.test(s))r='💰 Comforter ৳1,890, Poncho ৳6
 else if(/সালাম|হ্যালো|hello|hi/.test(s))r='ওয়ালাইকুম আসসালাম! 😊 কোন পণ্য খুঁজছেন? নাম বললেই দাম জানাচ্ছি।';
 else r='পণ্যের নাম বলুন (ইয়ারবাডস, নেকব্যান্ড, হিটার, ক্যামেরা) অথবা "ডেলিভারি" / "অর্ডার কিভাবে" জিজ্ঞেস করুন।';
 setTimeout(function(){add(r,false);fetch('/api/log-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'chat',message:q,reply:r,via:'text'})}).catch(function(){})},300);};
+</script>
+<script src="app.js?v=1797454500"></script>
+<script>
+/* Independent auto-login + review loader fallback.
+   Runs AFTER app.js and does not depend on it: if app.js throws before its
+   restore/reviews init (or a stale cached copy runs), this still restores
+   the saved session and loads product reviews. */
+(function(){
+"use strict";
+var SB_URL='https://fungoqxjvmcpfqokqgaa.supabase.co';
+var SB_KEY='sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk';
+var MAIN_KEY='sb-fungoqxjvmcpfqokqgaa-auth-token',BACKUP_KEY='ahymart_session_backup',COOKIE_KEY='ahymart_session';
+function parseSession(raw){try{if(!raw)return null;var o=typeof raw==='string'?JSON.parse(raw):raw;if(!o)return null;var s=o.access_token?o:(o.currentSession||o.session||null);return (s&&s.access_token&&s.user)?s:null;}catch(e){return null;}}
+function writeStores(sess){try{var json=JSON.stringify(sess);try{localStorage.setItem(MAIN_KEY,json);}catch(e){}try{localStorage.setItem(BACKUP_KEY,json);}catch(e){}
+  try{var u=sess.user||{},meta=u.user_metadata||{};var slim={access_token:sess.access_token,refresh_token:sess.refresh_token,expires_at:sess.expires_at,expires_in:sess.expires_in,token_type:sess.token_type,user:{id:u.id,email:u.email,user_metadata:{full_name:meta.full_name||'',name:meta.name||''}}};
+  document.cookie=COOKIE_KEY+'='+encodeURIComponent(JSON.stringify(slim))+'; Max-Age='+(30*24*60*60)+'; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}}catch(e){}}
+function readSession(){
+  var main=null,backup=null,cookie=null;
+  try{main=parseSession(localStorage.getItem(MAIN_KEY));}catch(e){}
+  try{backup=parseSession(localStorage.getItem(BACKUP_KEY));}catch(e){}
+  try{var parts=document.cookie.split(';');for(var i=0;i<parts.length;i++){var c=parts[i].trim();if(c.indexOf(COOKIE_KEY+'=')===0){cookie=parseSession(decodeURIComponent(c.slice(COOKIE_KEY.length+1)));break;}}}catch(e){}
+  var cands=[main,backup,cookie].filter(Boolean);
+  if(!cands.length)return null;
+  cands.sort(function(x,y){return (+y.expires_at||0)-(+x.expires_at||0);});
+  var sess=cands[0];
+  /* Heal whichever store is missing/stale from the surviving copy. */
+  if(!main||main.access_token!==sess.access_token||!backup||backup.access_token!==sess.access_token||!cookie||cookie.access_token!==sess.access_token)writeStores(sess);
+  return sess;
+}
+function cachedProfile(userId){try{var raw=JSON.parse(localStorage.getItem('ahymart_profile_cache')||'null');return (raw&&raw.user_id===userId&&raw.profile)?raw.profile:null;}catch(e){return null;}}
+function el(id){return document.getElementById(id);}
+function restoreSession(){
+  try{
+    var sess=readSession();
+    if(!sess||!sess.user)return null; /* no saved login: leave "লগইন" as-is */
+    var user=sess.user,meta=user.user_metadata||{};
+    var profile=cachedProfile(user.id);
+    var displayName=String((profile&&profile.name)||meta.full_name||meta.name||'').trim();
+    window.__ahymartSession=sess;
+    window.__ahymartUser=user;
+    if(profile&&(!window.__ahymartProfile||window.__ahymartProfile.id!==user.id))
+      window.__ahymartProfile=Object.assign({},profile,{id:user.id});
+    var label=el('accountLabel');
+    if(label)label.textContent=displayName?displayName.split(/\s+/)[0]:'অ্যাকাউন্ট';
+    var guest=el('authGuest'),userBox=el('authUser');
+    if(guest)guest.hidden=true;
+    if(userBox)userBox.hidden=false;
+    var pe=el('profileEmail');if(pe)pe.value=user.email||'';
+    var pn=el('profileName');if(pn&&displayName&&!pn.value.trim())pn.value=displayName;
+    if(profile){
+      var pp=el('profilePhone');if(pp&&profile.phone&&!pp.value)pp.value=profile.phone;
+      var pa=el('profileAddress');if(pa&&profile.address&&!pa.value)pa.value=profile.address;
+    }
+    var co=el('coName');if(co&&displayName&&!co.value)co.value=displayName;
+    var form=el('reviewForm'),gate=el('reviewLoginGate'),rn=el('reviewName');
+    if(form)form.hidden=false;
+    if(gate)gate.hidden=true;
+    if(rn&&displayName)rn.value=displayName;
+    return sess;
+  }catch(e){return null;}
+}
+window.__ahymartInlineRestoreSession=restoreSession;
+restoreSession();
+/* Re-assert after async app.js work / bfcache restore, in case a race
+   repainted the header as logged-out while a session is still stored.
+   Explicit logout clears all stores first, so this cannot resurrect it. */
+setTimeout(restoreSession,600);
+setTimeout(restoreSession,1800);
+window.addEventListener('pageshow',function(){restoreSession();loadFromHash();});
+window.addEventListener('storage',function(e){if(e.key===MAIN_KEY||e.key===BACKUP_KEY)restoreSession();});
+
+/* ---- Independent review loader (3s timeout, deduped) ---- */
+var inFlight={},lastDone={},lastRequested=0;
+var dataById=window.__ahymartInlineReviewData=window.__ahymartInlineReviewData||{};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function stars(n){n=Math.max(0,Math.min(5,Math.round(+n||0)));return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);}
+function renderReviews(id,data,failed){
+  if(lastRequested&&lastRequested!==id)return;
+  var box=el('reviewList'),avg=el('reviewAvg');
+  if(!box)return;
+  data=Array.isArray(data)?data:[];
+  if(!data.length){
+    if(avg)avg.textContent='';
+    box.innerHTML='<p class="history-empty">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনিই দিন! ⭐</p>'
+      +(failed?'<p class="history-empty"><button type="button" class="btn btn-outline" onclick="window.__ahymartInlineLoadReviews('+id+',true)">আবার চেষ্টা করুন</button></p>':'');
+    return;
+  }
+  var mean=data.reduce(function(s,r){return s+(+r.rating||0);},0)/data.length;
+  if(avg)avg.textContent='— '+stars(mean)+' '+mean.toFixed(1)+'/৫ ('+data.length+'টি)';
+  box.innerHTML=data.map(function(r){
+    var date='';try{if(r.created_at)date=new Date(r.created_at).toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'});}catch(e){}
+    return '<div class="review-item"><div class="review-top"><strong>'+esc(r.name)+'</strong><span class="stars">'+stars(r.rating)+'</span></div><p>'+esc(r.comment)+'</p><small>'+esc(date)+'</small></div>';
+  }).join('');
+}
+function cachedReviews(id){try{var raw=JSON.parse(localStorage.getItem('ahymart_reviews_cache_'+id)||'null');return (raw&&Array.isArray(raw.data))?raw.data:null;}catch(e){return null;}}
+function loadReviewsInline(id,force){
+  id=+id;if(!id)return Promise.resolve(null);
+  lastRequested=id;
+  restoreSession(); /* review form/gate follows login state, not fetch state */
+  if(inFlight[id])return inFlight[id];
+  if(!force&&dataById[id]&&lastDone[id]&&Date.now()-lastDone[id]<10000){
+    renderReviews(id,dataById[id],false);
+    return Promise.resolve(dataById[id]);
+  }
+  var box=el('reviewList');
+  var cached=cachedReviews(id);
+  if(cached)renderReviews(id,cached,false);
+  else if(box)box.innerHTML='<p class="history-empty">⏳ রিভিউ লোড হচ্ছে…</p>';
+  var ctl=('AbortController' in window)?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},3000):null;
+  var url=SB_URL+'/rest/v1/reviews?select=id,name,rating,comment,created_at&product_id=eq.'+encodeURIComponent(id)+'&order=created_at.desc&limit=50';
+  var p=fetch(url,{headers:{'apikey':SB_KEY},signal:ctl?ctl.signal:undefined})
+    .then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(function(data){
+      data=Array.isArray(data)?data:[];
+      dataById[id]=data;lastDone[id]=Date.now();
+      try{localStorage.setItem('ahymart_reviews_cache_'+id,JSON.stringify({data:data,saved_at:Date.now()}));}catch(e){}
+      renderReviews(id,data,false);
+      return data;
+    })
+    .catch(function(){
+      if(timer)clearTimeout(timer);
+      var fallback=cachedReviews(id)||dataById[id]||[];
+      renderReviews(id,fallback,!fallback.length);
+      return fallback;
+    });
+  inFlight[id]=p;
+  var cleanup=function(){if(inFlight[id]===p)delete inFlight[id];};
+  p.then(cleanup,cleanup);
+  return p;
+}
+window.__ahymartInlineLoadReviews=loadReviewsInline;
+function loadFromHash(){
+  var m=location.hash.match(/^#product-(\d+)$/);
+  if(m)loadReviewsInline(+m[1]);
+}
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-open]'):null;
+  if(t)setTimeout(function(){loadReviewsInline(t.getAttribute('data-open'));},0);
+},true);
+window.addEventListener('hashchange',loadFromHash);
+try{
+  var modal=el('modalOverlay');
+  if(modal&&'MutationObserver' in window){
+    new MutationObserver(function(){if(!modal.hidden)loadFromHash();})
+      .observe(modal,{attributes:true,attributeFilter:['hidden']});
+  }
+}catch(e){}
+loadFromHash();
+setTimeout(loadFromHash,400);
+})();
 </script>
 </body>
 </html>

@@ -157,7 +157,7 @@ function openModal(id){
   $("#qtyVal").textContent = modalQty;
   if(location.hash!=="#product-"+id)history.replaceState(null,"","#product-"+id);
   openOverlay("#modalOverlay");
-  loadReviews(id);
+  try{loadReviews(id);}catch(e){if(window.__ahymartInlineLoadReviews)window.__ahymartInlineLoadReviews(id);}
 }
 function closeModal(){closeOverlay("#modalOverlay");if(/^#product-\d+$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search);}
 window.openProduct=openModal;
@@ -346,13 +346,13 @@ $("#trackForm").addEventListener("submit",handleTrackSubmit);
 /* menu drawer */
 const openMenu=o=>{$("#menuDrawer").hidden=!o;$("#menuBackdrop").hidden=!o};
 document.querySelectorAll("[data-menu-cat]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();openMenu(false);setCat(el.dataset.menuCat);document.querySelector("#grid").scrollIntoView({behavior:"smooth"})}));
-$("#menuTrack").addEventListener("click",e=>{e.preventDefault();openMenu(false);const t=document.querySelector("[data-track]")||[...document.querySelectorAll("a")].find(x=>x.textContent.includes("ট্র্যাক"));if(t)t.click()});
-$("#menuChat").addEventListener("click",e=>{e.preventDefault();openMenu(false);openChat()});
+$("#menuTrack")?.addEventListener("click",e=>{e.preventDefault();openMenu(false);const t=document.querySelector("[data-track]")||[...document.querySelectorAll("a")].find(x=>x.textContent.includes("ট্র্যাক"));if(t)t.click()});
+$("#menuChat")?.addEventListener("click",e=>{e.preventDefault();openMenu(false);openChat()});
 
 /* chat + voice assistant */
 let chatOpened=false;
 function openChat(){$("#chatBox").hidden=false;if(!chatOpened){chatOpened=true;botSay("আসসালামু আলাইকুম! আমি AhyMart সহায়ক 🤖\nকোন পণ্যের দাম জানতে চান? লিখুন অথবা 🎤 চেপে মুখে বলুন।")}}
-$("#chatClose").addEventListener("click",()=>$("#chatBox").hidden=true);
+$("#chatClose")?.addEventListener("click",()=>$("#chatBox").hidden=true);
 function addMsg(t,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=t;$("#chatMsgs").appendChild(d);$("#chatMsgs").scrollTop=1e9}
 function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/[🤖🛍️❄️✅💰🚚🛒🎤💬]/g,""));u.lang="bn-BD";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function botSay(t,voice){addMsg(t,false);if(voice)speak(t)}
@@ -374,10 +374,10 @@ function sendChat(voice){
   addMsg(q,true);inp.value="";
   setTimeout(()=>{const r=answer(q);botSay(r,voice);fetch("/api/log-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"chat",message:q,reply:r,via:voice?"voice":"text"})}).catch(()=>{})},350);
 }
-$("#chatSend").addEventListener("click",()=>sendChat(false));
-$("#chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat(false)});
+$("#chatSend")?.addEventListener("click",()=>sendChat(false));
+$("#chatInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")sendChat(false)});
 document.querySelectorAll(".chat-quick button").forEach(b=>b.addEventListener("click",()=>{$("#chatInput").value=b.dataset.q;sendChat(false)}));
-$("#voiceBtn").addEventListener("click",()=>{
+$("#voiceBtn")?.addEventListener("click",()=>{
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){botSay("দুঃখিত, এই ব্রাউজারে ভয়েস সাপোর্ট নেই। Chrome ব্রাউজারে চেষ্টা করুন, অথবা লিখে পাঠান।");return}
   const r=new SR();r.lang="bn-BD";r.interimResults=false;
@@ -388,7 +388,7 @@ $("#voiceBtn").addEventListener("click",()=>{
   r.start();
 });
 
-document.addEventListener("click",e=>{if(!$("#menuDrawer").hidden&&!e.target.closest("#menuDrawer")&&!e.target.closest("#menuBtn"))openMenu(false)});
+document.addEventListener("click",e=>{const d=$("#menuDrawer");if(d&&!d.hidden&&!e.target.closest("#menuDrawer")&&!e.target.closest("#menuBtn"))openMenu(false)});
 
 window.toggleMenu=function(e){e.stopPropagation();openMenu($("#menuDrawer").hidden)};
 window.closeMenu=function(){openMenu(false)};
@@ -398,6 +398,7 @@ window.toggleChat=function(e){e.stopPropagation();$("#chatBox").hidden?openChat(
 const SUPABASE_URL="https://fungoqxjvmcpfqokqgaa.supabase.co";
 const SUPABASE_KEY="sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk";
 let authMode="login";
+let profileVersion=0;
 /* Direct REST layer — no supabase-js client. Its auth lock / auto-refresh
    could hang getSession() and every query behind it (logout-on-reload,
    blank profile, reviews loading forever). All calls below are plain
@@ -617,6 +618,29 @@ function renderAuth(user,force){
 }
 function openAuth(){ openOverlay("#authOverlay"); if(window.__ahymartUser){if(!window.__ahymartProfile)loadProfile();loadHistory();} }
 window.openAuth=openAuth; window.setAuthMode=setAuthMode;
+/* Restore session synchronously from localStorage so the header/profile/
+   review form are correct on first paint, then refresh in background if
+   the access token is expired. No getSession()/auth-lock involved.
+   Runs early (right after renderAuth) and fully guarded: a failure here
+   or in later init must never leave a logged-in user looking logged out.
+   The independent inline script in index.html re-asserts this as well. */
+try{
+  const sess=storedSession();
+  renderAuth(sess?sess.user:null);
+  if(sess){
+    window.__ahymartSession=sess;
+    ensureSession().then(fresh=>{
+      if(fresh&&window.__ahymartUser&&fresh.user&&fresh.user.id===window.__ahymartUser.id)loadProfile();
+    }).catch(()=>{});
+  }
+  window.addEventListener("storage",e=>{
+    if(e.key!==SB_STORAGE_KEY&&e.key!==SB_BACKUP_KEY)return;
+    try{
+      const s2=storedSession();
+      renderAuth(s2?s2.user:null,!!s2);
+    }catch(err){}
+  });
+}catch(e){/* inline fallback in index.html restores the session */}
 $("#accountBtn").addEventListener("click",openAuth);
 $("#authClose").addEventListener("click",()=>closeOverlay("#authOverlay"));
 $("#tabLogin").addEventListener("click",()=>setAuthMode("login"));
@@ -700,7 +724,6 @@ function applyProfileToForm(){
   }
 }
 window.applyProfileToForm=applyProfileToForm;
-let profileVersion=0;
 async function loadProfile(){
   const user=window.__ahymartUser; if(!user)return;
   const versionAtStart=profileVersion;
@@ -802,24 +825,6 @@ async function handleProfileSubmit(e){
 }
 window.__ahymartProfileSubmit=handleProfileSubmit;
 $("#profileForm").addEventListener("submit",handleProfileSubmit);
-/* Restore session synchronously from localStorage so the header/profile/
-   review form are correct on first paint, then refresh in background if
-   the access token is expired. No getSession()/auth-lock involved. */
-(function restoreSession(){
-  const sess=storedSession();
-  renderAuth(sess?sess.user:null);
-  if(sess){
-    window.__ahymartSession=sess;
-    ensureSession().then(fresh=>{
-      if(fresh&&window.__ahymartUser&&fresh.user&&fresh.user.id===window.__ahymartUser.id)loadProfile();
-    }).catch(()=>{});
-  }
-  window.addEventListener("storage",e=>{
-    if(e.key!==SB_STORAGE_KEY&&e.key!==SB_BACKUP_KEY)return;
-    const s2=storedSession();
-    renderAuth(s2?s2.user:null,!!s2);
-  });
-})();
 
 /* ===== Product reviews (Supabase) ===== */
 const stars=n=>"★★★★★".slice(0,Math.round(n))+"☆☆☆☆☆".slice(0,5-Math.round(n));
@@ -921,9 +926,10 @@ function loadReviews(productId,opts){
       paintCardRatings();
     }catch(e){
       if(seq!==reviewLoadSeq||modalId!==productId)return;
-      // Slow/failed fetch: keep cached list, or empty state — never stuck loading.
-      renderReviewList(cached||[]);
-      if(!cached)box.innerHTML+='<p class="history-empty"><button type="button" class="btn btn-outline" onclick="retryReviews()">আবার চেষ্টা করুন</button></p>';
+      // Slow/failed fetch: keep inline-loaded/cached list, or empty state.
+      const inlineData=(window.__ahymartInlineReviewData&&window.__ahymartInlineReviewData[productId])||null;
+      renderReviewList(inlineData||cached||[]);
+      if(!inlineData&&!cached)box.innerHTML+='<p class="history-empty"><button type="button" class="btn btn-outline" onclick="retryReviews()">আবার চেষ্টা করুন</button></p>';
     }finally{
       if(reviewInFlight&&reviewInFlight.productId===productId)reviewInFlight=null;
       renderReviewGate();
@@ -971,8 +977,8 @@ async function handleReviewSubmit(e){
 }
 window.__ahymartReviewSubmit=handleReviewSubmit;
 $("#reviewForm").addEventListener("submit",handleReviewSubmit);
-renderReviewGate();
-loadReviewStats();
-function openFromHash(){const m=location.hash.match(/^#product-(\d+)$/);if(m&&byId(+m[1]))openModal(+m[1]);}
+try{renderReviewGate();}catch(e){}
+try{loadReviewStats();}catch(e){}
+function openFromHash(){try{const m=location.hash.match(/^#product-(\d+)$/);if(m&&byId(+m[1]))openModal(+m[1]);}catch(e){const m=location.hash.match(/^#product-(\d+)$/);if(m&&window.__ahymartInlineLoadReviews)window.__ahymartInlineLoadReviews(+m[1]);}}
 window.addEventListener("hashchange",openFromHash);
-openFromHash();
+try{openFromHash();}catch(e){}
