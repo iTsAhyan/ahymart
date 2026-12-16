@@ -4,6 +4,7 @@
    e.g. 1: "assets/comforter.jpg". Empty string = styled gradient placeholder. */
 const IMAGES = {1:"assets/products/comforter.webp",2:"assets/products/comforter-set.webp",3:"assets/products/ac-katha.webp",4:"assets/products/bedsheet.webp",5:"assets/products/poncho.webp",6:"assets/products/shawl.webp",7:"assets/products/saree.webp",8:"assets/products/hijab.webp",9:"assets/products/slipper.webp",10:"assets/products/table-cover.webp"};
 
+const VARIANT={};
 const PID={1:529,2:2994,3:582,4:1618,5:3617,6:3620,7:4893,8:4600,9:4965,10:447};
 const MESSENGER = "https://m.me/61597784124546";
 
@@ -282,7 +283,7 @@ $("#coForm").addEventListener("submit", async e => {
     shipping_charge:delivery(),
     adv_charge:0, discount_amount:0,
     reseller_note:$("#coNote").value.trim()||"AhyMart website order",
-    cart_items:Object.entries(cart).map(([id,q])=>({product_id:PID[+id],quantity:q,reseller_price:byId(+id).price,variant:{size:"F"}}))
+    cart_items:Object.entries(cart).map(([id,q])=>({product_id:PID[+id],quantity:q,reseller_price:byId(+id).price,variant:VARIANT[+id]||{size:"F"}}))
   };
   try{
     const r=await fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
@@ -323,3 +324,13 @@ $("#trackForm").addEventListener("submit",async e=>{
     }else box.innerHTML="⚠️ "+(d.message||"Order pawa jayni");
   }catch(err){box.innerHTML="⚠️ নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।";}
 });
+
+/* winter catalog from API */
+fetch("/api/catalog").then(r=>r.json()).then(d=>{
+  (d.data||[]).forEach((x,i)=>{
+    const id=1000+i;
+    PID[id]=x.pid; VARIANT[id]=x.variant; IMAGES[id]=x.img;
+    PRODUCTS.push({id,name:x.title,bn:x.title,price:x.price,old:x.old,cat:"শীতের পোশাক",grad:["#0a1f44","#ff7a00"],icon:"shirt",desc:"শীতের জন্য সেরা মানের পণ্য। সারাদেশে ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন।"});
+  });
+  renderGrid();
+}).catch(()=>{});
