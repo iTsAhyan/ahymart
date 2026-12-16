@@ -13,7 +13,7 @@ export async function onRequest({request,env,params}){
       let items=d.data?.data||d.data||[]; if(!Array.isArray(items)) items=[];
       for(const x of items){
         const key=(x.title||"").toLowerCase();
-        if(!x.stock||seen.has(key)) continue;
+        if(!x.stock||seen.has(key)||[529,2994,582,1618,3617,3620,4893,4600,4965,447].includes(x.id)) continue;
         const sell=Math.round((x.suggested_price*0.85)/10)*10;
         if(sell-x.price<170||sell<290) continue;
         seen.add(key);
