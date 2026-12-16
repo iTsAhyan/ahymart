@@ -303,3 +303,21 @@ label{display:block;font-weight:600;margin-top:8px}
  .account-btn{grid-area:account;padding:8px 11px;font-size:.85rem;max-width:118px}
  .auth-modal{padding:22px 18px}
 }
+
+/* User profile + history */
+.auth-modal:has(#authUser:not([hidden])){max-width:560px}
+#profileForm label{display:block;font-weight:600;font-size:.92rem;margin-bottom:11px}
+#profileForm input,#profileForm textarea,#profileForm select{width:100%;margin-top:6px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font-family:inherit;font-size:.97rem;outline:0;box-sizing:border-box;background:#fff}
+#profileForm input:focus,#profileForm textarea:focus,#profileForm select:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,122,0,.14)}
+#profileForm input[readonly]{background:var(--bg);color:var(--muted)}
+.profile-history{margin:20px 0 14px}
+.profile-history h4{color:var(--navy);font-size:1.05rem;margin:0 0 10px}
+.history-empty{color:var(--muted);background:var(--bg);border-radius:12px;padding:14px;text-align:center;font-size:.92rem}
+.history-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.history-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.history-top strong{color:var(--navy)}
+.history-date{color:var(--muted);font-size:.85rem}
+.history-items{color:var(--muted);font-size:.9rem;margin:6px 0;line-height:1.55;word-break:break-word}
+.history-total{font-weight:700;color:var(--navy)}
+#authUser .btn{margin-top:10px}
+@media(max-width:700px){.history-top{flex-direction:column;gap:2px}}

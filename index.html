@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797448485">
+<link rel="stylesheet" href="style.css?v=1797448752">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -222,13 +222,23 @@
       <p class="modal-note">অ্যাকাউন্ট থাকলে অর্ডার করা সহজ হবে, নাম অটো বসে যাবে।</p>
     </div>
     <div id="authUser" hidden>
-      <h3>👤 আমার অ্যাকাউন্ট</h3>
-      <div class="co-summary">
-        <div><span>নাম</span><span id="authUserName">-</span></div>
-        <div><span>ইমেইল</span><span id="authUserEmail">-</span></div>
+      <h3>👤 আমার প্রোফাইল</h3>
+      <form id="profileForm" novalidate>
+        <label>নাম<input id="profileName" type="text" placeholder="আপনার নাম" autocomplete="name"></label>
+        <label>ইমেইল<input id="profileEmail" type="email" readonly></label>
+        <label>মোবাইল নম্বর<input id="profilePhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel"></label>
+        <label>জেলা<select id="profileDistrict"><option value="">জেলা বেছে নিন</option></select></label>
+        <label>সম্পূর্ণ ঠিকানা<textarea id="profileAddress" rows="2" placeholder="বাসা/হোল্ডিং, রোড, এলাকা" autocomplete="street-address"></textarea></label>
+        <p class="co-error" id="profileError" hidden></p>
+        <p class="auth-ok" id="profileOk" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block" id="profileSave">💾 প্রোফাইল সেভ করুন</button>
+      </form>
+      <div class="profile-history">
+        <h4>📦 আমার অর্ডার হিস্ট্রি</h4>
+        <div id="orderHistory"><p class="history-empty">লোড হচ্ছে…</p></div>
       </div>
-      <button type="button" class="btn btn-outline btn-block" id="authTrack">📦 আমার অর্ডার ট্র্যাক করুন</button>
-      <button type="button" class="btn btn-primary btn-block" id="authLogout">লগআউট করুন</button>
+      <button type="button" class="btn btn-outline btn-block" id="authTrack">📦 অর্ডার ট্র্যাক করুন</button>
+      <button type="button" class="btn btn-outline btn-block" id="authLogout">লগআউট করুন</button>
     </div>
   </div>
 </div>
@@ -248,7 +258,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=1797448485"></script>
+<script src="app.js?v=1797448752"></script>
 
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>

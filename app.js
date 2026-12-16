@@ -220,6 +220,7 @@ $("#checkoutBtn").onclick = () => {
     Object.entries(cart).map(([id, q]) => `<div><span>${byId(+id).name} × ${q}</span><span>${fmt(byId(+id).price * q)}</span></div>`).join("") +
     `<div><span>ডেলিভারি (${area})</span><span>${fmt(delivery())}</span></div>
      <div class="grand"><span>সর্বমোট</span><span>${fmt(subtotal() + delivery())}</span></div>`;
+  if(window.applyProfileToCheckout)applyProfileToCheckout();
   closeOverlay("#drawerOverlay"); openOverlay("#checkoutOverlay");
 };
 $("#checkoutClose").onclick = () => closeOverlay("#checkoutOverlay");
@@ -241,8 +242,12 @@ $("#copyBtn").onclick = async () => {
 async function loadDistricts(){
   try{
     const r=await fetch("/api/districts"); const d=await r.json();
-    const sel=$("#coDistrict");
-    (d.data||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.bn_name||x.name;sel.appendChild(o);});
+    const sel=$("#coDistrict"), psel=$("#profileDistrict");
+    (d.data||[]).forEach(x=>{
+      const o=document.createElement("option");o.value=x.id;o.textContent=x.bn_name||x.name;sel.appendChild(o);
+      if(psel){const p=document.createElement("option");p.value=x.bn_name||x.name;p.dataset.id=x.id;p.textContent=x.bn_name||x.name;psel.appendChild(p);}
+    });
+    if(window.__ahymartProfile)applyProfileToCheckout();
   }catch(e){}
 }
 $("#coDistrict").addEventListener("change", async e=>{
@@ -395,12 +400,15 @@ function renderAuth(user){
   $("#authGuest").hidden=!!user;
   $("#authUser").hidden=!user;
   if(user){
-    $("#authUserName").textContent=name||"-";
-    $("#authUserEmail").textContent=user.email||"-";
+    $("#profileEmail").value=user.email||"";
+    if(name&&!$("#profileName").value)$("#profileName").value=name;
     if(name&&!$("#coName").value)$("#coName").value=name;
+    loadProfile();
+  }else{
+    window.__ahymartProfile=null;
   }
 }
-function openAuth(){ openOverlay("#authOverlay"); }
+function openAuth(){ openOverlay("#authOverlay"); if(window.__ahymartUser){loadProfile();loadHistory();} }
 window.openAuth=openAuth; window.setAuthMode=setAuthMode;
 $("#accountBtn").addEventListener("click",openAuth);
 $("#authClose").addEventListener("click",()=>closeOverlay("#authOverlay"));
@@ -447,6 +455,87 @@ $("#authLogout").addEventListener("click",async()=>{
   renderAuth(null); closeOverlay("#authOverlay"); toast("লগআউট হয়েছে। আবার আসবেন! 👋");
 });
 $("#authTrack").addEventListener("click",()=>openOverlay("#trackOverlay"));
+
+/* ===== User profile + order history ===== */
+function escHtml(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function applyProfileToCheckout(){
+  const p=window.__ahymartProfile; if(!p)return;
+  if(p.name)$("#coName").value=p.name;
+  if(p.phone)$("#coMobile").value=p.phone;
+  if(p.address)$("#coAddress").value=p.address;
+  if(p.district){
+    const sel=$("#coDistrict");
+    const opt=[...sel.options].find(o=>o.textContent.trim()===String(p.district).trim());
+    if(opt&&sel.value!==opt.value){sel.value=opt.value;sel.dispatchEvent(new Event("change"));}
+  }
+}
+window.applyProfileToCheckout=applyProfileToCheckout;
+async function loadProfile(){
+  const user=window.__ahymartUser; if(!sb||!user)return;
+  try{
+    const {data,error}=await sb.from("profiles").select("name,phone,address,district").eq("id",user.id).maybeSingle();
+    if(error)throw error;
+    if(data){
+      window.__ahymartProfile=data;
+      $("#profileName").value=data.name||$("#profileName").value||"";
+      $("#profilePhone").value=data.phone||"";
+      $("#profileAddress").value=data.address||"";
+      if(data.district)$("#profileDistrict").value=data.district;
+      applyProfileToCheckout();
+    }
+  }catch(e){/* profiles table/policy not ready yet */}
+}
+async function loadHistory(){
+  const user=window.__ahymartUser,box=$("#orderHistory");
+  if(!box)return;
+  if(!sb||!user){box.innerHTML='<p class="history-empty">লগইন করলে অর্ডার হিস্ট্রি দেখতে পাবেন।</p>';return;}
+  box.innerHTML='<p class="history-empty">⏳ লোড হচ্ছে…</p>';
+  try{
+    const {data,error}=await sb.from("orders")
+      .select("order_number,items,total,created_at,address")
+      .ilike("note","%account: "+user.email+"%")
+      .order("created_at",{ascending:false}).limit(20);
+    if(error)throw error;
+    if(!data||!data.length){box.innerHTML='<p class="history-empty">এখনো কোনো অর্ডার নেই। কেনাকাটা শুরু করুন! 🛍️</p>';return;}
+    box.innerHTML=data.map(o=>{
+      let items=o.items;
+      if(typeof items==="string"){try{items=JSON.parse(items);}catch(e){items=null;}}
+      const itemText=Array.isArray(items)?items.map(i=>escHtml(i.name||"পণ্য")+" × "+escHtml(i.qty||1)).join(", "):"";
+      const date=o.created_at?new Date(o.created_at).toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}):"";
+      return `<div class="history-item"><div class="history-top"><strong>অর্ডার #${escHtml(o.order_number||"-")}</strong><span class="history-date">${escHtml(date)}</span></div>${itemText?`<div class="history-items">${itemText}</div>`:""}<div class="history-total">সর্বমোট: ${fmt(+o.total||0)}</div></div>`;
+    }).join("");
+  }catch(e){
+    box.innerHTML='<p class="history-empty">হিস্ট্রি লোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।</p>';
+  }
+}
+$("#profileForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const user=window.__ahymartUser,err=$("#profileError"),ok=$("#profileOk"),btn=$("#profileSave");
+  err.hidden=true;ok.hidden=true;
+  if(!sb||!user){err.textContent="আগে লগইন করুন।";err.hidden=false;return;}
+  const profile={
+    id:user.id,
+    name:$("#profileName").value.trim(),
+    phone:$("#profilePhone").value.replace(/[\s-]/g,""),
+    address:$("#profileAddress").value.trim(),
+    district:$("#profileDistrict").value,
+    updated_at:new Date().toISOString()
+  };
+  if(profile.name.length<3){err.textContent="আপনার নাম লিখুন।";err.hidden=false;return;}
+  if(profile.phone&&!/^01[3-9]\d{8}$/.test(profile.phone)){err.textContent="সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।";err.hidden=false;return;}
+  btn.disabled=true;btn.textContent="⏳ সেভ হচ্ছে...";
+  try{
+    const {error}=await sb.from("profiles").upsert(profile);
+    if(error)throw error;
+    window.__ahymartProfile=profile;
+    applyProfileToCheckout();
+    ok.textContent="✅ প্রোফাইল সেভ হয়েছে! অর্ডারের সময় তথ্য অটো বসে যাবে।";ok.hidden=false;
+    toast("✅ প্রোফাইল সেভ হয়েছে!");
+  }catch(ex){
+    err.textContent="প্রোফাইল সেভ হয়নি। একটু পরে আবার চেষ্টা করুন।";err.hidden=false;
+  }
+  btn.disabled=false;btn.textContent="💾 প্রোফাইল সেভ করুন";
+});
 if(sb){
   sb.auth.getSession().then(({data})=>renderAuth(data.session?data.session.user:null));
   sb.auth.onAuthStateChange((event,session)=>renderAuth(session?session.user:null));
