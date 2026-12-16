@@ -27,7 +27,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797455100">
+<link rel="stylesheet" href="style.css?v=1797455600">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -463,13 +463,22 @@ window.submitReviewInline=function(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__reviewHandled)return false;}
   if(window.__ahymartReviewSubmitting)return false;
   var commentNow=(document.getElementById('reviewComment').value||'').trim();
-  if(!commentNow&&Date.now()-(window.__ahymartLastReviewOk||0)<5000){
+  if(Date.now()-(window.__ahymartLastReviewOk||0)<30000&&(!commentNow||commentNow===window.__ahymartLastReviewComment)){
     var e0=document.getElementById('reviewError'),o0=document.getElementById('reviewOk');
-    if(e0)e0.hidden=true; if(o0)o0.hidden=false; return false;
+    if(e0)e0.hidden=true;
+    if(o0){o0.textContent='✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।';o0.hidden=false;}
+    return false;
   }
   if(typeof window.__ahymartReviewSubmit==='function'){window.__ahymartReviewSubmit(e);return false;}
   var err=document.getElementById('reviewError'),ok=document.getElementById('reviewOk'),btn=document.getElementById('reviewSubmit');
-  function fail(m){if(ok)ok.hidden=true;if(err){err.textContent=m;err.hidden=false;}window.__ahymartReviewSubmitting=false;if(btn){btn.disabled=false;btn.textContent='⭐ রিভিউ পাঠান';}}
+  var published=false;
+  function succeed(){if(err)err.hidden=true;if(ok){ok.textContent='✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।';ok.hidden=false;}window.__ahymartLastReviewOk=Date.now();}
+  function fail(m){
+    // Already published: refresh/render failure must not flip success to error.
+    if(published){succeed();}
+    else{if(ok)ok.hidden=true;if(err){err.textContent=m;err.hidden=false;}}
+    window.__ahymartReviewSubmitting=false;if(btn){btn.disabled=false;btn.textContent='⭐ রিভিউ পাঠান';}
+  }
   if(err)err.hidden=true; if(ok)ok.hidden=true;
   var m=location.hash.match(/^#product-(\d+)$/);
   var productId=m?+m[1]:0;
@@ -487,6 +496,7 @@ window.submitReviewInline=function(e){
     var name=((p&&p.name)||(user.user_metadata&&user.user_metadata.full_name)||(user.email?user.email.split('@')[0]:'')).trim();
     if(name.length<2){fail('আপনার নাম লিখুন।');return;}
     return window.__ahymartRest('/reviews',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({product_id:productId,name:name,rating:rating,comment:comment})},true).then(function(){
+      published=true;window.__ahymartLastReviewComment=comment;
       var inserted={name:name,rating:rating,comment:comment,created_at:new Date().toISOString()};
       var prior=[];
       try{var raw=JSON.parse(localStorage.getItem('ahymart_reviews_cache_'+productId)||'null');if(raw&&Array.isArray(raw.data))prior=raw.data;}catch(ex){}
@@ -495,9 +505,7 @@ window.submitReviewInline=function(e){
       try{localStorage.setItem('ahymart_reviews_cache_'+productId,JSON.stringify({data:optimistic,saved_at:Date.now()}));}catch(ex){}
       if(typeof window.__ahymartClearReviewCache==='function')window.__ahymartClearReviewCache(productId,optimistic);
       document.getElementById('reviewComment').value='';
-      if(err)err.hidden=true;
-      if(ok){ok.textContent='✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।';ok.hidden=false;}
-      window.__ahymartLastReviewOk=Date.now();
+      succeed();
       if(typeof window.__ahymartRenderReviewsInline==='function')window.__ahymartRenderReviewsInline(productId,optimistic);
       var jobs=[];
       if(typeof window.loadReviews==='function')jobs.push(window.loadReviews(productId,{preserveOk:true,force:true}));
@@ -505,7 +513,8 @@ window.submitReviewInline=function(e){
       return Promise.allSettled(jobs).then(function(){
         var box=document.getElementById('reviewList');
         if(box&&box.textContent.indexOf(comment)===-1&&typeof window.__ahymartRenderReviewsInline==='function')window.__ahymartRenderReviewsInline(productId,optimistic);
-        if(err)err.hidden=true; if(ok)ok.hidden=false;
+        succeed();
+        [600,1800].forEach(function(ms){setTimeout(function(){if(!(document.getElementById('reviewComment').value||'').trim())succeed();},ms);});
         window.__ahymartReviewSubmitting=false;
         if(btn){btn.disabled=false;btn.textContent='⭐ রিভিউ পাঠান';}
         if(typeof window.loadReviewStats==='function'){window.loadReviewStats();}
@@ -530,7 +539,7 @@ else if(/সালাম|হ্যালো|hello|hi/.test(s))r='ওয়াল
 else r='পণ্যের নাম বলুন (ইয়ারবাডস, নেকব্যান্ড, হিটার, ক্যামেরা) অথবা "ডেলিভারি" / "অর্ডার কিভাবে" জিজ্ঞেস করুন।';
 setTimeout(function(){add(r,false);fetch('/api/log-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'chat',message:q,reply:r,via:'text'})}).catch(function(){})},300);};
 </script>
-<script src="app.js?v=1797455100"></script>
+<script src="app.js?v=1797455600"></script>
 <script>
 /* Independent auto-login + review loader fallback.
    Runs AFTER app.js and does not depend on it: if app.js throws before its

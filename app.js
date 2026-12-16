@@ -906,7 +906,8 @@ function loadReviews(productId,opts){
   // never wait for (or be hidden by) the list fetch.
   renderReviewGate();
   $("#reviewError").hidden=true;
-  if(!(opts&&opts.preserveOk))$("#reviewOk").hidden=true;
+  if(opts&&opts.preserveOk){const ok=$("#reviewOk");if(ok&&!ok.textContent)ok.textContent="✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।";if(ok)ok.hidden=false;}
+  else $("#reviewOk").hidden=true;
   if(reviewInFlight&&reviewInFlight.productId===productId&&!(opts&&opts.force))
     return reviewInFlight.promise;
   const seq=++reviewLoadSeq;
@@ -941,6 +942,15 @@ function loadReviews(productId,opts){
 }
 window.retryReviews=function(){if(modalId)loadReviews(modalId,{force:true,preserveOk:true});};
 window.loadReviews=loadReviews;
+/* Message exclusivity: once a review is published, success wins — no later
+   refresh error or duplicate dispatch may replace it with an error. */
+function showReviewSuccess(){
+  const err=$("#reviewError"),ok=$("#reviewOk");
+  if(err)err.hidden=true;
+  if(ok){ok.textContent="✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।";ok.hidden=false;}
+  window.__ahymartLastReviewOk=Date.now();
+}
+window.__ahymartShowReviewSuccess=showReviewSuccess;
 async function handleReviewSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__reviewHandled)return;e.__reviewHandled=true;}
   const err=$("#reviewError"),ok=$("#reviewOk"),btn=$("#reviewSubmit");
@@ -950,7 +960,9 @@ async function handleReviewSubmit(e){
   if(window.__ahymartReviewSubmitting)return;
   const commentNow=$("#reviewComment").value.trim();
   const lastOk=window.__ahymartLastReviewOk||0;
-  if(!commentNow&&Date.now()-lastOk<5000){err.hidden=true;ok.hidden=false;return;}
+  // Duplicate dispatch: comment already cleared, or same comment re-sent
+  // within 30s of publishing — re-assert success, never an error.
+  if(Date.now()-lastOk<30000&&(!commentNow||commentNow===window.__ahymartLastReviewComment)){showReviewSuccess();return;}
   err.hidden=true;ok.hidden=true;
   if(!window.__ahymartUser){renderReviewGate();err.textContent="রিভিউ দিতে আগে লগইন করুন।";err.hidden=false;return;}
   const name=reviewDisplayName().trim(),rating=+$("#reviewRating").value,comment=commentNow;
@@ -962,8 +974,10 @@ async function handleReviewSubmit(e){
   window.__ahymartReviewSubmitting=true;
   btn.disabled=true;btn.textContent="⏳ পাঠানো হচ্ছে...";
   const productId=modalId;
+  let published=false;
   try{
     await restFetch("/reviews",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({product_id:productId,name,rating,comment})},true);
+    published=true;window.__ahymartLastReviewComment=comment;
     const inserted={name,rating,comment,created_at:new Date().toISOString()};
     const prior=(cachedReviews(productId)||[]).filter(r=>!(r.name===name&&r.comment===comment&&+r.rating===rating));
     const optimistic=[inserted,...prior];
@@ -971,10 +985,8 @@ async function handleReviewSubmit(e){
     // Clear inline loader caches (stale empty list must not overwrite this).
     if(typeof window.__ahymartClearReviewCache==="function")window.__ahymartClearReviewCache(productId,optimistic);
     $("#reviewComment").value="";
-    err.hidden=true;
-    ok.textContent="✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।";ok.hidden=false;
-    window.__ahymartLastReviewOk=Date.now();
-    toast("⭐ রিভিউ দেওয়ার জন্য ধন্যবাদ!");
+    showReviewSuccess();
+    try{toast("⭐ রিভিউ দেওয়ার জন্য ধন্যবাদ!");}catch(e){}
     // Optimistic render in the SAME dialog immediately.
     if(modalId===productId)renderReviewList(optimistic);
     // Force fresh loads bypassing every cache (app + inline), then re-assert
@@ -986,9 +998,17 @@ async function handleReviewSubmit(e){
       const box=$("#reviewList");
       if(box&&box.textContent.indexOf(comment)===-1)renderReviewList(optimistic);
     }
-    err.hidden=true;ok.hidden=false;
-    loadReviewStats();
-  }catch(ex){ok.hidden=true;err.textContent="রিভিউ পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।";err.hidden=false;}
+    showReviewSuccess();
+    try{loadReviewStats();}catch(e){}
+  }catch(ex){
+    // Published already: a refresh/render failure must not flip the
+    // success message into an error (review is visible in the list).
+    if(published){showReviewSuccess();}
+    else{ok.hidden=true;err.textContent="রিভিউ পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।";err.hidden=false;}
+  }
+  // Re-assert success briefly in case a late duplicate dispatch or list
+  // reload repainted the messages after publishing.
+  if(published)[600,1800].forEach(ms=>setTimeout(()=>{if(!$("#reviewComment").value.trim())showReviewSuccess();},ms));
   window.__ahymartReviewSubmitting=false;
   btn.disabled=false;btn.textContent="⭐ রিভিউ পাঠান";
 }
