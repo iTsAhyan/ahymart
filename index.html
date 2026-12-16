@@ -27,7 +27,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797456200">
+<link rel="stylesheet" href="style.css?v=1797456300">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -339,7 +339,8 @@ window.closeChatInline=function(e){window.__ahymartStop(e);var c=document.getEle
 window.toggleChat=function(e){window.__ahymartStop(e);var c=document.getElementById('chatBox');if(c&&c.hidden)window.openChatInline();else window.closeChatInline();};
 window.openTrackInline=function(e){window.__ahymartStop(e);window.closeMenu();document.querySelectorAll('.overlay').forEach(function(o){o.hidden=true;});var o=document.getElementById('trackOverlay');if(o){o.hidden=false;document.body.style.overflow='hidden';var inp=document.getElementById('trackOrder');if(inp)setTimeout(function(){inp.focus();},60);}};
 window.openCartInline=function(e){window.__ahymartStop(e);window.closeMenu();if(typeof window.__ahymartRenderCart==='function'){try{window.__ahymartRenderCart();}catch(err){}}document.querySelectorAll('.overlay').forEach(function(o){o.hidden=true;});var o=document.getElementById('drawerOverlay');if(o){o.hidden=false;document.body.style.overflow='hidden';}};
-window.__ahymartFilterCards=function(cat,q){var shown=0;document.querySelectorAll('#grid .card').forEach(function(card){var tag=card.querySelector('.cat-tag');var okCat=!cat||cat==='সব'||(tag&&tag.textContent.trim()===cat);var okQ=!q||card.textContent.toLowerCase().indexOf(q.toLowerCase())>-1;card.style.display=(okCat&&okQ)?'':'none';if(okCat&&okQ)shown++;});var empty=document.getElementById('emptyMsg');if(empty)empty.hidden=shown>0;return shown;};
+window.__ahymartSynonyms={'ইয়ারবাড':'earbuds','এয়ারবাড':'earbuds','হেডফোন':'earbuds neckband','ইয়ারফোন':'earbuds neckband','নেকব্যান্ড':'neckband','হিটার':'heater','ক্যামেরা':'camera','সিসিটিভি':'camera','ড্রায়ার':'dryer','ড্রাইয়ার':'dryer','কাপড় শুক':'dryer','রেজর':'razor','ট্রিমার':'razor grooming','বেবি':'baby','বাচ্চা':'baby','পান্ডা':'baby','সিরাম':'serum','দাঁত':'serum','স্ক্যাল্প':'scalp','ম্যাসাজ কম্ব':'massage comb','স্ট্রেইটনার':'straightener','চুল সোজা':'straightener','গ্রুমিং':'grooming','কেমেই':'kemei','চিরুনি':'comb','দাড়ি':'grooming'};
+window.__ahymartFilterCards=function(cat,q){var shown=0;var ql=(q||'').toLowerCase();var terms=ql?[ql]:[];Object.keys(window.__ahymartSynonyms).forEach(function(k){if(ql.indexOf(k)>-1)terms=terms.concat(window.__ahymartSynonyms[k].split(' '));});document.querySelectorAll('#grid .card').forEach(function(card){var tag=card.querySelector('.cat-tag');var okCat=!cat||cat==='সব'||(tag&&tag.textContent.trim()===cat);var txt=card.textContent.toLowerCase();var okQ=!ql||terms.some(function(t){return txt.indexOf(t)>-1;});card.style.display=(okCat&&okQ)?'':'none';if(okCat&&okQ)shown++;});var empty=document.getElementById('emptyMsg');if(empty)empty.hidden=shown>0;return shown;};
 window.chipInline=function(e,el){window.__ahymartStop(e);var cat=el&&el.dataset?(el.dataset.cat||el.dataset.menuCat||el.dataset.footcat||'সব'):'সব';document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('active',c.dataset.cat===cat);});window.__ahymartActiveCat=cat;if(typeof window.__ahymartSetCat==='function'){try{window.__ahymartSetCat(cat);return;}catch(err){}}var inp=document.getElementById('searchInput');window.__ahymartFilterCards(cat,inp?inp.value.trim():'');};
 window.menuCatInline=function(e,el){window.__ahymartStop(e);window.closeMenu();window.chipInline(null,el);var t=document.getElementById('products')||document.getElementById('grid');if(t)t.scrollIntoView({behavior:'smooth'});};
 window.searchInline=function(e){if(e&&e.stopImmediatePropagation)e.stopImmediatePropagation();var inp=document.getElementById('searchInput');var q=inp?inp.value.trim():'';if(typeof window.__ahymartSearch==='function'){try{window.__ahymartSearch(q);return;}catch(err){}}window.__ahymartFilterCards(window.__ahymartActiveCat||'সব',q);};
@@ -544,23 +545,23 @@ document.addEventListener('click',function(e){var t=e.target;var d=document.getE
    element can never double-send / double-toggle. */
 window.__ahymartChatAdd=function(t,me){var box=document.getElementById('chatMsgs');if(!box)return;var d=document.createElement('div');d.className='msg '+(me?'me':'bot');d.textContent=t;box.appendChild(d);box.scrollTop=1e9;};
 window.__ahymartChatAnswer=function(q){var s=String(q||'').toLowerCase();
+if(/ইয়ারবাড|এয়ারবাড|earbud|airbud|হেডফোন|ইয়ারফোন|headphone|earphone/.test(s))return '• B72-B 6-in-1 Earbuds (3 Pairs) — ৳1,890 (আগের দাম ৳2,490)';
+if(/নেকব্যান্ড|neckband|নেক ব্যান্ড/.test(s))return '• FRB N-26 Wireless Neckband — ৳990 (আগের দাম ৳1,390)';
+if(/ড্রায়ার|ড্রাইয়ার|dryer|কাপড় শুক/.test(s))return '• Portable Electric Clothes Dryer — ৳1,790 (আগের দাম ৳2,290)';
+if(/হিটার|heater|রুম গরম/.test(s))return '• Mini Portable Room Heater — ৳1,350 (আগের দাম ৳1,790)';
+if(/বেবি|baby|পান্ডা|suit|বাচ্চা/.test(s))return '• Panda Baby Winter Suit — ৳790 (আগের দাম ৳1,090)';
+if(/ক্যামেরা|camera|সিসিটিভি|cctv/.test(s))return '• A9 Wi-Fi Mini IP Camera 1080P — ৳890 (আগের দাম ৳1,290)';
+if(/গ্রুমিং|grooming|kemei|কেমেই|দাড়ি/.test(s))return '• Kemei Grooming Kit — ৳1,090 (আগের দাম ৳1,490)';
+if(/রেজর|razor|আইব্রো|ট্রিমার|trimmer/.test(s))return '• 3 in 1 Rechargeable Women\'s Razor — ৳850 (আগের দাম ৳1,150)';
+if(/ম্যাসাজ কম্ব|massage comb|ইলেকট্রিক কম্ব/.test(s))return '• Electric Massage Comb — ৳1,990 (আগের দাম ৳2,590)';
+if(/সিরাম|serum|দাঁত|হোয়াইটেনিং|whitening/.test(s))return '• Hismile Teeth Whitening Serum — ৳690 (আগের দাম ৳990)';
+if(/স্ক্যাল্প|scalp/.test(s))return '• Scalp Massage Comb — ৳590 (আগের দাম ৳850)';
+if(/স্ট্রেইটনার|straightener|চুল সোজা/.test(s))return '• Hair Straightener Comb — ৳850 (আগের দাম ৳1,190)';
 if(/ডেলিভারি|delivery|চার্জ/.test(s))return '🚚 ডেলিভারি চার্জ: ঢাকার ভিতরে ৳70, বাইরে ৳120। অর্ডার নিশ্চিত করতে ডেলিভারি চার্জ অগ্রিম বিকাশে দিতে হবে, পণ্যের দাম ডেলিভারির সময়। ২–৫ দিনে পৌঁছায়।';
 if(/অর্ডার|order|কিন/.test(s))return '🛒 পণ্যে "অর্ডার করুন" চাপুন, নাম-মোবাইল-জেলা-থানা-ঠিকানা দিন, অর্ডার হয়ে যাবে। ডেলিভারি চার্জ অগ্রিম বিকাশে, পণ্যের দাম ডেলিভারির সময়।';
 if(/পেমেন্ট|বিকাশ|নগদ|রকেট|টাকা/.test(s))return '💰 ডেলিভারি চার্জ (ঢাকায় ৳70 / বাইরে ৳120) অগ্রিম বিকাশে দিতে হবে। অর্ডারের পর টিম মেসেঞ্জারে বিকাশ নম্বর জানাবে। পণ্যের দাম ডেলিভারির সময়।';
 if(/ট্র্যাক|track/.test(s))return '📦 মেনু থেকে "অর্ডার ট্র্যাক করুন"-এ অর্ডার নম্বর ও মোবাইল নম্বর দিলেই অবস্থা দেখতে পাবেন।';
 if(/রিটার্ন|ফেরত|return/.test(s))return '↩️ পণ্য ত্রুটিপূর্ণ/ভুল হলে ৭ দিনের মধ্যে আনবক্সিং ভিডিওসহ জানালে রিটার্ন/এক্সচেঞ্জ হয়। ডেলিভারি চার্জ ফেরতযোগ্য নয়।';
-if(/নেকব্যান্ড|neckband/.test(s))return '• FRB N-26 Wireless Neckband — ৳990 (আগের দাম ৳1,390)';
-if(/ইয়ারবাড|earbud/.test(s))return '• B72-B 6-in-1 Earbuds (3 Pairs) — ৳1,890 (আগের দাম ৳2,490)';
-if(/ড্রায়ার|dryer|কাপড় শুক/.test(s))return '• Portable Electric Clothes Dryer — ৳1,790 (আগের দাম ৳2,290)';
-if(/হিটার|heater/.test(s))return '• Mini Portable Room Heater — ৳1,350 (আগের দাম ৳1,790)';
-if(/বেবি|baby|পান্ডা|suit/.test(s))return '• Panda Baby Winter Suit — ৳790 (আগের দাম ৳1,090)';
-if(/ক্যামেরা|camera/.test(s))return '• A9 Wi-Fi Mini IP Camera 1080P — ৳890 (আগের দাম ৳1,290)';
-if(/রেজর|razor|ট্রিমার/.test(s))return '• 3 in 1 Rechargeable Women\'s Razor — ৳850 (আগের দাম ৳1,150)';
-if(/ম্যাসাজ কম্ব|massage comb/.test(s))return '• Electric Massage Comb — ৳1,990 (আগের দাম ৳2,590)';
-if(/সিরাম|serum|দাঁত/.test(s))return '• Hismile Teeth Whitening Serum — ৳690 (আগের দাম ৳990)';
-if(/স্ক্যাল্প|scalp/.test(s))return '• Scalp Massage Comb — ৳590 (আগের দাম ৳850)';
-if(/গ্রুমিং|grooming|kemei/.test(s))return '• Kemei Grooming Kit — ৳1,090 (আগের দাম ৳1,490)';
-if(/স্ট্রেইটনার|straightener|চুল সোজা/.test(s))return '• Hair Straightener Comb — ৳850 (আগের দাম ৳1,190)';
 if(/দাম|price|কত/.test(s))return '💰 জনপ্রিয় পণ্য:\n• Earbuds ৳1,890\n• Neckband ৳990\n• Room Heater ৳1,350\n• IP Camera ৳890\n• Baby Suit ৳790\nকোনটার দাম জানতে চান, নামটা বলুন।';
 if(/সালাম|হ্যালো|hello|hi/.test(s))return 'ওয়ালাইকুম আসসালাম! 😊 কোন পণ্য খুঁজছেন? নাম বললেই দাম জানাচ্ছি।';
 return 'পণ্যের নাম বলুন (ইয়ারবাডস, নেকব্যান্ড, হিটার, ক্যামেরা) অথবা "ডেলিভারি" / "অর্ডার কিভাবে" জিজ্ঞেস করুন। মানুষের সাথে কথা বলতে উপরের মেসেঞ্জার বাটনে চাপুন।';};
@@ -600,7 +601,7 @@ window.voiceChatInline=function(e){
   return false;
 };
 </script>
-<script src="app.js?v=1797456200"></script>
+<script src="app.js?v=1797456300"></script>
 <script>
 /* Independent auto-login + review loader fallback.
    Runs AFTER app.js and does not depend on it: if app.js throws before its

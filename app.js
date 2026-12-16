@@ -23,6 +23,9 @@ const PRODUCTS = [
  {id:22,name:"Hair Straightener Comb",bn:"চুল সোজা ও স্মুথ করতে হেয়ার স্ট্রেইটনার কম্ব — দ্রুত, সহজ স্টাইলিং।",cat:"বিউটি",price:850,old:1190,icon:"home",grad:["#7c2d12","#fb923c"]}
 ];
 
+const KEYWORDS={11:"ইয়ারবাড ইয়ারবাডস এয়ারবাডস ইয়ারফোন হেডফোন কানের earbud earbuds airbuds earphone headphone b72",12:"নেকব্যান্ড নেক ব্যান্ড ইয়ারফোন হেডফোন neckband earphone headphone frb",13:"ড্রায়ার ড্রাইয়ার কাপড় শুকানো শুকনো dryer clothes",14:"হিটার রুম হিটার গরম শীত heater room winter",15:"বেবি বাচ্চা পান্ডা স্যুট শীতের পোশাক baby panda suit winter",16:"ক্যামেরা আইপি ক্যামেরা সিসি সিসিটিভি camera ip cctv a9",17:"রেজর ট্রিমার আইব্রো মেয়েদের razor trimmer eyebrow women",18:"ম্যাসাজ কম্ব চিরুনি মাথা massage comb electric",19:"সিরাম দাঁত সাদা হোয়াইটেনিং serum teeth whitening hismile",20:"স্ক্যাল্প কম্ব চিরুনি মাথা scalp comb",21:"গ্রুমিং কিট কেমেই ট্রিমার দাড়ি grooming kemei trimmer beard",22:"স্ট্রেইটনার কম্ব চিরুনি চুল সোজা straightener comb hair"};
+const keywords=p=>KEYWORDS[p.id]||"";
+
 const ICONS = {
   bed:'<svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M2 17h20"/><path d="M6 10V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>',
   shirt:'<svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 5.6 16 3a4 4 0 0 1-8 0L3.6 5.6a2 2 0 0 0-1.2 2.5L4 12l3-1v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l3 1 1.6-3.9a2 2 0 0 0-1.2-2.5z"/></svg>',
@@ -60,7 +63,7 @@ function renderGrid(){
     s+=Math.max(0,30-p.price/60); return s};
   const list = [...PRODUCTS].sort((a,b)=>trend(b)-trend(a)).filter(p =>
     (activeCat === "সব" || p.cat === activeCat) &&
-    (p.name + " " + p.bn + " " + p.cat).toLowerCase().includes(query.toLowerCase()));
+    (p.name + " " + p.bn + " " + p.cat + " " + keywords(p)).toLowerCase().includes(query.toLowerCase()));
   $("#grid").innerHTML = list.map((p, i) => `
     <article class="card" style="animation-delay:${i * 60}ms">
       <div class="card-img" ${gradStyle(p)} data-open="${p.id}" role="button" aria-label="${p.name} বিস্তারিত">
@@ -353,14 +356,14 @@ function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/[🤖🛍�
 function botSay(t,voice){addMsg(t,false);if(voice)speak(t)}
 function answer(q){
   const s=q.toLowerCase();
-  const hits=PRODUCTS.filter(p=>(p.name+" "+p.bn).toLowerCase().split(/\s+/).some(w=>w.length>3&&s.includes(w.toLowerCase()))).slice(0,4);
+  const hits=PRODUCTS.filter(p=>(p.name+" "+p.bn+" "+keywords(p)).toLowerCase().split(/\s+/).some(w=>w.length>2&&s.includes(w))).slice(0,4);
+  if(hits.length)return hits.map(p=>"• "+p.name+" — "+fmt(p.price)+" (আগের দাম "+fmt(p.old)+")").join("\n")+"\nঅর্ডার করতে পণ্যটিতে 'অর্ডার করুন' চাপুন।";
   if(/ডেলিভারি|delivery|চার্জ/.test(s))return "🚚 ডেলিভারি চার্জ: ঢাকার ভিতরে ৳70, ঢাকার বাইরে ৳120। সাধারণত ২–৫ দিনে পৌঁছে যায়। ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন।";
   if(/অর্ডার|order|কিনবো|কিনতে/.test(s))return "🛒 অর্ডার করা সহজ:\n১) পছন্দের পণ্যে 'অর্ডার করুন' চাপুন\n২) নাম, মোবাইল, জেলা, থানা ও ঠিকানা দিন\n৩) 'অর্ডার করুন' চাপলেই হয়ে যাবে\nটাকা ডেলিভারির সময় দিলেই হবে (ক্যাশ অন ডেলিভারি)।";
   if(/পেমেন্ট|বিকাশ|নগদ|টাকা/.test(s))return "💰 পেমেন্ট ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে ডেলিভারি ম্যানকে টাকা দিন। বিকাশ/নগদ/রকেটও আছে।";
   if(/ট্র্যাক|track|কোথায়/.test(s))return "📦 অর্ডার ট্র্যাক করতে পেজের নিচে 'অর্ডার ট্র্যাক করুন'-এ অর্ডার নম্বর ও মোবাইল নম্বর দিন।";
   if(/ফেরত|রিটার্ন|return/.test(s))return "↩️ পণ্য ক্ষতিগ্রস্ত/ভুল হলে ৭ দিনের মধ্যে ভিডিও প্রমাণসহ জানালে বদলে দেওয়া/ফেরত হয়।";
-  if(hits.length)return hits.map(p=>"• "+p.name+" — "+fmt(p.price)+" (আগের দাম "+fmt(p.old)+")").join("\n")+"\nঅর্ডার করতে পণ্যটিতে 'অর্ডার করুন' চাপুন।";
-  if(/দাম|price|কত/.test(s)){const top=[...PRODUCTS].slice(0,5);return "💰 জনপ্রিয় পণ্যের দাম:\n"+top.map(p=>"• "+p.name+" — "+fmt(p.price)).join("\n")+"\nকোন পণ্যের দাম জানতে চান, নামটা বলুন।"}
+    if(/দাম|price|কত/.test(s)){const top=[...PRODUCTS].slice(0,5);return "💰 জনপ্রিয় পণ্যের দাম:\n"+top.map(p=>"• "+p.name+" — "+fmt(p.price)).join("\n")+"\nকোন পণ্যের দাম জানতে চান, নামটা বলুন।"}
   if(/সালাম|হ্যালো|hello|hi/.test(s))return "ওয়ালাইকুম আসসালাম! 😊 কোন পণ্য খুঁজছেন? ইয়ারবাডস, নেকব্যান্ড, হিটার, ক্যামেরা — নাম বললেই দাম জানিয়ে দিচ্ছি।";
   return "বুঝতে পারলাম না 😅 পণ্যের নাম বলুন (যেমন: ইয়ারবাডস, হিটার, ক্যামেরা), অথবা 'ডেলিভারি' / 'অর্ডার কিভাবে' জিজ্ঞেস করুন। মানুষের সাথে কথা বলতে মেসেঞ্জারে মেসেজ করুন।";
 }
