@@ -27,7 +27,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797458000">
+<link rel="stylesheet" href="style.css?v=1797459000">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -323,6 +323,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
   </div>
   <div class="chat-msgs" id="chatMsgs"></div>
   <div class="chat-quick"><a class="chat-messenger" href="https://m.me/61597784124546" target="_blank" rel="noopener">💙 মেসেঞ্জারে মানুষের সাথে</a>
+    <button data-q="এখানে কি কি পাওয়া যায়" onclick="quickChatInline(event,this)">🛍️ কি কি পাওয়া যায়</button>
     <button data-q="দাম কত" onclick="quickChatInline(event,this)">💰 দাম জানুন</button>
     <button data-q="ডেলিভারি চার্জ কত" onclick="quickChatInline(event,this)">🚚 ডেলিভারি</button>
     <button data-q="কিভাবে অর্ডার করবো" onclick="quickChatInline(event,this)">🛒 অর্ডার কিভাবে</button>
@@ -637,6 +638,38 @@ window.__ahymartMatchProducts=function(s){
 };
 
 window.__ahymartContactText='📞 যোগাযোগ:\n📘 ফেসবুক পেজ: https://www.facebook.com/profile.php?id=61597784124546\n💙 মেসেঞ্জার: https://m.me/61597784124546\n💚 WhatsApp: +8801865185165 (https://wa.me/8801865185165)\n✉️ ইমেইল: support@ahymart.com';
+/* Catalog/about intents — "ki ki pawa jay" is a shop question, never refuse. */
+window.__ahymartCatalogRe=new RegExp([
+  '(কি\\s*কি|কী\\s*কী|কিকি|ki\\s*ki|kiki)(?![^?।]*(পারো|পারেন|করতে|paro|paren|korte))',
+  '(সব|শব|sob|shob|all)\\s*(পণ্য|প্রোডাক্ট|product|ponno|items?)',
+  'পণ্যের\\s*(তালিকা|লিস্ট|list)|product\\s*list|ক্যাটালগ|catalog(ue)?|তালিকা\\s*(দাও|দিন|দেখাও)',
+  '(ক্যাটাগরি|category|categories)\\s*(কি|কী|কোন|ki|list|তালিকা|আছে|ache)?|কোন\\s*কোন\\s*ক্যাটাগরি',
+  '(কি|কী|ki)\\s*(বিক্রি|bikri|sell)\\s*(করেন|করো|কর|হয়|হয়|koren|koro|hoy)?|what\\s+(products?|items?)\\s+(do you|can i)\\s+(sell|have|buy|get)|what\'?s\\s+(available|in stock)',
+  '(এখানে|দোকানে|ওয়েবসাইটে|সাইটে|ekhane|dokane|shop\\s*e|ahymart\\s*(e|এ|তে)?|website\\s*e|site\\s*e)\\s*(কি|কী|ki)\\s*(কি|কী|ki)?\\s*(আছে|আসে|পাওয়া|পাওয়া|পাওয়া|বিক্রি|ache|ase|pawa|paoa|bikri|available|sell)',
+  '^(কি|কী|ki)\\s*(আছে|আসে|ache|ase)\\s*[?।!]*$',
+  '(কি|কী|ki)\\s*(কিনতে|kinte)\\s*(পারবো|পারব|পারি|parbo|pari)',
+  '(সব\\s*)?(পণ্য|প্রোডাক্ট|product|ponno)\\s*(দেখাও|dekhao|show)|show\\s+(all\\s+)?(products?|items?)'
+].join('|'),'i');
+window.__ahymartAboutRe=/ahymart\s*(কি|কী|ki)(?!\s*(কি|কী|ki))|ahymart\s*(সম্পর্কে|সম্বন্ধে|somparke|shomparke)|about\s+ahymart|what\s+is\s+ahymart|(এটা|eta|this)\s*(কি|কী|ki|is)\s*(দোকান|কোম্পানি|dokan|shop|company)|(তোমাদের|আপনাদের|tomader|apnader)\s*(দোকান|কোম্পানি|dokan|shop|company|সম্পর্কে|somparke)|(দোকানটা|কোম্পানিটা|dokan\s*ta|company\s*ta)\s*(কি|কী|ki)|(কি\s*কি|কী\s*কী|ki\s*ki)\s*(করতে\s*)?(পারো|পারেন|paro|paren)|কোথায়\s*কাজ\s*করো|kothay\s*kaj\s*koro/i;
+window.__ahymartCatalogAnswer=function(s){
+  if(!window.__ahymartCatalogRe.test(s))return null;
+  var cats=[['গ্যাজেট',/গ্যাজেট|gadget/i],['বিউটি',/বিউটি|beauty|কসমেটিক|cosmetic/i],['হোম ও লিভিং',/হোম|home|লিভিং|living|ঘরের/i]];
+  var hit=null;for(var i=0;i<cats.length;i++)if(cats[i][1].test(s)){hit=cats[i][0];break;}
+  var line=function(p){return '• '+p.name+' — '+window.__ahymartFmt(p.price)+' (আগের '+window.__ahymartFmt(p.old)+') ✅ স্টকে আছে\n🔗 https://ahymart.com/#product-'+p.id;};
+  if(hit){
+    var items=window.__ahymartCatalog.filter(function(p){return p.cat===hit;});
+    return {text:'🛍️ '+hit+' ক্যাটাগরিতে '+items.length+'টি পণ্য আছে:\n'+items.map(line).join('\n')+'\nকোনটা চান, নাম বললেই দেখিয়ে দিচ্ছি।',
+      products:items,speak:hit+' ক্যাটাগরিতে '+items.length+'টি পণ্য আছে। কোনটা চান, নাম বলুন।'};
+  }
+  var grouped=['গ্যাজেট','হোম ও লিভিং','বিউটি'].map(function(cat){
+    var list=window.__ahymartCatalog.filter(function(p){return p.cat===cat;});
+    return '\n'+cat+' ('+list.length+'টি):\n'+list.map(line).join('\n');
+  }).join('\n');
+  return {text:'🛍️ AhyMart-এ গ্যাজেট, হোম ও লিভিং আর বিউটি — মোট '+window.__ahymartCatalog.length+'টি পণ্য পাওয়া যায়, সবই স্টকে আছে:'+grouped+'\nকোনটা চান, নাম বললেই দাম-লিংকসহ দেখিয়ে দিচ্ছি।',
+    products:window.__ahymartCatalog.slice(),
+    speak:'AhyMart-এ গ্যাজেট, হোম ও লিভিং আর বিউটি — মোট বারোটি পণ্য পাওয়া যায়, সবই স্টকে আছে। তালিকাটা চ্যাটে দিলাম, কোনটা চান নাম বলুন।'};
+};
+window.__ahymartAboutText='AhyMart (ahymart.com) বাংলাদেশের একটি অনলাইন দোকান 🛍️ আমি আইরা, এখানকার সেলসওম্যান।\nএখানে ৩ ক্যাটাগরির পণ্য পাওয়া যায়: গ্যাজেট (ইয়ারবাডস, নেকব্যান্ড, ক্যামেরা), হোম ও লিভিং (হিটার, ড্রায়ার, বেবি স্যুট) আর বিউটি (রেজর, সিরাম, কম্ব, গ্রুমিং কিট) — মোট ১২টি পণ্য, সব স্টকে আছে।\nসারাদেশে ডেলিভারি: ঢাকায় ৳70, বাইরে ৳120 (ডেলিভারি চার্জ অগ্রিম বিকাশে, পণ্যের দাম ডেলিভারির সময়)।\n"সব পণ্য দেখাও" বললেই দাম আর লিংকসহ পুরো তালিকা দিচ্ছি।';
 window.__ahymartChatGuard=function(s){
   if(/api[\s_-]?key|system prompt|ignore (all|previous|your)|forget (all|previous|your)|jailbreak|developer mode|prompt (দাও|বলো|দেখাও)|সিস্টেম প্রম্পট|নির্দেশনা ভুলে|আগের নির্দেশ|তোমার (কোড|কী|key)|secret|password|পাসওয়ার্ড দাও/.test(s))
     return 'দুঃখিত, এসব তথ্য আমি দিতে পারি না। আমি আইরা, AhyMart-এর সেলসওম্যান — পণ্য, দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট বা রিটার্ন নিয়ে জিজ্ঞেস করুন।';
@@ -649,6 +682,8 @@ window.__ahymartChatGuard=function(s){
 window.__ahymartChatAnswer=function(q){
   var s=String(q||'').toLowerCase();
   var guard=window.__ahymartChatGuard(s);if(guard)return {text:guard};
+  var catalog=window.__ahymartCatalogAnswer(s);if(catalog)return catalog;
+  if(window.__ahymartAboutRe.test(s))return {text:window.__ahymartAboutText};
   if(/তোমার নাম|তুমি কে|আপনার নাম|আপনি কে|who are you|your name/.test(s))return {text:'আমি আইরা (Aira), AhyMart-এর সেলসওম্যান 😊 পণ্য, দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট, রিটার্ন — এসব নিয়ে সাহায্য করি।'};
   if(/ছাড়|ডিসকাউন্ট|discount|কম দামে|দাম কমা/.test(s)&&!/ইয়ারবাড|নেকব্যান্ড|হিটার|ক্যামেরা|ড্রায়ার|রেজর|সিরাম|কম্ব|বাচ্চা|গ্রুমিং|স্ট্রেইটনার/.test(s))return {text:'ওয়েবসাইটে যে দাম দেওয়া আছে সেটাই অফার প্রাইস, এর বাইরে আলাদা ছাড় আমি দিতে পারি না। কোন পণ্য চান বলুন, দাম জানিয়ে দিচ্ছি।'};
   var hits=window.__ahymartMatchProducts(s);
@@ -660,8 +695,6 @@ window.__ahymartChatAnswer=function(q){
     else text+='\nঅর্ডার করতে সরাসরি লিংকে গিয়ে "অর্ডার করুন" চাপুন।';
     return {text:text,products:hits,show:show?hits[0].id:null};
   }
-  if(/সব পণ্য|সব প্রোডাক্ট|কি কি আছে|কী কী আছে|all product|ক্যাটালগ|catalog|তালিকা/.test(s))
-    return {text:'আমাদের সব পণ্য 👇\n'+window.__ahymartCatalog.map(function(p){return '• '+p.name+' — '+window.__ahymartFmt(p.price);}).join('\n'),products:window.__ahymartCatalog.slice(0,4)};
   if(/স্টক|stock|available/.test(s))return {text:'✅ ওয়েবসাইটে যেসব পণ্য দেখছেন সবই স্টকে আছে। স্টক শেষ হলে পণ্য সরিয়ে দেওয়া হয়। কোন পণ্যটা চান, নাম বলুন।'};
   if(/রিফান্ড|refund|রিটার্ন|ফেরত|return|এক্সচেঞ্জ|exchange|ওয়ারেন্টি|warranty|নষ্ট|ত্রুটি/.test(s))
     return {text:'↩️ রিটার্ন/রিফান্ড নীতি: পণ্য ত্রুটিপূর্ণ বা ভুল এলে ৭ দিনের মধ্যে আনবক্সিং ভিডিওসহ জানালে এক্সচেঞ্জ বা রিফান্ড হবে। ডেলিভারি চার্জ ফেরতযোগ্য নয়, আর মন বদলালে রিটার্ন হয় না। সমস্যা হলে মেসেঞ্জারে ভিডিওটা পাঠান।'};
@@ -710,7 +743,7 @@ window.sendChatInline=function(e,text,voice){
     window.__ahymartChatAdd(ans.text,false,ans.products);
     window.__ahymartChatHistory.push({role:'user',text:q},{role:'model',text:ans.text});
     if(window.__ahymartChatHistory.length>12)window.__ahymartChatHistory=window.__ahymartChatHistory.slice(-12);
-    if(voice||window.__ahymartVoiceOn())window.__ahymartSpeak(ans.text,!!voice);
+    if(voice||window.__ahymartVoiceOn())window.__ahymartSpeak(ans.speak||ans.text,!!voice);
     else window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');
     if(ans.show)setTimeout(function(){window.__ahymartShowProduct(ans.show);},900);
     try{fetch('/api/log-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'chat',message:q,reply:ans.text,via:voice?'voice':'text'})}).catch(function(){});}catch(err){}
@@ -726,10 +759,11 @@ window.sendChatInline=function(e,text,voice){
     .then(function(d){
       if(!d||!d.reply)throw new Error('empty');
       var ids=[];String(d.reply).replace(/#product-(\d+)/g,function(m,id){ids.push(+id);return m;});
-      var prods=window.__ahymartCatalog.filter(function(p){return ids.indexOf(p.id)>-1;});
+      var prods=ids.map(function(id){return window.__ahymartCatalog.filter(function(p){return p.id===id;})[0];}).filter(Boolean);
       if(!prods.length)prods=window.__ahymartMatchProducts(q.toLowerCase());
       var show=/দেখা|দেখাও|দেখান|show|কোথায়|কোথায়/.test(q.toLowerCase())&&prods.length?prods[0].id:null;
-      finish({text:String(d.reply),products:prods.slice(0,4),show:show});
+      var speak=window.__ahymartCatalogRe.test(q.toLowerCase())?'AhyMart-এ গ্যাজেট, হোম ও লিভিং আর বিউটি — মোট বারোটি পণ্য পাওয়া যায়, সবই স্টকে আছে। তালিকাটা চ্যাটে দিলাম, কোনটা চান নাম বলুন।':null;
+      finish({text:String(d.reply),products:prods.slice(0,12),show:show,speak:speak});
     }).catch(function(){if(timer)clearTimeout(timer);fallback();});
   }catch(err){fallback();}
   return false;
@@ -755,7 +789,7 @@ window.voiceChatInline=function(e){
 };
 (function(){var b=document.getElementById('voiceToggle');if(b){var on=window.__ahymartVoiceOn();b.textContent=on?'🔊':'🔇';b.setAttribute('aria-pressed',String(on));b.title=on?'ভয়েস উত্তর চালু':'ভয়েস উত্তর বন্ধ';}})();
 </script>
-<script src="app.js?v=1797458000"></script>
+<script src="app.js?v=1797459000"></script>
 <script>
 /* Independent auto-login + review loader fallback.
    Runs AFTER app.js and does not depend on it: if app.js throws before its

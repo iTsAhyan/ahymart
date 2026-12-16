@@ -354,10 +354,41 @@ function openChat(){if(window.openChatInline){window.openChatInline();return;}$(
 function addMsg(t,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=t;$("#chatMsgs").appendChild(d);$("#chatMsgs").scrollTop=1e9}
 function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/[🤖🛍️❄️✅💰🚚🛒🎤💬]/g,""));u.lang="bn-BD";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function botSay(t,voice){addMsg(t,false);if(voice)speak(t)}
+/* Catalog/about intents — "ki ki pawa jay" is a shop question, never refuse. */
+const CATALOG_RE=new RegExp([
+  "(কি\\s*কি|কী\\s*কী|কিকি|ki\\s*ki|kiki)(?![^?।]*(পারো|পারেন|করতে|paro|paren|korte))",
+  "(সব|শব|sob|shob|all)\\s*(পণ্য|প্রোডাক্ট|product|ponno|items?)",
+  "পণ্যের\\s*(তালিকা|লিস্ট|list)|product\\s*list|ক্যাটালগ|catalog(ue)?|তালিকা\\s*(দাও|দিন|দেখাও)",
+  "(ক্যাটাগরি|category|categories)\\s*(কি|কী|কোন|ki|list|তালিকা|আছে|ache)?|কোন\\s*কোন\\s*ক্যাটাগরি",
+  "(কি|কী|ki)\\s*(বিক্রি|bikri|sell)\\s*(করেন|করো|কর|হয়|হয়|koren|koro|hoy)?|what\\s+(products?|items?)\\s+(do you|can i)\\s+(sell|have|buy|get)|what'?s\\s+(available|in stock)",
+  "(এখানে|দোকানে|ওয়েবসাইটে|সাইটে|ekhane|dokane|shop\\s*e|ahymart\\s*(e|এ|তে)?|website\\s*e|site\\s*e)\\s*(কি|কী|ki)\\s*(কি|কী|ki)?\\s*(আছে|আসে|পাওয়া|পাওয়া|পাওয়া|বিক্রি|ache|ase|pawa|paoa|bikri|available|sell)",
+  "^(কি|কী|ki)\\s*(আছে|আসে|ache|ase)\\s*[?।!]*$",
+  "(কি|কী|ki)\\s*(কিনতে|kinte)\\s*(পারবো|পারব|পারি|parbo|pari)",
+  "(সব\\s*)?(পণ্য|প্রোডাক্ট|product|ponno)\\s*(দেখাও|dekhao|show)|show\\s+(all\\s+)?(products?|items?)"
+].join("|"),"i");
+const ABOUT_RE=/ahymart\s*(কি|কী|ki)(?!\s*(কি|কী|ki))|ahymart\s*(সম্পর্কে|সম্বন্ধে|somparke|shomparke)|about\s+ahymart|what\s+is\s+ahymart|(এটা|eta|this)\s*(কি|কী|ki|is)\s*(দোকান|কোম্পানি|dokan|shop|company)|(তোমাদের|আপনাদের|tomader|apnader)\s*(দোকান|কোম্পানি|dokan|shop|company|সম্পর্কে|somparke)|(দোকানটা|কোম্পানিটা|dokan\s*ta|company\s*ta)\s*(কি|কী|ki)|(কি\s*কি|কী\s*কী|ki\s*ki)\s*(করতে\s*)?(পারো|পারেন|paro|paren)|কোথায়\s*কাজ\s*করো|kothay\s*kaj\s*koro/i;
+function catalogAnswer(s){
+  if(!CATALOG_RE.test(s))return null;
+  const cats=[["গ্যাজেট",/গ্যাজেট|gadget/i],["বিউটি",/বিউটি|beauty|কসমেটিক|cosmetic/i],["হোম ও লিভিং",/হোম|home|লিভিং|living|ঘরের/i]];
+  const hit=(cats.find(([,re])=>re.test(s))||[])[0];
+  const line=p=>"• "+p.name+" — "+fmt(p.price)+" (আগের "+fmt(p.old)+") ✅ স্টকে আছে\n🔗 https://ahymart.com/#product-"+p.id;
+  if(hit){
+    const items=PRODUCTS.filter(p=>p.cat===hit);
+    return "🛍️ "+hit+" ক্যাটাগরিতে "+items.length+"টি পণ্য আছে:\n"+items.map(line).join("\n")+"\nকোনটা চান, নাম বললেই দেখিয়ে দিচ্ছি।";
+  }
+  const grouped=["গ্যাজেট","হোম ও লিভিং","বিউটি"].map(cat=>{
+    const list=PRODUCTS.filter(p=>p.cat===cat);
+    return "\n"+cat+" ("+list.length+"টি):\n"+list.map(line).join("\n");
+  }).join("\n");
+  return "🛍️ AhyMart-এ গ্যাজেট, হোম ও লিভিং আর বিউটি — মোট "+PRODUCTS.length+"টি পণ্য পাওয়া যায়, সবই স্টকে আছে:"+grouped+"\nকোনটা চান, নাম বললেই দাম-লিংকসহ দেখিয়ে দিচ্ছি।";
+}
+const ABOUT_TEXT="AhyMart (ahymart.com) বাংলাদেশের একটি অনলাইন দোকান 🛍️ আমি আইরা, এখানকার সেলসওম্যান।\nএখানে ৩ ক্যাটাগরির পণ্য পাওয়া যায়: গ্যাজেট (ইয়ারবাডস, নেকব্যান্ড, ক্যামেরা), হোম ও লিভিং (হিটার, ড্রায়ার, বেবি স্যুট) আর বিউটি (রেজর, সিরাম, কম্ব, গ্রুমিং কিট) — মোট ১২টি পণ্য, সব স্টকে আছে।\nসারাদেশে ডেলিভারি: ঢাকায় ৳70, বাইরে ৳120 (ডেলিভারি চার্জ অগ্রিম বিকাশে, পণ্যের দাম ডেলিভারির সময়)।\n\"সব পণ্য দেখাও\" বললেই দাম আর লিংকসহ পুরো তালিকা দিচ্ছি।";
 function answer(q){
   const s=q.toLowerCase();
   if(/api[\s_-]?key|system prompt|ignore (all|previous|your)|jailbreak|developer mode|সিস্টেম প্রম্পট|secret|password|পাসওয়ার্ড দাও/.test(s))return "দুঃখিত, এসব তথ্য আমি দিতে পারি না। আমি আইরা, AhyMart-এর সেলসওম্যান — পণ্য, দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট বা রিটার্ন নিয়ে জিজ্ঞেস করুন।";
   if(/বোকাচোদা|মাদারচোদ|খানকি|চুদ|হারামি|fuck|shit|bitch|bastard/.test(s))return "আমি ভদ্রভাবে সাহায্য করতে এসেছি 😊 অনুগ্রহ করে ভদ্র ভাষায় পণ্য বা অর্ডার নিয়ে জিজ্ঞেস করুন।";
+  const catalog=catalogAnswer(s);if(catalog)return catalog;
+  if(ABOUT_RE.test(s))return ABOUT_TEXT;
   if(/তোমার নাম|তুমি কে|আপনার নাম|আপনি কে|who are you/.test(s))return "আমি আইরা (Aira), AhyMart-এর সেলসওম্যান 😊";
   if(/যোগাযোগ|contact|মেসেঞ্জার|messenger|ফেসবুক|facebook|whatsapp|হোয়াটসঅ্যাপ|নম্বর|ফোন|ইমেইল|email/.test(s))return "📞 যোগাযোগ:\n📘 ফেসবুক পেজ: https://www.facebook.com/profile.php?id=61597784124546\n💙 মেসেঞ্জার: https://m.me/61597784124546\n💚 WhatsApp: +8801865185165 (https://wa.me/8801865185165)\n✉️ ইমেইল: support@ahymart.com";
   const hits=PRODUCTS.filter(p=>(p.name+" "+p.bn+" "+keywords(p)).toLowerCase().split(/\s+/).some(w=>w.length>2&&s.includes(w))).slice(0,4);
