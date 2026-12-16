@@ -353,7 +353,7 @@ $("#menuChat").addEventListener("click",e=>{e.preventDefault();openMenu(false);o
 /* chat + voice assistant */
 let chatOpened=false;
 function openChat(){$("#chatBox").hidden=false;if(!chatOpened){chatOpened=true;botSay("আসসালামু আলাইকুম! আমি AhyMart সহায়ক 🤖\nকোন পণ্যের দাম জানতে চান? লিখুন অথবা 🎤 চেপে মুখে বলুন।")}}
-$("#chatFab").addEventListener("click",()=>{$("#chatBox").hidden?openChat():$("#chatBox").hidden=true});
+$("#floatMsg").addEventListener("click",()=>{$("#chatBox").hidden?openChat():$("#chatBox").hidden=true});
 $("#chatClose").addEventListener("click",()=>$("#chatBox").hidden=true);
 function addMsg(t,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=t;$("#chatMsgs").appendChild(d);$("#chatMsgs").scrollTop=1e9}
 function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/[🤖🛍️❄️✅💰🚚🛒🎤💬]/g,""));u.lang="bn-BD";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -374,7 +374,7 @@ function answer(q){
 function sendChat(voice){
   const inp=$("#chatInput"),q=inp.value.trim();if(!q)return;
   addMsg(q,true);inp.value="";
-  setTimeout(()=>botSay(answer(q),voice),350);
+  setTimeout(()=>{const r=answer(q);botSay(r,voice);fetch("/api/log-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"chat",message:q,reply:r,via:voice?"voice":"text"})}).catch(()=>{})},350);
 }
 $("#chatSend").addEventListener("click",()=>sendChat(false));
 $("#chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat(false)});
