@@ -197,3 +197,8 @@ button{font-family:inherit;cursor:pointer}
   .hero-stats{gap:22px}
   .footer-grid{grid-template-columns:1fr}
 }
+
+.footer-credits{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:18px 16px 4px}
+.credit{background:rgba(255,255,255,.06);border:1px solid rgba(255,122,0,.45);border-radius:14px;padding:12px 26px;text-align:center;min-width:180px}
+.credit strong{display:block;font-size:1.15rem;color:#fff;letter-spacing:.5px}
+.credit span{display:block;color:#ff9a3d;font-size:.85rem;margin-top:2px}
