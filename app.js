@@ -13,7 +13,7 @@ const PRODUCTS = [
  {id:12,name:"FRB N-26 Wireless Neckband Earphone",bn:"ব্লুটুথ ৫.৪ নেকব্যান্ড — লম্বা ব্যাটারি ব্যাকআপ, পরিষ্কার সাউন্ড, সারাদিন আরামে ব্যবহার।",cat:"গ্যাজেট",price:990,old:1390,icon:"home",grad:["#123","#f80"]},
  {id:13,name:"Portable Electric Clothes Dryer",bn:"বৃষ্টি বা শীতে কাপড় শুকানো এখন সহজ — পোর্টেবল ইলেকট্রিক ড্রায়ার, জায়গা কম লাগে।",cat:"হোম ও লিভিং",price:1790,old:2290,icon:"home",grad:["#0a1f44","#2a9d8f"]},
  {id:14,name:"Mini Portable Electric Room Heater",bn:"শীতের রাতে ঘর গরম রাখুন — ছোট্ট পোর্টেবল হিটার, ডেস্ক বা বিছানার পাশে পারফেক্ট।",cat:"হোম ও লিভিং",price:1350,old:1790,icon:"home",grad:["#7f1d1d","#ff7a00"]},
- {id:15,name:"Panda Baby Winter Suit",bn:"বাচ্চার জন্য নরম উষ্ণ পান্ডা উইন্টার স্যুট — শীতে আরাম আর কিউট লুক একসাথে।",cat:"শীতের পোশাক",price:790,old:1090,icon:"shirt",grad:["#334155","#f9a8d4"]},
+ {id:15,name:"Panda Baby Winter Suit",bn:"বাচ্চার জন্য নরম উষ্ণ পান্ডা উইন্টার স্যুট — শীতে আরাম আর কিউট লুক একসাথে।",cat:"হোম ও লিভিং",price:790,old:1090,icon:"shirt",grad:["#334155","#f9a8d4"]},
  {id:16,name:"A9 Wi-Fi Mini IP Camera 1080P",bn:"বাসা-দোকানের নিরাপত্তায় ওয়াই-ফাই মিনি ক্যামেরা — মোবাইলে লাইভ দেখুন যেকোনো জায়গা থেকে।",cat:"গ্যাজেট",price:890,old:1290,icon:"home",grad:["#111827","#2563eb"]}
 ];
 
@@ -50,7 +50,7 @@ function renderGrid(){
   const ORDER=[11,12,13,14,15,16,1,5,6,4,2,3,7,8,9,10];
   const trend=p=>{const n=p.name.toLowerCase();let s=0;
     if(ORDER.includes(p.id))s+=1000-ORDER.indexOf(p.id)*10;
-    [["hoodie",90],["jacket",85],["comforter",80],["kids",75],["sweater",70],["shawl",65],["cardigan",60],["poncho",55],["saree",50],["sharee",50],["panjabi",45],["trouser",40]].forEach(([k,v])=>{if(n.includes(k))s+=v});
+    [["earbuds",90],["neckband",85],["dryer",80],["heater",75],["baby",70],["camera",65]].forEach(([k,v])=>{if(n.includes(k))s+=v});
     s+=Math.max(0,30-p.price/60); return s};
   const list = [...PRODUCTS].sort((a,b)=>trend(b)-trend(a)).filter(p =>
     (activeCat === "সব" || p.cat === activeCat) &&
@@ -348,8 +348,8 @@ function answer(q){
   if(/ফেরত|রিটার্ন|return/.test(s))return "↩️ পণ্য ক্ষতিগ্রস্ত/ভুল হলে ৭ দিনের মধ্যে ভিডিও প্রমাণসহ জানালে বদলে দেওয়া/ফেরত হয়।";
   if(hits.length)return hits.map(p=>"• "+p.name+" — "+fmt(p.price)+" (আগের দাম "+fmt(p.old)+")").join("\n")+"\nঅর্ডার করতে পণ্যটিতে 'অর্ডার করুন' চাপুন।";
   if(/দাম|price|কত/.test(s)){const top=[...PRODUCTS].slice(0,5);return "💰 জনপ্রিয় পণ্যের দাম:\n"+top.map(p=>"• "+p.name+" — "+fmt(p.price)).join("\n")+"\nকোন পণ্যের দাম জানতে চান, নামটা বলুন।"}
-  if(/সালাম|হ্যালো|hello|hi/.test(s))return "ওয়ালাইকুম আসসালাম! 😊 কোন পণ্য খুঁজছেন? কমফোর্টার, হুডি, শাল, শাড়ি — নাম বললেই দাম জানিয়ে দিচ্ছি।";
-  return "বুঝতে পারলাম না 😅 পণ্যের নাম বলুন (যেমন: কমফোর্টার, হুডি, শাড়ি), অথবা 'ডেলিভারি' / 'অর্ডার কিভাবে' জিজ্ঞেস করুন। মানুষের সাথে কথা বলতে মেসেঞ্জারে মেসেজ করুন।";
+  if(/সালাম|হ্যালো|hello|hi/.test(s))return "ওয়ালাইকুম আসসালাম! 😊 কোন পণ্য খুঁজছেন? ইয়ারবাডস, নেকব্যান্ড, হিটার, ক্যামেরা — নাম বললেই দাম জানিয়ে দিচ্ছি।";
+  return "বুঝতে পারলাম না 😅 পণ্যের নাম বলুন (যেমন: ইয়ারবাডস, হিটার, ক্যামেরা), অথবা 'ডেলিভারি' / 'অর্ডার কিভাবে' জিজ্ঞেস করুন। মানুষের সাথে কথা বলতে মেসেঞ্জারে মেসেজ করুন।";
 }
 function sendChat(voice){
   const inp=$("#chatInput"),q=inp.value.trim();if(!q)return;
