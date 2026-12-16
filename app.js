@@ -2,7 +2,7 @@
 /* AhyMart storefront — pure vanilla JS.
    Real product photos: drop files into assets/ and set the path in IMAGES below,
    e.g. 1: "assets/comforter.jpg". Empty string = styled gradient placeholder. */
-const IMAGES = {1:"assets/products/comforter.webp",2:"assets/products/comforter-set.webp",3:"assets/products/ac-katha.webp",4:"assets/products/bedsheet.webp",5:"assets/products/poncho.webp",6:"assets/products/shawl.webp",7:"assets/products/saree.webp",8:"assets/products/hijab.webp",9:"assets/products/slipper.webp",10:"assets/products/table-cover.webp"};
+const IMAGES = {1:"assets/products/comforter.webp",2:"assets/products/comforter-set.webp",3:"assets/products/ac-katha.webp",4:"assets/products/bedsheet.webp",5:"assets/products/poncho.webp",6:"assets/products/shawl.webp",7:"assets/products/saree.webp",8:"assets/products/hijab.webp",9:"assets/products/slipper.webp",10:"assets/products/table-cover.webp",11:"assets/products/earbuds-b72.webp",12:"assets/products/room-heater.webp",13:"assets/products/ip-camera-a9.webp",14:"assets/products/clothes-dryer.webp",15:"assets/products/baby-winter-suit.webp"};
 
 const VARIANT={};
 const PID={1:529,2:2994,3:582,4:1618,5:3617,6:3620,7:4893,8:4600,9:4965,10:447};
@@ -28,7 +28,19 @@ const PRODUCTS = [
   {id:9, name:"Ladies Plush Winter Slipper", bn:"লেডিস প্লাশ উইন্টার স্লিপার", price:290, old:350, cat:"ফ্যাশন", grad:["#0f766e","#2dd4bf"], icon:"shoe",
    desc:"শীতে পা গরম রাখতে নরম প্লাশ স্লিপার। ঘরে পরার জন্য আরামদায়ক ও টেকসই।"},
   {id:10, name:"PVC Table Cover", bn:"পিভিসি টেবিল কভার", price:390, old:500, cat:"হোম ও লিভিং", grad:["#164e63","#0891b2"], icon:"home",
-   desc:"ওয়াটারপ্রুফ পিভিসি টেবিল কভার — ডাইনিং টেবিল থাকবে পরিষ্কার ও সুরক্ষিত, সহজে মুছে ফেলা যায়।"}
+   desc:"ওয়াটারপ্রুফ পিভিসি টেবিল কভার — ডাইনিং টেবিল থাকবে পরিষ্কার ও সুরক্ষিত, সহজে মুছে ফেলা যায়।"},
+  {id:11, name:"B72-B 6-in-1 Wireless Earbuds (3 Pairs)", bn:"৩ জোড়া ওয়্যারলেস ইয়ারবাডস", price:1890, old:2490, cat:"গ্যাজেট", grad:["#0a1f44","#ff7a00"], icon:"home",
+   desc:"এক কেসেই ৩ জোড়া ইয়ারবাডস, ডিজিটাল ডিসপ্লেসহ। মিউজিক, কল ও গেমিংয়ের জন্য প্রিমিয়াম সাউন্ড।"},
+  {id:12, name:"Mini Portable Electric Room Heater", bn:"মিনি রুম হিটার", price:1350, old:1890, cat:"হোম ও লিভিং", grad:["#9a3412","#f59e0b"], icon:"home",
+   desc:"শীতে ঘর ও ডেস্ক গরম রাখতে কমপ্যাক্ট ইলেকট্রিক হিটার ফ্যান। দ্রুত গরম, কম বিদ্যুৎ খরচ।"},
+  {id:13, name:"A9 Wi-Fi Mini IP Camera 1080P", bn:"ওয়াইফাই মিনি ক্যামেরা", price:890, old:1290, cat:"গ্যাজেট", grad:["#111827","#374151"], icon:"home",
+   desc:"বাসা-দোকানের নিরাপত্তায় 1080P HD মিনি ক্যামেরা, নাইট ভিশন ও মোশন ডিটেকশনসহ। মোবাইলে লাইভ দেখুন।"},
+  {id:14, name:"Portable Electric Clothes Dryer", bn:"পোর্টেবল কাপড় শুকানোর মেশিন", price:1790, old:2390, cat:"হোম ও লিভিং", grad:["#164e63","#0891b2"], icon:"home",
+   desc:"বৃষ্টি বা শীতে ঘরে বসেই কাপড় শুকান। পোর্টেবল, ভাঁজ করা যায়, প্রায় ১০ কেজি পর্যন্ত কাপড়।"},
+  {id:15, name:"Panda Baby Winter Suit", bn:"বেবি উইন্টার স্যুট", price:790, old:1090, cat:"শীতের পোশাক", grad:["#831843","#e11d48"], icon:"shirt",
+   desc:"সোনামণির জন্য নরম ও উষ্ণ পান্ডা বেবি উইন্টার স্যুট। শীতে আরামদায়ক ও স্টাইলিশ।"},
+  {id:16, name:"3-in-1 Rechargeable Women's Razor & Eyebrow Trimmer", bn:"মহিলাদের রেজর ও আইব্রো ট্রিমার", price:850, old:1190, cat:"বিউটি", grad:["#500724","#db2777"], icon:"shirt",
+   desc:"রিচার্জেবল ৩-ইন-১ লেডিস রেজর ও আইব্রো ট্রিমার — ব্যথাহীন, সহজ ও নিরাপদ গ্রুমিং ঘরে বসেই।"}
 ];
 
 const ICONS = {
@@ -61,7 +73,7 @@ function imgHTML(p){
 function gradStyle(p){ return IMAGES[p.id] ? "" : `style="background:linear-gradient(135deg,${p.grad[0]},${p.grad[1]})"`; }
 
 function renderGrid(){
-  const ORDER=[1,5,6,4,2,3,7,8,9,10];
+  const ORDER=[11,12,13,14,15,16,1,5,6,4,2,3,7,8,9,10];
   const trend=p=>{const n=p.name.toLowerCase();let s=0;
     if(ORDER.includes(p.id))s+=1000-ORDER.indexOf(p.id)*10;
     [["hoodie",90],["jacket",85],["comforter",80],["kids",75],["sweater",70],["shawl",65],["cardigan",60],["poncho",55],["saree",50],["sharee",50],["panjabi",45],["trouser",40]].forEach(([k,v])=>{if(n.includes(k))s+=v});
