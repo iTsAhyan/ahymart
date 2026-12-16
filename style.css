@@ -259,3 +259,9 @@ button{font-family:inherit;cursor:pointer}
 
 .header-in{display:flex;align-items:center;gap:12px}.brand{order:1}.search{order:2;flex:1}.cart-btn{order:3}.menu-btn{order:4;margin-left:auto}
 @media(max-width:640px){.cart-label{display:none}.search{order:5;flex-basis:100%}.header-in{flex-wrap:wrap}.menu-btn{order:3}.cart-btn{order:2;margin-left:auto}}
+
+.menu-btn{margin-left:auto}
+.menu-drawer{width:min(240px,72vw);padding:16px}
+.menu-drawer nav a{padding:9px 12px;font-size:15px;border-radius:10px}
+.menu-head{font-size:20px;margin-bottom:12px}
+.menu-foot{font-size:13px;margin-top:14px}

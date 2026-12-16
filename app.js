@@ -344,7 +344,6 @@ fetch("/api/catalog").then(r=>r.json()).then(d=>{
 /* menu drawer */
 const openMenu=o=>{$("#menuDrawer").hidden=!o;$("#menuBackdrop").hidden=!o};
 $("#menuBtn").addEventListener("click",()=>openMenu(true));
-$("#menuClose").addEventListener("click",()=>openMenu(false));
 $("#menuBackdrop").addEventListener("click",()=>openMenu(false));
 document.querySelectorAll("[data-menu-cat]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();openMenu(false);setCat(el.dataset.menuCat);document.querySelector("#grid").scrollIntoView({behavior:"smooth"})}));
 $("#menuTrack").addEventListener("click",e=>{e.preventDefault();openMenu(false);const t=document.querySelector("[data-track]")||[...document.querySelectorAll("a")].find(x=>x.textContent.includes("ট্র্যাক"));if(t)t.click()});
@@ -389,3 +388,5 @@ $("#voiceBtn").addEventListener("click",()=>{
   r.onerror=()=>{btn.classList.remove("listening");btn.textContent="🎤";botSay("শুনতে পাইনি 😅 আবার 🎤 চেপে বলুন।")};
   r.start();
 });
+
+document.addEventListener("click",e=>{if(!$("#menuDrawer").hidden&&!e.target.closest("#menuDrawer")&&!e.target.closest("#menuBtn"))openMenu(false)});
