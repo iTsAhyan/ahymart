@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797449776">
+<link rel="stylesheet" href="style.css?v=1797450370">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -278,7 +278,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=1797450025"></script>
+<script src="app.js?v=1797450370"></script>
 
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>
@@ -333,6 +333,38 @@ else if(/দাম|price|কত/.test(s))r='💰 Comforter ৳1,890, Poncho ৳6
 else if(/সালাম|হ্যালো|hello|hi/.test(s))r='ওয়ালাইকুম আসসালাম! 😊 কোন পণ্য খুঁজছেন? নাম বললেই দাম জানাচ্ছি।';
 else r='পণ্যের নাম বলুন (ইয়ারবাডস, নেকব্যান্ড, হিটার, ক্যামেরা) অথবা "ডেলিভারি" / "অর্ডার কিভাবে" জিজ্ঞেস করুন।';
 setTimeout(function(){add(r,false);fetch('/api/log-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'chat',message:q,reply:r,via:'text'})}).catch(function(){})},300);};
+</script>
+<script>
+(function(){
+  var timer=null;
+  function armReviewFallback(){
+    var box=document.getElementById('reviewList'), modal=document.getElementById('modalOverlay');
+    if(!box||!modal||modal.hidden)return;
+    // Ensure reviews load even if a stale app.js opened the modal without calling it.
+    var m=(location.hash||'').match(/^#product-(\d+)$/);
+    if(m&&typeof window.loadReviews==='function'&&box.textContent.indexOf('লোড হচ্ছে')>-1){
+      try{window.loadReviews(+m[1]);}catch(e){}
+    }
+    if(timer)clearTimeout(timer);
+    timer=setTimeout(function(){
+      var b=document.getElementById('reviewList'), mo=document.getElementById('modalOverlay');
+      if(b&&mo&&!mo.hidden&&b.textContent.indexOf('লোড হচ্ছে')>-1){
+        b.innerHTML='<p class="history-empty">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনিই দিন! ⭐</p>';
+        var avg=document.getElementById('reviewAvg'); if(avg)avg.textContent='';
+      }
+    },7000);
+  }
+  window.armReviewFallback=armReviewFallback;
+  var modal=document.getElementById('modalOverlay');
+  if(modal&&window.MutationObserver){
+    new MutationObserver(function(){ if(!modal.hidden) armReviewFallback(); })
+      .observe(modal,{attributes:true,attributeFilter:['hidden']});
+  }
+  document.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('[data-open]')) setTimeout(armReviewFallback,50);
+  },true);
+  if(modal&&!modal.hidden) armReviewFallback();
+})();
 </script>
 </body>
 </html>

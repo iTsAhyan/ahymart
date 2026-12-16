@@ -609,6 +609,7 @@ async function loadReviews(productId){
     box.innerHTML='<p class="history-empty">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনিই দিন! ⭐</p>';
   }
 }
+window.loadReviews=loadReviews;
 $("#reviewForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const err=$("#reviewError"),ok=$("#reviewOk"),btn=$("#reviewSubmit");
