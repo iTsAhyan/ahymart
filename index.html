@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797451945">
+<link rel="stylesheet" href="style.css?v=1797452100">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -159,7 +159,7 @@
           <p class="history-empty">রিভিউ দিতে আগে লগইন করুন।</p>
           <button type="button" class="btn btn-primary btn-block" id="reviewLoginBtn" onclick="openReviewLoginInline(event)">👤 লগইন করে রিভিউ দিন</button>
         </div>
-        <form id="reviewForm" novalidate hidden>
+        <form id="reviewForm" novalidate hidden onsubmit="event.preventDefault();return submitReviewInline(event)">
           <h5>আপনার রিভিউ দিন</h5>
           <label>আপনার নাম *<input id="reviewName" type="text" placeholder="আপনার নাম" autocomplete="name" maxlength="60" readonly required></label>
           <label>রেটিং *
@@ -209,7 +209,7 @@
     <button class="x" id="checkoutClose" aria-label="বন্ধ করুন">✕</button>
     <h3 id="coTitle">📦 অর্ডারের তথ্য দিন</h3>
     <div class="co-summary" id="coSummary"></div>
-    <form id="coForm" novalidate>
+    <form id="coForm" novalidate onsubmit="event.preventDefault();return submitCheckoutInline(event)">
       <label>আপনার নাম *<input id="coName" type="text" placeholder="যেমন: মোঃ আব্দুল্লাহ" autocomplete="name" required></label>
       <label>মোবাইল নম্বর *<input id="coMobile" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel" required></label>
       <label>জেলা *<select id="coDistrict" required><option value="">জেলা বেছে নিন</option></select></label>
@@ -247,7 +247,7 @@
     </div>
     <div id="authUser" hidden>
       <h3>👤 আমার প্রোফাইল</h3>
-      <form id="profileForm" novalidate>
+      <form id="profileForm" novalidate onsubmit="event.preventDefault();return submitProfileInline(event)">
         <label>নাম<input id="profileName" type="text" placeholder="আপনার নাম" autocomplete="name"></label>
         <label>ইমেইল<input id="profileEmail" type="email" readonly></label>
         <label>মোবাইল নম্বর<input id="profilePhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel"></label>
@@ -271,7 +271,7 @@
   <div class="modal checkout" role="dialog" aria-modal="true">
     <button class="x" id="trackClose" aria-label="বন্ধ করুন">✕</button>
     <h3>📦 অর্ডার ট্র্যাক করুন</h3>
-    <form id="trackForm">
+    <form id="trackForm" novalidate onsubmit="event.preventDefault();return submitTrackInline(event)">
       <label>অর্ডার নম্বর *<input id="trackOrder" type="text" placeholder="যেমন: 10278123" required></label>
       <label>মোবাইল নম্বর *<input id="trackPhone" type="tel" placeholder="01XXXXXXXXX" required></label>
       <button type="submit" class="btn btn-primary btn-block">ট্র্যাক করুন</button>
@@ -282,7 +282,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=1797451945"></script>
+<script src="app.js?v=1797452100"></script>
 
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>
@@ -382,6 +382,93 @@ window.submitAuthInline=function(e){
     }
     done(data.user);
   }).catch(function(ex){fail(errBn(ex&&ex.message));});
+  return false;
+};
+
+window.__ahymartInlineSb=function(){if(window.__ahymartSb)return window.__ahymartSb;if(!window.supabase)return null;try{return window.__ahymartSb=window.supabase.createClient('https://fungoqxjvmcpfqokqgaa.supabase.co','sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk');}catch(e){return null;}};
+window.__ahymartEsc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+window.submitCheckoutInline=function(e){
+  if(e){e.preventDefault();e.stopPropagation();}
+  if(typeof window.__ahymartCheckoutSubmit==='function'){window.__ahymartCheckoutSubmit(e);return false;}
+  // Stale app.js: cart state lives there, so never guess an order — block reload, ask refresh/Messenger.
+  var err=document.getElementById('coError');
+  if(err){err.textContent='পেজটি পুরনো হয়ে গেছে। পেজ রিফ্রেশ করে আবার অর্ডার করুন, অথবা মেসেঞ্জারে অর্ডার পাঠান।';err.hidden=false;}
+  return false;
+};
+window.submitTrackInline=function(e){
+  if(e){e.preventDefault();e.stopPropagation();}
+  if(typeof window.__ahymartTrackSubmit==='function'){window.__ahymartTrackSubmit(e);return false;}
+  var box=document.getElementById('trackResult');
+  var order=(document.getElementById('trackOrder').value||'').trim();
+  var phone=(document.getElementById('trackPhone').value||'').trim();
+  if(!order||!phone){if(box)box.innerHTML='⚠️ অর্ডার নম্বর ও মোবাইল নম্বর দিন।';return false;}
+  if(box)box.innerHTML='⏳ খোঁজা হচ্ছে...';
+  fetch('/api/track?order='+encodeURIComponent(order)+'&phone='+encodeURIComponent(phone))
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(!box)return;
+      if(d&&d.success&&d.data){var o=d.data;
+        box.innerHTML='<div class="co-summary"><div><span>অর্ডার নম্বর</span><span>'+window.__ahymartEsc(o.order_number)+'</span></div><div><span>অবস্থা</span><span>'+window.__ahymartEsc(o.status||'-')+'</span></div><div><span>পেমেন্ট</span><span>'+window.__ahymartEsc(o.payment_status||'-')+'</span></div></div>';
+      }else box.innerHTML='⚠️ '+window.__ahymartEsc((d&&d.message)||'অর্ডার পাওয়া যায়নি');
+    })
+    .catch(function(){if(box)box.innerHTML='⚠️ নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।';});
+  return false;
+};
+window.submitProfileInline=function(e){
+  if(e){e.preventDefault();e.stopPropagation();}
+  if(typeof window.__ahymartProfileSubmit==='function'){window.__ahymartProfileSubmit(e);return false;}
+  var err=document.getElementById('profileError'),ok=document.getElementById('profileOk'),btn=document.getElementById('profileSave');
+  function fail(m){if(err){err.textContent=m;err.hidden=false;}if(btn){btn.disabled=false;btn.textContent='💾 প্রোফাইল সেভ করুন';}}
+  if(err)err.hidden=true; if(ok)ok.hidden=true;
+  var name=(document.getElementById('profileName').value||'').trim();
+  var phone=(document.getElementById('profilePhone').value||'').replace(/[\s-]/g,'');
+  if(name.length<3){fail('আপনার নাম লিখুন।');return false;}
+  if(phone&&!/^01[3-9]\d{8}$/.test(phone)){fail('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।');return false;}
+  var sb=window.__ahymartInlineSb();
+  if(!sb){fail('নেটওয়ার্ক সমস্যা, পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');return false;}
+  if(btn){btn.disabled=true;btn.textContent='⏳ সেভ হচ্ছে...';}
+  sb.auth.getSession().then(function(res){
+    var user=res&&res.data&&res.data.session&&res.data.session.user;
+    if(!user){fail('আগে লগইন করুন।');return;}
+    var profile={id:user.id,name:name,phone:phone,address:(document.getElementById('profileAddress').value||'').trim(),district:document.getElementById('profileDistrict').value,updated_at:new Date().toISOString()};
+    return sb.from('profiles').upsert(profile).then(function(r){
+      if(r.error){fail('প্রোফাইল সেভ হয়নি। একটু পরে আবার চেষ্টা করুন।');return;}
+      window.__ahymartProfile=profile;
+      if(btn){btn.disabled=false;btn.textContent='💾 প্রোফাইল সেভ করুন';}
+      if(ok){ok.textContent='✅ প্রোফাইল সেভ হয়েছে! অর্ডারের সময় তথ্য অটো বসে যাবে।';ok.hidden=false;}
+    });
+  }).catch(function(){fail('প্রোফাইল সেভ হয়নি। একটু পরে আবার চেষ্টা করুন।');});
+  return false;
+};
+window.submitReviewInline=function(e){
+  if(e){e.preventDefault();e.stopPropagation();}
+  if(typeof window.__ahymartReviewSubmit==='function'){window.__ahymartReviewSubmit(e);return false;}
+  var err=document.getElementById('reviewError'),ok=document.getElementById('reviewOk'),btn=document.getElementById('reviewSubmit');
+  function fail(m){if(err){err.textContent=m;err.hidden=false;}if(btn){btn.disabled=false;btn.textContent='⭐ রিভিউ পাঠান';}}
+  if(err)err.hidden=true; if(ok)ok.hidden=true;
+  var m=location.hash.match(/^#product-(\d+)$/);
+  var productId=m?+m[1]:0;
+  var rating=+document.getElementById('reviewRating').value;
+  var comment=(document.getElementById('reviewComment').value||'').trim();
+  if(!productId){fail('পণ্যটি আবার খুলে রিভিউ দিন।');return false;}
+  if(!(rating>=1&&rating<=5)){fail('রেটিং বেছে নিন।');return false;}
+  if(comment.length<3){fail('মন্তব্য লিখুন।');return false;}
+  var sb=window.__ahymartInlineSb();
+  if(!sb){fail('নেটওয়ার্ক সমস্যা, পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');return false;}
+  if(btn){btn.disabled=true;btn.textContent='⏳ পাঠানো হচ্ছে...';}
+  sb.auth.getSession().then(function(res){
+    var user=res&&res.data&&res.data.session&&res.data.session.user;
+    if(!user){fail('রিভিউ দিতে আগে লগইন করুন।');return;}
+    var p=window.__ahymartProfile;
+    var name=((p&&p.name)||(user.user_metadata&&user.user_metadata.full_name)||(user.email?user.email.split('@')[0]:'')).trim();
+    if(name.length<2){fail('আপনার নাম লিখুন।');return;}
+    return sb.from('reviews').insert({product_id:productId,name:name,rating:rating,comment:comment}).then(function(r){
+      if(r.error){fail('রিভিউ পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।');return;}
+      document.getElementById('reviewComment').value='';
+      if(btn){btn.disabled=false;btn.textContent='⭐ রিভিউ পাঠান';}
+      if(ok){ok.textContent='✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।';ok.hidden=false;}
+    });
+  }).catch(function(){fail('রিভিউ পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।');});
   return false;
 };
 document.addEventListener('keydown',function(e){if(e.key==='Escape')window.closeAuthInline();});

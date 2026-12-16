@@ -279,8 +279,8 @@ $("#coDistrict").addEventListener("change", async e=>{
   }catch(err){}
 });
 loadDistricts();
-$("#coForm").addEventListener("submit", async e => {
-  e.preventDefault();
+async function handleCheckoutSubmit(e){
+  if(e){e.preventDefault();e.stopPropagation();if(e.__checkoutHandled)return;e.__checkoutHandled=true;}
   if (!validate()) return;
   const btn=$("#coSubmit"); btn.disabled=true; btn.textContent="⏳ অর্ডার পাঠানো হচ্ছে...";
   const payload={
@@ -311,7 +311,9 @@ $("#coForm").addEventListener("submit", async e => {
     await copyOrder(); window.open(MESSENGER,"_blank","noopener");
   }
   btn.disabled=false; btn.textContent="✅ অর্ডার করুন (ক্যাশ অন ডেলিভারি)";
-});
+}
+window.__ahymartCheckoutSubmit=handleCheckoutSubmit;
+$("#coForm").addEventListener("submit",handleCheckoutSubmit);
 
 $("#year").textContent = new Date().getFullYear();
 document.querySelectorAll(".overlay").forEach(o => { o.hidden = true; });
@@ -323,8 +325,8 @@ renderCart();
 const STATUS_BN={placed:"অর্ডার গৃহীত হয়েছে",processing:"প্যাক করা হচ্ছে",shipped:"কুরিয়ারে পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন ✅",returned:"ফেরত এসেছে",cancelled:"বাতিল হয়েছে",refunded:"টাকা ফেরত দেওয়া হয়েছে"};
 $("#trackLink").onclick=e=>{e.preventDefault();openOverlay("#trackOverlay");};
 $("#trackClose").onclick=()=>closeOverlay("#trackOverlay");
-$("#trackForm").addEventListener("submit",async e=>{
-  e.preventDefault();
+async function handleTrackSubmit(e){
+  if(e){e.preventDefault();e.stopPropagation();if(e.__trackHandled)return;e.__trackHandled=true;}
   const box=$("#trackResult"); box.innerHTML="⏳ খোঁজা হচ্ছে...";
   try{
     const r=await fetch(`/api/track?order=${encodeURIComponent($("#trackOrder").value.trim())}&phone=${encodeURIComponent($("#trackPhone").value.trim())}`);
@@ -334,7 +336,9 @@ $("#trackForm").addEventListener("submit",async e=>{
       box.innerHTML=`<div class="co-summary"><div><span>অর্ডার নম্বর</span><span>${o.order_number}</span></div><div><span>অবস্থা</span><span>${STATUS_BN[o.status]||o.status}</span></div><div><span>পেমেন্ট</span><span>${o.payment_status||"-"}</span></div><div class="grand"><span>ডেলিভারিতে দিতে হবে</span><span>${fmt(o.cod_amount||0)}</span></div></div><p class="modal-note">সাধারণত ২–৫ দিনে ডেলিভারি হয়।</p>`;
     }else box.innerHTML="⚠️ "+(d.message||"Order pawa jayni");
   }catch(err){box.innerHTML="⚠️ নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।";}
-});
+}
+window.__ahymartTrackSubmit=handleTrackSubmit;
+$("#trackForm").addEventListener("submit",handleTrackSubmit);
 
 /* Catalog loading disabled: products will be added later after website fixes. */
 
@@ -538,8 +542,8 @@ async function loadHistory(){
     box.innerHTML='<p class="history-empty">হিস্ট্রি লোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।</p>';
   }
 }
-$("#profileForm").addEventListener("submit",async e=>{
-  e.preventDefault();
+async function handleProfileSubmit(e){
+  if(e){e.preventDefault();e.stopPropagation();if(e.__profileHandled)return;e.__profileHandled=true;}
   const user=window.__ahymartUser,err=$("#profileError"),ok=$("#profileOk"),btn=$("#profileSave");
   err.hidden=true;ok.hidden=true;
   if(!sb||!user){err.textContent="আগে লগইন করুন।";err.hidden=false;return;}
@@ -566,7 +570,9 @@ $("#profileForm").addEventListener("submit",async e=>{
     err.textContent="প্রোফাইল সেভ হয়নি। একটু পরে আবার চেষ্টা করুন।";err.hidden=false;
   }
   btn.disabled=false;btn.textContent="💾 প্রোফাইল সেভ করুন";
-});
+}
+window.__ahymartProfileSubmit=handleProfileSubmit;
+$("#profileForm").addEventListener("submit",handleProfileSubmit);
 if(sb){
   sb.auth.getSession().then(({data})=>renderAuth(data.session?data.session.user:null));
   sb.auth.onAuthStateChange((event,session)=>renderAuth(session?session.user:null));
@@ -642,8 +648,8 @@ async function loadReviews(productId){
   }
 }
 window.loadReviews=loadReviews;
-$("#reviewForm").addEventListener("submit",async e=>{
-  e.preventDefault();
+async function handleReviewSubmit(e){
+  if(e){e.preventDefault();e.stopPropagation();if(e.__reviewHandled)return;e.__reviewHandled=true;}
   const err=$("#reviewError"),ok=$("#reviewOk"),btn=$("#reviewSubmit");
   err.hidden=true;ok.hidden=true;
   if(!window.__ahymartUser){renderReviewGate();err.textContent="রিভিউ দিতে আগে লগইন করুন।";err.hidden=false;return;}
@@ -664,7 +670,9 @@ $("#reviewForm").addEventListener("submit",async e=>{
     await loadReviews(modalId);loadReviewStats();
   }catch(ex){err.textContent="রিভিউ পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।";err.hidden=false;}
   btn.disabled=false;btn.textContent="⭐ রিভিউ পাঠান";
-});
+}
+window.__ahymartReviewSubmit=handleReviewSubmit;
+$("#reviewForm").addEventListener("submit",handleReviewSubmit);
 loadReviewStats();
 function openFromHash(){const m=location.hash.match(/^#product-(\d+)$/);if(m&&byId(+m[1]))openModal(+m[1]);}
 window.addEventListener("hashchange",openFromHash);
