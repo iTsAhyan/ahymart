@@ -256,3 +256,6 @@ button{font-family:inherit;cursor:pointer}
 
 .float-msg{border:0;cursor:pointer;color:#fff}
 .chat-messenger{border:1px solid #b3d9ff;background:#eef6ff;border-radius:999px;padding:6px 11px;text-decoration:none;color:#006aff;font-size:14px}
+
+.header-in{display:flex;align-items:center;gap:12px}.brand{order:1}.search{order:2;flex:1}.cart-btn{order:3}.menu-btn{order:4;margin-left:auto}
+@media(max-width:640px){.cart-label{display:none}.search{order:5;flex-basis:100%}.header-in{flex-wrap:wrap}.menu-btn{order:3}.cart-btn{order:2;margin-left:auto}}
