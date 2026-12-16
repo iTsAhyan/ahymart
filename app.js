@@ -179,17 +179,13 @@ function setCat(cat){
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === cat));
   renderGrid();
 }
-$("#chips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) setCat(c.dataset.cat); });
-document.querySelectorAll("[data-footcat]").forEach(a =>
-  a.addEventListener("click", () => {
-    query = ""; $("#searchInput").value = "";
-    setCat(a.dataset.footcat);
-  }));
-$("#searchInput").addEventListener("input", e => { query = e.target.value.trim(); renderGrid(); });
+window.__ahymartSetCat=setCat; /* chip clicks: inline chipInline() in index.html */
+/* footer categories: inline footCatInline() */
+window.__ahymartSearch=q=>{query=q;renderGrid();}; /* search: inline searchInline() */
 
 /* cart drawer */
-$("#cartBtn").onclick = () => { renderCart(); openOverlay("#drawerOverlay"); };
-$("#drawerClose").onclick = () => closeOverlay("#drawerOverlay");
+window.__ahymartRenderCart=renderCart;window.__ahymartOpenOverlay=openOverlay; /* cart: inline openCartInline() */
+/* drawer close: inline closeOverlayInline() */
 $("#areaSelect").addEventListener("change", () => renderCart());
 $("#drawerItems").addEventListener("click", e => {
   const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), rem = e.target.closest("[data-remove]");
@@ -244,7 +240,7 @@ $("#checkoutBtn").onclick = () => {
   if(window.applyProfileToCheckout)applyProfileToCheckout();
   closeOverlay("#drawerOverlay"); openOverlay("#checkoutOverlay");
 };
-$("#checkoutClose").onclick = () => closeOverlay("#checkoutOverlay");
+/* checkout close: inline closeOverlayInline() */
 
 async function copyOrder(){
   const text = orderMessage();
@@ -324,8 +320,8 @@ renderCart();
 
 /* order tracking */
 const STATUS_BN={placed:"অর্ডার গৃহীত হয়েছে",processing:"প্যাক করা হচ্ছে",shipped:"কুরিয়ারে পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন ✅",returned:"ফেরত এসেছে",cancelled:"বাতিল হয়েছে",refunded:"টাকা ফেরত দেওয়া হয়েছে"};
-$("#trackLink").onclick=e=>{e.preventDefault();openOverlay("#trackOverlay");};
-$("#trackClose").onclick=()=>closeOverlay("#trackOverlay");
+/* track link: inline openTrackInline() */
+/* track close: inline closeOverlayInline() */
 async function handleTrackSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__trackHandled)return;e.__trackHandled=true;}
   const box=$("#trackResult"); box.innerHTML="⏳ খোঁজা হচ্ছে...";
@@ -343,16 +339,15 @@ $("#trackForm").addEventListener("submit",handleTrackSubmit);
 
 /* Catalog loading disabled: products will be added later after website fixes. */
 
-/* menu drawer */
-const openMenu=o=>{$("#menuDrawer").hidden=!o;$("#menuBackdrop").hidden=!o};
-document.querySelectorAll("[data-menu-cat]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();openMenu(false);setCat(el.dataset.menuCat);document.querySelector("#grid").scrollIntoView({behavior:"smooth"})}));
-$("#menuTrack")?.addEventListener("click",e=>{e.preventDefault();openMenu(false);const t=document.querySelector("[data-track]")||[...document.querySelectorAll("a")].find(x=>x.textContent.includes("ট্র্যাক"));if(t)t.click()});
-$("#menuChat")?.addEventListener("click",e=>{e.preventDefault();openMenu(false);openChat()});
+/* menu drawer: inline handlers in index.html (toggleMenu/menuCatInline/
+   openTrackInline/openChatInline) — no app.js duplicates, so one tap can
+   never toggle twice and cancel itself. */
+const openMenu=o=>{if(window.setMenuInline)window.setMenuInline(o);else{$("#menuDrawer").hidden=!o;$("#menuBackdrop").hidden=!o}};
 
 /* chat + voice assistant */
 let chatOpened=false;
-function openChat(){$("#chatBox").hidden=false;if(!chatOpened){chatOpened=true;botSay("আসসালামু আলাইকুম! আমি AhyMart সহায়ক 🤖\nকোন পণ্যের দাম জানতে চান? লিখুন অথবা 🎤 চেপে মুখে বলুন।")}}
-$("#chatClose")?.addEventListener("click",()=>$("#chatBox").hidden=true);
+function openChat(){if(window.openChatInline){window.openChatInline();return;}$("#chatBox").hidden=false;if(!chatOpened&&!$("#chatBox").dataset.greeted){chatOpened=true;$("#chatBox").dataset.greeted=1;botSay("আসসালামু আলাইকুম! আমি AhyMart সহায়ক 🤖\nকোন পণ্যের দাম জানতে চান? লিখুন অথবা 🎤 চেপে মুখে বলুন।")}}
+/* chat close/send/quick/voice: inline handlers in index.html */
 function addMsg(t,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=t;$("#chatMsgs").appendChild(d);$("#chatMsgs").scrollTop=1e9}
 function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/[🤖🛍️❄️✅💰🚚🛒🎤💬]/g,""));u.lang="bn-BD";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function botSay(t,voice){addMsg(t,false);if(voice)speak(t)}
@@ -374,25 +369,10 @@ function sendChat(voice){
   addMsg(q,true);inp.value="";
   setTimeout(()=>{const r=answer(q);botSay(r,voice);fetch("/api/log-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"chat",message:q,reply:r,via:voice?"voice":"text"})}).catch(()=>{})},350);
 }
-$("#chatSend")?.addEventListener("click",()=>sendChat(false));
-$("#chatInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")sendChat(false)});
-document.querySelectorAll(".chat-quick button").forEach(b=>b.addEventListener("click",()=>{$("#chatInput").value=b.dataset.q;sendChat(false)}));
-$("#voiceBtn")?.addEventListener("click",()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){botSay("দুঃখিত, এই ব্রাউজারে ভয়েস সাপোর্ট নেই। Chrome ব্রাউজারে চেষ্টা করুন, অথবা লিখে পাঠান।");return}
-  const r=new SR();r.lang="bn-BD";r.interimResults=false;
-  const btn=$("#voiceBtn");btn.classList.add("listening");btn.textContent="🔴";
-  r.onresult=e=>{$("#chatInput").value=e.results[0][0].transcript;sendChat(true)};
-  r.onend=()=>{btn.classList.remove("listening");btn.textContent="🎤"};
-  r.onerror=()=>{btn.classList.remove("listening");btn.textContent="🎤";botSay("শুনতে পাইনি 😅 আবার 🎤 চেপে বলুন।")};
-  r.start();
-});
+window.__ahymartSendChat=sendChat;
 
-document.addEventListener("click",e=>{const d=$("#menuDrawer");if(d&&!d.hidden&&!e.target.closest("#menuDrawer")&&!e.target.closest("#menuBtn"))openMenu(false)});
-
-window.toggleMenu=function(e){e.stopPropagation();openMenu($("#menuDrawer").hidden)};
-window.closeMenu=function(){openMenu(false)};
-window.toggleChat=function(e){e.stopPropagation();$("#chatBox").hidden?openChat():$("#chatBox").hidden=true};
+/* outside-click close + toggleMenu/closeMenu/toggleChat: single inline
+   implementation in index.html; app.js must not overwrite or duplicate. */
 
 /* ===== Supabase Auth (user accounts) ===== */
 const SUPABASE_URL="https://fungoqxjvmcpfqokqgaa.supabase.co";
@@ -641,12 +621,11 @@ try{
     }catch(err){}
   });
 }catch(e){/* inline fallback in index.html restores the session */}
-$("#accountBtn").addEventListener("click",openAuth);
+/* account button: inline openAuthInline() */
 $("#authClose").addEventListener("click",()=>closeOverlay("#authOverlay"));
 $("#tabLogin").addEventListener("click",()=>setAuthMode("login"));
 $("#tabSignup").addEventListener("click",()=>setAuthMode("signup"));
-const menuAcc=$("#menuAccount");
-if(menuAcc)menuAcc.addEventListener("click",e=>{e.preventDefault();openMenu(false);openAuth();});
+/* menu account: inline openAuthInline() */
 async function handleAuthSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__authHandled)return;e.__authHandled=true;}
   // Mode from DOM (inline tab switcher) so a stale authMode can never flip login/signup.
