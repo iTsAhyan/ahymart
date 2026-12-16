@@ -26,7 +26,8 @@ export async function onRequest({request,env,params}){
   }
   if(path==="log-order"&&request.method==="POST"){
     const body=await request.json().catch(()=>({}));
-    if(env.ORDERS){await env.ORDERS.put("order:"+Date.now()+":"+(body.order_number||""),JSON.stringify(body));}
+    if(env.SHEET_WEBHOOK){await fetch(env.SHEET_WEBHOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).catch(()=>{});}
+    if(env.ORDERS){await env.ORDERS.put((body.type||"order")+":"+Date.now()+":"+(body.order_number||""),JSON.stringify(body));}
     return Response.json({success:true,stored:!!env.ORDERS});
   }
   if(path==="track"){
