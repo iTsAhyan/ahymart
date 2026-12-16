@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797452200">
+<link rel="stylesheet" href="style.css?v=1797452600">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546"]}
 </script>
@@ -282,7 +282,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=1797452200"></script>
+<script src="app.js?v=1797452600"></script>
 
 <div class="menu-drawer" id="menuDrawer" hidden>
   <div class="menu-head"><strong>Ahy<em>Mart</em></strong></div>
@@ -343,7 +343,7 @@ window.submitAuthInline=function(e){
   if(!window.supabase){fail('নেটওয়ার্ক সমস্যা, পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');return false;}
   if(btn){btn.disabled=true;btn.textContent='⏳ অপেক্ষা করুন...';}
   var sb;
-  try{sb=window.__ahymartSb||(window.__ahymartSb=window.supabase.createClient('https://fungoqxjvmcpfqokqgaa.supabase.co','sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk'));}
+  try{sb=window.__ahymartSb||(window.__ahymartSb=window.supabase.createClient('https://fungoqxjvmcpfqokqgaa.supabase.co','sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-fungoqxjvmcpfqokqgaa-auth-token'}}));}
   catch(ex){fail('নেটওয়ার্ক সমস্যা, পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');return false;}
   function errBn(m){m=(m||'').toLowerCase();
     if(m.indexOf('invalid login')>-1)return 'ইমেইল বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।';
@@ -393,7 +393,7 @@ window.submitAuthInline=function(e){
   return false;
 };
 
-window.__ahymartInlineSb=function(){if(window.__ahymartSb)return window.__ahymartSb;if(!window.supabase)return null;try{return window.__ahymartSb=window.supabase.createClient('https://fungoqxjvmcpfqokqgaa.supabase.co','sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk');}catch(e){return null;}};
+window.__ahymartInlineSb=function(){if(window.__ahymartSb)return window.__ahymartSb;if(!window.supabase)return null;try{return window.__ahymartSb=window.supabase.createClient('https://fungoqxjvmcpfqokqgaa.supabase.co','sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-fungoqxjvmcpfqokqgaa-auth-token'}});}catch(e){return null;}};
 window.__ahymartEsc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 window.submitCheckoutInline=function(e){
   if(e){e.preventDefault();e.stopPropagation();}
@@ -442,6 +442,7 @@ window.submitProfileInline=function(e){
     return sb.from('profiles').upsert(profile).then(function(r){
       if(r.error){fail('প্রোফাইল সেভ হয়নি। একটু পরে আবার চেষ্টা করুন।');return;}
       window.__ahymartProfile=profile;
+      if(window.applyProfileToForm)window.applyProfileToForm();
       var label=document.getElementById('accountLabel');
       if(label&&name)label.textContent=name.split(/\s+/)[0];
       if(btn){btn.disabled=false;btn.textContent='💾 প্রোফাইল সেভ করুন';}
@@ -477,6 +478,8 @@ window.submitReviewInline=function(e){
       document.getElementById('reviewComment').value='';
       if(btn){btn.disabled=false;btn.textContent='⭐ রিভিউ পাঠান';}
       if(ok){ok.textContent='✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।';ok.hidden=false;}
+      if(typeof window.loadReviews==='function'){window.loadReviews(productId,{preserveOk:true});}
+      if(typeof window.loadReviewStats==='function'){window.loadReviewStats();}
     });
   }).catch(function(){fail('রিভিউ পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।');});
   return false;
@@ -512,10 +515,12 @@ setTimeout(function(){add(r,false);fetch('/api/log-order',{method:'POST',headers
     timer=setTimeout(function(){
       var b=document.getElementById('reviewList'), mo=document.getElementById('modalOverlay');
       if(b&&mo&&!mo.hidden&&b.textContent.indexOf('লোড হচ্ছে')>-1){
-        b.innerHTML='<p class="history-empty">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনিই দিন! ⭐</p>';
+        var m2=(location.hash||'').match(/^#product-(\d+)$/);
+        if(m2&&typeof window.loadReviews==='function'){try{window.loadReviews(+m2[1]);return;}catch(e){}}
+        b.innerHTML='<p class="history-empty">রিভিউ লোড করা যায়নি। পণ্যটি বন্ধ করে আবার খুলুন।</p>';
         var avg=document.getElementById('reviewAvg'); if(avg)avg.textContent='';
       }
-    },7000);
+    },20000);
   }
   window.armReviewFallback=armReviewFallback;
   var modal=document.getElementById('modalOverlay');

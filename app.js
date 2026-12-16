@@ -79,6 +79,7 @@ function renderGrid(){
     </article>`).join("");
   $("#emptyMsg").hidden = list.length > 0;
   if (!list.length) $("#emptyMsg").textContent = "শীঘ্রই নতুন পণ্য আসছে — ওয়েবসাইট আপডেট চলছে।";
+  if(window.paintCardRatings)paintCardRatings();
 }
 
 function renderCart(pop){
@@ -264,10 +265,10 @@ async function loadDistricts(){
     const r=await fetch("/api/districts"); const d=await r.json();
     const sel=$("#coDistrict"), psel=$("#profileDistrict");
     (d.data||[]).forEach(x=>{
-      const o=document.createElement("option");o.value=x.id;o.textContent=x.bn_name||x.name;sel.appendChild(o);
-      if(psel){const p=document.createElement("option");p.value=x.bn_name||x.name;p.dataset.id=x.id;p.textContent=x.bn_name||x.name;psel.appendChild(p);}
+      const o=document.createElement("option");o.value=x.id;o.dataset.name=x.name||"";o.textContent=x.bn_name||x.name;sel.appendChild(o);
+      if(psel){const p=document.createElement("option");p.value=x.bn_name||x.name;p.dataset.id=x.id;p.dataset.name=x.name||"";p.textContent=x.bn_name||x.name;psel.appendChild(p);}
     });
-    if(window.__ahymartProfile)applyProfileToCheckout();
+    if(window.__ahymartProfile){applyProfileToCheckout();if(window.applyProfileToForm)applyProfileToForm();}
   }catch(e){}
 }
 $("#coDistrict").addEventListener("change", async e=>{
@@ -397,7 +398,15 @@ window.toggleChat=function(e){e.stopPropagation();$("#chatBox").hidden?openChat(
 const SUPABASE_URL="https://fungoqxjvmcpfqokqgaa.supabase.co";
 const SUPABASE_KEY="sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk";
 let sb=null, authMode="login";
-try{ if(window.supabase) sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
+const SUPABASE_AUTH_OPTIONS={auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:"sb-fungoqxjvmcpfqokqgaa-auth-token"}};
+window.__ahymartAuthOptions=SUPABASE_AUTH_OPTIONS;
+try{
+  // ONE shared client for the whole page (app.js + inline fallbacks). Multiple
+  // clients sharing one storage key race on refresh-token rotation and can
+  // log the user out on reload.
+  sb=window.__ahymartSb||(window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,SUPABASE_AUTH_OPTIONS):null);
+  if(sb)window.__ahymartSb=sb;
+}catch(e){}
 function authErrBn(m){
   m=(m||"").toLowerCase();
   if(m.includes("invalid login"))return "ইমেইল বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।";
@@ -427,7 +436,11 @@ function setAccountLabel(name){
   const n=String(name||"").trim();
   $("#accountLabel").textContent=n?n.split(/\s+/)[0]:"অ্যাকাউন্ট";
 }
-function renderAuth(user){
+let lastAuthUserId="__unset__";
+function renderAuth(user,force){
+  const uid=user?user.id:null;
+  const sameUser=uid===lastAuthUserId;
+  lastAuthUserId=uid;
   window.__ahymartUser=user||null;
   const name=metaName(user);
   const profileName=(window.__ahymartProfile&&window.__ahymartProfile.name)||"";
@@ -439,14 +452,16 @@ function renderAuth(user){
     const shown=profileName||name;
     if(shown&&!$("#profileName").value.trim())$("#profileName").value=shown;
     if(shown&&!$("#coName").value)$("#coName").value=shown;
-    loadProfile();
+    // getSession + INITIAL_SESSION + SIGNED_IN all fire for one login; loading
+    // the profile repeatedly can overwrite edits the user just typed/saved.
+    if(force||!sameUser)loadProfile();
   }else{
     window.__ahymartProfile=null;
-    $("#profileName").value="";
+    $("#profileName").value="";$("#profilePhone").value="";$("#profileAddress").value="";$("#profileDistrict").value="";
   }
   if(window.renderReviewGate)renderReviewGate();
 }
-function openAuth(){ openOverlay("#authOverlay"); if(window.__ahymartUser){loadProfile();loadHistory();} }
+function openAuth(){ openOverlay("#authOverlay"); if(window.__ahymartUser){if(!window.__ahymartProfile)loadProfile();loadHistory();} }
 window.openAuth=openAuth; window.setAuthMode=setAuthMode;
 $("#accountBtn").addEventListener("click",openAuth);
 $("#authClose").addEventListener("click",()=>closeOverlay("#authOverlay"));
@@ -472,11 +487,12 @@ async function handleAuthSubmit(e){
       const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin}});
       if(error)throw error;
       if(data.user&&data.user.identities&&data.user.identities.length===0)throw new Error("already registered");
-      if(data.session){toast("✅ অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম "+name.split(" ")[0]);closeOverlay("#authOverlay");}
+      if(data.session){renderAuth(data.session.user||data.user,true);toast("✅ অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম "+name.split(" ")[0]);closeOverlay("#authOverlay");}
       else{ok.textContent="✅ অ্যাকাউন্ট তৈরি হয়েছে! ইমেইলে নিশ্চিতকরণ লিংক পাঠানো হয়েছে — ইনবক্স চেক করে লিংকে ক্লিক করুন, তারপর লগইন করুন।";ok.hidden=false;setAuthMode("login");}
     }else{
       const {data,error}=await sb.auth.signInWithPassword({email,password});
       if(error)throw error;
+      if(data.session)renderAuth(data.session.user||data.user,true);
       toast("✅ লগইন হয়েছে! স্বাগতম।");
       closeOverlay("#authOverlay");
     }
@@ -509,13 +525,31 @@ function applyProfileToCheckout(){
   if(p.address)$("#coAddress").value=p.address;
   if(p.district){
     const sel=$("#coDistrict");
-    const opt=[...sel.options].find(o=>o.textContent.trim()===String(p.district).trim());
+    const opt=[...sel.options].find(o=>o.textContent.trim()===String(p.district).trim()||o.dataset.name===String(p.district).trim());
     if(opt&&sel.value!==opt.value){sel.value=opt.value;sel.dispatchEvent(new Event("change"));}
   }
 }
 window.applyProfileToCheckout=applyProfileToCheckout;
+function applyProfileToForm(){
+  const p=window.__ahymartProfile; if(!p)return;
+  if(p.name)$("#profileName").value=p.name;
+  $("#profilePhone").value=p.phone||"";
+  $("#profileAddress").value=p.address||"";
+  // District options load async from /api/districts. Setting .value before the
+  // matching <option> exists silently resets it to "" — and a later save then
+  // erases the saved district. Only set when the option is present; this is
+  // re-called after districts load.
+  if(p.district){
+    const sel=$("#profileDistrict");
+    const opt=[...sel.options].find(o=>o.value===String(p.district)||o.textContent.trim()===String(p.district).trim()||o.dataset.name===String(p.district).trim());
+    if(opt)sel.value=opt.value;
+  }
+}
+window.applyProfileToForm=applyProfileToForm;
+let profileVersion=0;
 async function loadProfile(){
   const user=window.__ahymartUser; if(!sb||!user)return;
+  const versionAtStart=profileVersion;
   const fallback=metaName(user);
   try{
     const {data,error}=await sb.from("profiles").select("name,phone,address,district").eq("id",user.id).maybeSingle();
@@ -530,14 +564,10 @@ async function loadProfile(){
       }catch(e){/* keep local fallback even if upsert is blocked */}
     }
     if(window.__ahymartUser!==user)return; // logged out / switched meanwhile
+    if(profileVersion!==versionAtStart)return; // user saved meanwhile — don't clobber with stale fetch
     window.__ahymartProfile=profile;
-    if(profile.name){
-      $("#profileName").value=profile.name;
-      setAccountLabel(profile.name);
-    }
-    $("#profilePhone").value=profile.phone||"";
-    $("#profileAddress").value=profile.address||"";
-    if(profile.district)$("#profileDistrict").value=profile.district;
+    if(profile.name)setAccountLabel(profile.name);
+    applyProfileToForm();
     applyProfileToCheckout();
     if(window.renderReviewGate)renderReviewGate();
   }catch(e){
@@ -578,12 +608,15 @@ async function handleProfileSubmit(e){
   const user=window.__ahymartUser,err=$("#profileError"),ok=$("#profileOk"),btn=$("#profileSave");
   err.hidden=true;ok.hidden=true;
   if(!sb||!user){err.textContent="আগে লগইন করুন।";err.hidden=false;return;}
+  const districtSel=$("#profileDistrict");
   const profile={
     id:user.id,
     name:$("#profileName").value.trim(),
     phone:$("#profilePhone").value.replace(/[\s-]/g,""),
     address:$("#profileAddress").value.trim(),
-    district:$("#profileDistrict").value,
+    // If district options haven't loaded yet the select reads "" — keep the
+    // previously saved district instead of erasing it.
+    district:districtSel.value||(districtSel.options.length<=1&&window.__ahymartProfile?window.__ahymartProfile.district||"":""),
     updated_at:new Date().toISOString()
   };
   if(profile.name.length<3){err.textContent="আপনার নাম লিখুন।";err.hidden=false;return;}
@@ -592,7 +625,13 @@ async function handleProfileSubmit(e){
   try{
     const {error}=await sb.from("profiles").upsert(profile);
     if(error)throw error;
+    profileVersion++;
     window.__ahymartProfile=profile;
+    try{ // verify what actually persisted (district/address included)
+      const {data:saved}=await withTimeout(sb.from("profiles").select("name,phone,address,district").eq("id",user.id).maybeSingle(),8000);
+      if(saved)window.__ahymartProfile={...profile,...saved};
+    }catch(e){/* save succeeded; keep local copy */}
+    applyProfileToForm();
     setAccountLabel(profile.name);
     applyProfileToCheckout();
     if(window.renderReviewGate)renderReviewGate();
@@ -606,8 +645,16 @@ async function handleProfileSubmit(e){
 window.__ahymartProfileSubmit=handleProfileSubmit;
 $("#profileForm").addEventListener("submit",handleProfileSubmit);
 if(sb){
-  sb.auth.getSession().then(({data})=>renderAuth(data.session?data.session.user:null));
-  sb.auth.onAuthStateChange((event,session)=>renderAuth(session?session.user:null));
+  // Restore persisted session on load/reload.
+  sb.auth.getSession()
+    .then(({data,error})=>{if(!error)renderAuth(data.session?data.session.user:null);})
+    .catch(()=>{});
+  sb.auth.onAuthStateChange((event,session)=>{
+    // Defer: calling Supabase queries (loadProfile etc.) synchronously inside
+    // this callback can deadlock on the auth lock and hang session restore.
+    const user=session?session.user:null;
+    setTimeout(()=>renderAuth(user,event==="SIGNED_IN"||event==="USER_UPDATED"),0);
+  });
 }
 
 /* ===== Product reviews (Supabase) ===== */
@@ -622,17 +669,19 @@ function paintCardRatings(){
 function withTimeout(promise,ms){
   return Promise.race([promise,new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))]);
 }
+window.paintCardRatings=paintCardRatings;
 async function loadReviewStats(){
   if(!sb)return;
   try{
-    const {data,error}=await withTimeout(sb.from("reviews").select("product_id,rating").limit(1000),6000);
+    const {data,error}=await withTimeout(sb.from("reviews").select("product_id,rating").limit(1000),15000);
     if(error)throw error;
     reviewStats={};
     (data||[]).forEach(r=>{const s=reviewStats[r.product_id]||(reviewStats[r.product_id]={sum:0,count:0});s.sum+=+r.rating;s.count++;});
     Object.values(reviewStats).forEach(s=>s.avg=s.sum/s.count);
     paintCardRatings();
-  }catch(e){/* reviews table not ready yet */}
+  }catch(e){/* keep last known stats; list load still works */}
 }
+window.loadReviewStats=loadReviewStats;
 
 function reviewDisplayName(){
   const user=window.__ahymartUser,p=window.__ahymartProfile;
@@ -655,28 +704,54 @@ function openReviewLogin(e){
 window.openReviewLoginInline=openReviewLogin;
 const reviewLoginBtn=$("#reviewLoginBtn");
 if(reviewLoginBtn)reviewLoginBtn.addEventListener("click",openReviewLogin);
-async function loadReviews(productId){
+let reviewLoadSeq=0;
+function renderReviewList(data){
   const box=$("#reviewList"),avg=$("#reviewAvg");
   if(!box)return;
-  renderReviewGate();
-  $("#reviewError").hidden=true;$("#reviewOk").hidden=true;
-  if(!sb){box.innerHTML='<p class="history-empty">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনিই দিন! ⭐</p>';return;}
-  box.innerHTML='<p class="history-empty">⏳ রিভিউ লোড হচ্ছে…</p>';avg.textContent="";
-  try{
-    const {data,error}=await withTimeout(sb.from("reviews").select("name,rating,comment,created_at").eq("product_id",productId).order("created_at",{ascending:false}).limit(50),6000);
-    if(modalId!==productId)return;
-    if(error)throw error;
-    if(!data||!data.length){box.innerHTML='<p class="history-empty">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনিই দিন! ⭐</p>';return;}
-    const mean=data.reduce((s,r)=>s+ +r.rating,0)/data.length;
-    avg.textContent=`— ${stars(mean)} ${mean.toFixed(1)}/৫ (${data.length}টি)`;
-    box.innerHTML=data.map(r=>{
-      const date=r.created_at?new Date(r.created_at).toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}):"";
-      return `<div class="review-item"><div class="review-top"><strong>${escHtml(r.name)}</strong><span class="stars">${stars(+r.rating)}</span></div><p>${escHtml(r.comment)}</p><small>${escHtml(date)}</small></div>`;
-    }).join("");
-  }catch(e){
-    if(modalId!==productId)return;
+  if(!data||!data.length){
     avg.textContent="";
     box.innerHTML='<p class="history-empty">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনিই দিন! ⭐</p>';
+    return;
+  }
+  const mean=data.reduce((sum,r)=>sum+ +r.rating,0)/data.length;
+  avg.textContent=`— ${stars(mean)} ${mean.toFixed(1)}/৫ (${data.length}টি)`;
+  box.innerHTML=data.map(r=>{
+    const date=r.created_at?new Date(r.created_at).toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}):"";
+    return `<div class="review-item"><div class="review-top"><strong>${escHtml(r.name)}</strong><span class="stars">${stars(+r.rating)}</span></div><p>${escHtml(r.comment)}</p><small>${escHtml(date)}</small></div>`;
+  }).join("");
+}
+async function fetchReviews(productId){
+  const {data,error}=await withTimeout(
+    sb.from("reviews").select("id,name,rating,comment,created_at").eq("product_id",productId).order("created_at",{ascending:false}).limit(50),
+    15000);
+  if(error)throw error;
+  return data||[];
+}
+async function loadReviews(productId,opts){
+  const box=$("#reviewList"),avg=$("#reviewAvg");
+  if(!box)return;
+  const seq=++reviewLoadSeq;
+  renderReviewGate();
+  $("#reviewError").hidden=true;
+  if(!(opts&&opts.preserveOk))$("#reviewOk").hidden=true;
+  if(!sb){renderReviewList([]);return;}
+  box.innerHTML='<p class="history-empty">⏳ রিভিউ লোড হচ্ছে…</p>';avg.textContent="";
+  try{
+    let data;
+    try{ data=await fetchReviews(productId); }
+    catch(e){ data=await fetchReviews(productId); } // one retry — a slow first query must not read as "no reviews"
+    if(seq!==reviewLoadSeq||modalId!==productId)return;
+    renderReviewList(data);
+    // Keep card average in sync with what the list shows.
+    if(data.length){
+      reviewStats[productId]={sum:data.reduce((sum,r)=>sum+ +r.rating,0),count:data.length};
+      reviewStats[productId].avg=reviewStats[productId].sum/data.length;
+    }else delete reviewStats[productId];
+    paintCardRatings();
+  }catch(e){
+    if(seq!==reviewLoadSeq||modalId!==productId)return;
+    avg.textContent="";
+    box.innerHTML='<p class="history-empty">রিভিউ লোড করা যায়নি। পণ্যটি বন্ধ করে আবার খুলুন।</p>';
   }
 }
 window.loadReviews=loadReviews;
@@ -693,13 +768,28 @@ async function handleReviewSubmit(e){
   if(comment.length<3){err.textContent="মন্তব্য লিখুন।";err.hidden=false;return;}
   if(!sb){err.textContent="নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।";err.hidden=false;return;}
   btn.disabled=true;btn.textContent="⏳ পাঠানো হচ্ছে...";
+  const productId=modalId;
   try{
-    const {error}=await withTimeout(sb.from("reviews").insert({product_id:modalId,name,rating,comment}),8000);
+    const {error}=await withTimeout(
+      sb.from("reviews").insert({product_id:productId,name,rating,comment}),
+      15000);
     if(error)throw error;
+    const inserted={name,rating,comment,created_at:new Date().toISOString()};
     $("#reviewComment").value="";
     ok.textContent="✅ ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।";ok.hidden=false;
     toast("⭐ রিভিউ দেওয়ার জন্য ধন্যবাদ!");
-    await loadReviews(modalId);loadReviewStats();
+    // Show the just-saved review immediately from the submitted values, then
+    // refresh the full list + card average from the server.
+    if(inserted&&modalId===productId){
+      const box=$("#reviewList");
+      if(box&&box.querySelector(".review-item")){
+        const date=inserted.created_at?new Date(inserted.created_at).toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}):"";
+        box.insertAdjacentHTML("afterbegin",`<div class="review-item"><div class="review-top"><strong>${escHtml(inserted.name)}</strong><span class="stars">${stars(+inserted.rating)}</span></div><p>${escHtml(inserted.comment)}</p><small>${escHtml(date)}</small></div>`);
+      }else renderReviewList([inserted]);
+    }
+    await loadReviews(productId,{preserveOk:true});
+    ok.hidden=false;
+    loadReviewStats();
   }catch(ex){err.textContent="রিভিউ পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।";err.hidden=false;}
   btn.disabled=false;btn.textContent="⭐ রিভিউ পাঠান";
 }
