@@ -53,7 +53,8 @@ function delivery(){ return cartCount() ? +$("#areaSelect").value : 0; }
 
 function imgHTML(p){
   if (IMAGES[p.id]) return `<img src="${IMAGES[p.id]}" alt="${p.name}" loading="lazy">`;
-  return `${ICONS[p.icon]}<span class="ph-letter">${p.name.charAt(0)}</span>`;
+  const letter = (p.name.replace(/^[^A-Za-z]+/, "").charAt(0) || "A").toUpperCase();
+  return `${ICONS[p.icon]}<span class="ph-letter" aria-hidden="true">${letter}</span>`;
 }
 function gradStyle(p){ return IMAGES[p.id] ? "" : `style="background:linear-gradient(135deg,${p.grad[0]},${p.grad[1]})"`; }
 
@@ -105,7 +106,9 @@ function renderCart(pop){
   $("#delCharge").textContent = fmt(delivery());
   $("#grandTotal").textContent = fmt(subtotal() + delivery());
   $("#checkoutBtn").disabled = !n;
-  $("#checkoutBtn").style.opacity = n ? 1 : .5;
+  $("#coSubmit").disabled = !n;
+  $("#copyBtn").disabled = !n;
+  $("#areaSelect").disabled = !n;
   saveCart();
 }
 
@@ -122,8 +125,15 @@ function addToCart(id, qty){
 }
 
 /* overlays */
-function openOverlay(sel){ $(sel).hidden = false; document.body.style.overflow = "hidden"; }
-function closeOverlay(sel){ $(sel).hidden = true; document.body.style.overflow = ""; }
+function openOverlay(sel){
+  document.querySelectorAll(".overlay").forEach(o => { o.hidden = true; });
+  $(sel).hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function closeOverlay(sel){
+  $(sel).hidden = true;
+  if (!document.querySelector(".overlay:not([hidden])")) document.body.style.overflow = "";
+}
 document.querySelectorAll(".overlay").forEach(o =>
   o.addEventListener("click", e => { if (e.target === o) closeOverlay("#" + o.id); }));
 document.addEventListener("keydown", e => {
@@ -165,7 +175,10 @@ function setCat(cat){
 }
 $("#chips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) setCat(c.dataset.cat); });
 document.querySelectorAll("[data-footcat]").forEach(a =>
-  a.addEventListener("click", () => setCat(a.dataset.footcat)));
+  a.addEventListener("click", () => {
+    query = ""; $("#searchInput").value = "";
+    setCat(a.dataset.footcat);
+  }));
 $("#searchInput").addEventListener("input", e => { query = e.target.value.trim(); renderGrid(); });
 
 /* cart drawer */
@@ -245,5 +258,7 @@ $("#coForm").addEventListener("submit", async e => {
 });
 
 $("#year").textContent = new Date().getFullYear();
+document.querySelectorAll(".overlay").forEach(o => { o.hidden = true; });
+document.body.style.overflow = "";
 renderGrid();
 renderCart();

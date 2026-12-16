@@ -50,7 +50,7 @@
 <section class="hero">
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <span class="hero-badge">❄️ শীতের কালেকশন এসে গেছে</span>
+      <span class="hero-badge">❄️ শীতের কালেকশন এসে গেছে • ৳290 থেকে শুরু</span>
       <h1>সবকিছু <span>এক জায়গায়</span></h1>
       <p>প্রিমিয়াম কমফোর্টার, এসি কাঁথা, তাঁত শাড়ি আর শীতের ফ্যাশন — সেরা দামে, সারাদেশে ক্যাশ অন ডেলিভারিতে। পণ্য হাতে পেয়ে টাকা পরিশোধ করুন।</p>
       <div class="hero-cta">
@@ -158,10 +158,10 @@
       </select>
       <div class="totals">
         <div><span>সাবটোটাল</span><strong id="subTotal">৳0</strong></div>
-        <div><span>ডেলিভারি চার্জ</span><strong id="delCharge">৳120</strong></div>
+        <div><span>ডেলিভারি চার্জ</span><strong id="delCharge">৳0</strong></div>
         <div class="grand"><span>সর্বমোট</span><strong id="grandTotal">৳0</strong></div>
       </div>
-      <button class="btn btn-primary btn-block" id="checkoutBtn">অর্ডার সম্পন্ন করুন →</button>
+      <button class="btn btn-primary btn-block" id="checkoutBtn" disabled>অর্ডার সম্পন্ন করুন →</button>
     </div>
   </aside>
 </div>
@@ -178,8 +178,8 @@
       <label>সম্পূর্ণ ঠিকানা *<textarea id="coAddress" rows="2" placeholder="বাসা/হোল্ডিং, রোড, এলাকা, জেলা" autocomplete="street-address" required></textarea></label>
       <label>নোট (ঐচ্ছিক)<input id="coNote" type="text" placeholder="রং/সাইজ বা বিশেষ নির্দেশনা"></label>
       <p class="co-error" id="coError" hidden></p>
-      <button type="submit" class="btn btn-primary btn-block">💬 মেসেঞ্জারে অর্ডার পাঠান</button>
-      <button type="button" class="btn btn-outline btn-block" id="copyBtn">📋 অর্ডার মেসেজ কপি করুন</button>
+      <button type="submit" class="btn btn-primary btn-block" id="coSubmit" disabled>💬 মেসেঞ্জারে অর্ডার পাঠান</button>
+      <button type="button" class="btn btn-outline btn-block" id="copyBtn" disabled>📋 অর্ডার মেসেজ কপি করুন</button>
       <p class="modal-note">মেসেঞ্জার খুললে মেসেজটি পেস্ট করে পাঠিয়ে দিন। আমরাও কপি করে রেখেছি আপনার সুবিধার জন্য।</p>
     </form>
   </div>
