@@ -4,14 +4,14 @@
    No key / any error -> 503 {fallback:true} and the site answers with its
    built-in rule-based shop knowledge. */
 const CATALOG = [
-  [11, "B72-B 6-in-1 Wireless Earbuds (3 Pairs)", "গ্যাজেট", 1890, 2490],
+  [11, "B72-B 6-in-1 Wireless Earbuds (3 Pairs)", "গ্যাজেট", 1690, 2490],
   [12, "FRB N-26 Wireless Neckband Earphone", "গ্যাজেট", 990, 1390],
-  [13, "Portable Electric Clothes Dryer", "হোম ও লিভিং", 1790, 2290],
-  [14, "Mini Portable Electric Room Heater", "হোম ও লিভিং", 1350, 1790],
+  [13, "Portable Electric Clothes Dryer", "হোম ও লিভিং", 1690, 2290],
+  [14, "Mini Portable Electric Room Heater", "হোম ও লিভিং", 1190, 1790],
   [15, "Panda Baby Winter Suit", "হোম ও লিভিং", 790, 1090],
   [16, "A9 Wi-Fi Mini IP Camera 1080P", "গ্যাজেট", 890, 1290],
   [17, "3 in 1 Rechargeable Women's Razor & Eyebrow Trimmer", "বিউটি", 850, 1150],
-  [18, "Electric Massage Comb", "বিউটি", 1990, 2590],
+  [18, "Electric Massage Comb", "বিউটি", 1790, 2590],
   [19, "Hismile Teeth Whitening Serum", "বিউটি", 690, 990],
   [20, "Scalp Massage Comb", "বিউটি", 590, 850],
   [21, "Kemei Grooming Kit", "বিউটি", 1090, 1490],
