@@ -226,25 +226,13 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
       <fieldset class="pay-box"><legend>💳 পেমেন্টের ধরন</legend>
         <label class="pay-opt"><input type="radio" name="payMethod" value="cod" checked onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> 🚚 ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ (ঢাকায় ৳70 / বাইরে ৳120) অগ্রিম বিকাশ/নগদ/রকেটে, পণ্যের দাম ডেলিভারির সময়</label>
         <label class="pay-opt"><input type="radio" name="payMethod" value="advance" onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> 📱 ফুল অগ্রিম পেমেন্ট — পুরো টাকা (পণ্যের দাম + ডেলিভারি চার্জ) অগ্রিম বিকাশ/নগদ/রকেটে</label>
-        <div id="advanceBox">
-          <p class="pay-note" id="payExplain"></p>
-          <div class="pay-providers">
-            <label class="pay-opt"><input type="radio" name="payProvider" value="bkash" checked onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> বিকাশ</label>
-            <label class="pay-opt"><input type="radio" name="payProvider" value="nagad" onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> নগদ</label>
-            <label class="pay-opt"><input type="radio" name="payProvider" value="rocket" onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> রকেট</label>
-          </div>
-          <p class="pay-line">নম্বর: <strong id="payNumber">01821530064</strong> <button type="button" class="btn btn-outline pay-copy" onclick="window.__ahymartCopyPay&&window.__ahymartCopyPay('number')">কপি</button></p>
-          <p class="pay-line">রেফারেন্স কোড: <strong id="payRef">—</strong> <button type="button" class="btn btn-outline pay-copy" onclick="window.__ahymartCopyPay&&window.__ahymartCopyPay('ref')">কপি</button></p>
-          <p class="pay-note">Send Money করার সময় রেফারেন্সে উপরের কোডটি বসাবেন। অগ্রিম দিতে হবে: <strong id="payAmountText">—</strong></p>
-          <label>TrxID (ঐচ্ছিক)<input id="coTrx" type="text" placeholder="টাকা পাঠানোর পর TrxID বসান"></label>
-          <label>যে নম্বর থেকে পাঠিয়েছেন (ঐচ্ছিক)<input id="coSender" type="tel" placeholder="01XXXXXXXXX"></label>
-          <p class="pay-note" id="payStatus"></p><p class="pay-note">অথবা আলাদা পেমেন্ট পেজে যান: <a id="epayLink" href="https://epay.ahymart.com" target="_blank" rel="noopener">epay.ahymart.com</a></p>
-        </div>
+        <p class="pay-note" id="payExplain"></p>
+        <p class="pay-note">অর্ডার জমা দিলেই পেমেন্ট পেজ <strong>epay.ahymart.com</strong>-এ নিয়ে যাওয়া হবে — নম্বর, রেফারেন্স কোড ও TrxID সেখানেই পাবেন।</p>
       </fieldset>
       <p class="co-error" id="coError" hidden></p>
-      <button type="submit" class="btn btn-primary btn-block" id="coSubmit" disabled>✅ অর্ডার করুন</button>
+      <button type="submit" class="btn btn-primary btn-block" id="coSubmit" disabled>✅ অর্ডার করে পেমেন্টে যান</button>
       <button type="button" class="btn btn-outline btn-block" id="copyBtn" disabled>📋 অর্ডার মেসেজ কপি করুন</button>
-      <p class="advance-notice">💳 দুই ক্ষেত্রেই বিকাশ/নগদ/রকেটে অগ্রিম পাঠাতে হবে: ক্যাশ অন ডেলিভারিতে শুধু ডেলিভারি চার্জ, ফুল অগ্রিমে পুরো টাকা। Send Money-র রেফারেন্সে কোডটি অবশ্যই বসাবেন।</p></form>
+      <p class="advance-notice">💳 দুই ক্ষেত্রেই বিকাশ/নগদ/রকেটে অগ্রিম পাঠাতে হবে: ক্যাশ অন ডেলিভারিতে শুধু ডেলিভারি চার্জ, ফুল অগ্রিমে পুরো টাকা। অর্ডারের পর epay পেজে রেফারেন্স কোড বসিয়ে পাঠাবেন।</p></form>
   </div>
 </div>
 
@@ -717,7 +705,7 @@ window.__ahymartChatAnswer=function(q){
   if(/রিফান্ড|refund|রিটার্ন|ফেরত|return|এক্সচেঞ্জ|exchange|ওয়ারেন্টি|warranty|নষ্ট|ত্রুটি/.test(s))
     return {text:'↩️ রিটার্ন/রিফান্ড নীতি: পণ্য ত্রুটিপূর্ণ বা ভুল এলে ৭ দিনের মধ্যে আনবক্সিং ভিডিওসহ জানালে এক্সচেঞ্জ বা রিফান্ড হবে। ডেলিভারি চার্জ ফেরতযোগ্য নয়, আর মন বদলালে রিটার্ন হয় না। সমস্যা হলে মেসেঞ্জারে ভিডিওটা পাঠান।'};
   if(/পেমেন্ট|বিকাশ|নগদ|রকেট|bkash|nagad|rocket|অগ্রিম|advance|টাকা কিভাবে|টাকা কীভাবে/.test(s))
-    return {text:'💰 পেমেন্ট ২ভাবে:\n১) ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ (ঢাকায় ৳70 / বাইরে ৳120) অগ্রিম বিকাশ/নগদ/রকেটে, পণ্যের দাম পণ্য হাতে পেয়ে।\n২) ফুল অগ্রিম — পুরো টাকা (পণ্যের দাম + ডেলিভারি চার্জ) অগ্রিম।\nনম্বর: 01821530064 (তিনটাতেই একই নম্বর)। চেকআউটে রেফারেন্স কোড (AHY-XXXXXX) পাবেন — Send Money-র রেফারেন্সে সেই কোডটি বসিয়ে পাঠালেই পেমেন্ট অটো মিলে যাবে। TrxID থাকলে ঐচ্ছিকভাবে বসাতে পারেন।'};
+    return {text:'💰 পেমেন্ট ২ভাবে:\n১) ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ (ঢাকায় ৳70 / বাইরে ৳120) অগ্রিম বিকাশ/নগদ/রকেটে, পণ্যের দাম পণ্য হাতে পেয়ে।\n২) ফুল অগ্রিম — পুরো টাকা (পণ্যের দাম + ডেলিভারি চার্জ) অগ্রিম।\nনম্বর: 01821530064 (তিনটাতেই একই নম্বর)। অর্ডার জমা দিলে epay.ahymart.com পেমেন্ট পেজে নিয়ে যাবে — সেখানে নম্বর ও রেফারেন্স কোড পাবেন, Send Money-র রেফারেন্সে কোডটি বসিয়ে পাঠালেই পেমেন্ট অটো মিলে যাবে। TrxID ঐচ্ছিক।'};
   if(/ডেলিভারি|delivery|চার্জ|কত দিন|কয়দিন|কয়দিন|পৌঁছ/.test(s))
     return {text:'🚚 ডেলিভারি চার্জ: ঢাকার ভিতরে ৳70, বাইরে ৳120। সাধারণত ২–৫ দিনে পৌঁছায়। ক্যাশ অন ডেলিভারিতেও ডেলিভারি চার্জ অগ্রিম বিকাশ/নগদ/রকেটে দিতে হয়, পণ্যের দাম পণ্য হাতে পেয়ে। চাইলে ফুল অগ্রিমও দেওয়া যায়।'};
   if(/ট্র্যাক|track|অর্ডার কোথায়|অর্ডার কই/.test(s))
@@ -828,7 +816,7 @@ window.voiceChatInline=function(e){
     body:JSON.stringify({visitor_id:vid,session_id:sid,page:page,referrer:document.referrer||null})}).catch(function(){});
 }catch(e){}})();
 </script>
-<script src="app.js?v=1797463000"></script>
+<script src="app.js?v=1797464000"></script>
 <script>
 /* Independent auto-login + review loader fallback.
    Runs AFTER app.js and does not depend on it: if app.js throws before its

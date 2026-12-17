@@ -42,10 +42,10 @@ async function submitClaim(){
  ref=refInput.value.trim().toUpperCase(); refText.textContent=ref||'—';
  if(!/^AHY-[A-Z0-9]{6}$/.test(ref)){msg.textContent='⚠️ সঠিক রেফারেন্স কোড দিন (AHY-XXXXXX)';return}
  if(!amountInput.value||+amountInput.value<=0){msg.textContent='⚠️ পরিমাণ দিন';return}
- var SB='https://fungoqxjvmcpfqokqgaa.supabase.co',KEY='sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk';
- var row={reference:ref,provider:provider.value,amount:+amountInput.value,amount_type:amountType.value,trxid:trxid.value.trim().toUpperCase()||null,sender_phone:sender.value.trim()||null,status:'pending'};
- var r=await fetch(SB+'/rest/v1/payment_claims',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
- msg.textContent=r.ok?'✅ জমা হয়েছে! পেমেন্ট মিললেই নিশ্চিত হবে।':'⚠️ জমা হয়নি (হয়তো আগেই জমা আছে) — অবস্থা দেখুন।';
+ var row={reference:ref,provider:provider.value,amount:+amountInput.value,amount_type:amountType.value,trxid:trxid.value.trim().toUpperCase()||null,sender_phone:sender.value.trim()||null};
+ var r=await fetch('/api/payment-claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(row)});
+ var d=await r.json().catch(function(){return{}});
+ msg.textContent=d.success?'✅ জমা হয়েছে! পেমেন্ট মিললেই নিশ্চিত হবে।':'⚠️ জমা হয়নি — পরিমাণ/রেফারেন্স মিলিয়ে আবার দেখুন।';
  checkStatus();
 }
 async function checkStatus(){
