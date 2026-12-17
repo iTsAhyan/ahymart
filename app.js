@@ -820,7 +820,7 @@ async function loadHistory(){
   box.innerHTML='<p class="history-empty">⏳ লোড হচ্ছে…</p>';
   try{
     const q=new URLSearchParams({select:"order_number,items,total,created_at,address",note:"ilike.*account: "+user.email+"*",order:"created_at.desc",limit:"20"});
-    const data=await restFetch("/orders?"+q.toString(),{},true);
+    const data=await Promise.race([restFetch("/orders?"+q.toString(),{timeoutMs:6000},true),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),9000))]);
     if(!data||!data.length){box.innerHTML='<p class="history-empty">এখনো কোনো অর্ডার নেই। কেনাকাটা শুরু করুন! 🛍️</p>';return;}
     box.innerHTML=data.map(o=>{
       let items=o.items;
@@ -830,9 +830,10 @@ async function loadHistory(){
       return `<div class="history-item"><div class="history-top"><strong>অর্ডার #${escHtml(o.order_number||"-")}</strong><span class="history-date">${escHtml(date)}</span></div>${itemText?`<div class="history-items">${itemText}</div>`:""}<div class="history-total">সর্বমোট: ${fmt(+o.total||0)}</div></div>`;
     }).join("");
   }catch(e){
-    box.innerHTML='<p class="history-empty">হিস্ট্রি লোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।</p>';
+    box.innerHTML='<p class="history-empty">হিস্ট্রি লোড করা যায়নি। <button type="button" class="btn btn-outline" onclick="window.__ahymartLoadHistory()">আবার চেষ্টা করুন</button></p>';
   }
 }
+window.__ahymartLoadHistory=loadHistory;
 async function handleProfileSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__profileHandled)return;e.__profileHandled=true;}
   const user=window.__ahymartUser,err=$("#profileError"),ok=$("#profileOk"),btn=$("#profileSave");
