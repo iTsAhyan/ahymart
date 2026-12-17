@@ -51,13 +51,20 @@ small{color:#778}.search{width:100%;max-width:420px}
   <div class="wrap"><table id="banned"><thead><tr><th>Mobile / Email</th><th>Reason</th><th>Time</th><th></th></tr></thead><tbody></tbody></table></div></div>
  <div class="card"><h3>📩 SMS Payments</h3><div class="wrap"><table id="sms"><thead><tr><th>Provider</th><th>Amount</th><th>TrxID</th><th>Reference</th><th>Status</th><th>Time</th></tr></thead><tbody></tbody></table></div></div>
 </div>
+<div class="card"><h3>🎟️ Discount Coupons (bishesh din)</h3>
+<p><input id="cpCode" placeholder="Code (EID100)" style="text-transform:uppercase">
+<select id="cpAmount"><option value="50">৳50</option><option value="100">৳100</option></select>
+<input id="cpExpiry" type="date" title="Expiry">
+<input id="cpMax" type="number" min="1" placeholder="Max uses (khali=unlimited)" style="width:190px">
+<button class="green" onclick="createCoupon()">Coupon Banao</button> <span id="cpMsg"></span></p>
+<div class="wrap"><table id="coupons"><thead><tr><th>Code</th><th>Amount</th><th>Used / Max</th><th>Expiry</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div></div>
 <div class="card"><h3>👤 Recent Customers (account)</h3><div class="wrap"><table id="profiles"><thead><tr><th>Name</th><th>Phone</th><th>District</th><th>Address</th></tr></thead><tbody></tbody></table></div></div>
 </div></main>
 <script>
 var SB='https://fungoqxjvmcpfqokqgaa.supabase.co',KEY='sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk';
 var ADMINS=['ahyanarfinofficial@gmail.com','ahyancreationsltd@gmail.com'];
 var tok=localStorage.getItem('ahymart_admin_token')||'';
-var D={orders:[],claims:[],sms:[],views:[],profiles:[],banned:[]};
+var D={orders:[],claims:[],sms:[],views:[],profiles:[],banned:[],coupons:[]};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(n){return '৳'+Number(n||0).toLocaleString('en-IN')}
 function dt(s){return s?new Date(s).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):''}
@@ -78,9 +85,10 @@ async function loadAll(){
    api('/rest/v1/sms_payments?select=*&order=created_at.desc&limit=200').catch(function(){return[]}),
    api('/rest/v1/page_views?select=visitor_id,session_id,page,referrer,created_at&order=created_at.desc&limit=10000').catch(function(){return[]}),
    api('/rest/v1/profiles?select=*&limit=1000').catch(function(){return[]}),
-   api('/rest/v1/banned_users?select=*&order=created_at.desc').catch(function(){return[]})
+   api('/rest/v1/banned_users?select=*&order=created_at.desc').catch(function(){return[]}),
+   api('/rest/v1/coupons?select=*&order=created_at.desc').catch(function(){return[]})
   ]);
-  D={orders:r[0],claims:r[1],sms:r[2],views:r[3],profiles:r[4],banned:r[5]};renderAll();
+  D={orders:r[0],claims:r[1],sms:r[2],views:r[3],profiles:r[4],banned:r[5],coupons:r[6]||[]};renderAll();
  }catch(e){who.textContent='⚠️ '+e.message+' (supabase-admin.sql run korecho to?)'}
 }
 function customers(){
@@ -145,9 +153,15 @@ function renderAll(){
    return '<tr><td><b>'+esc(o.order_number)+'</b></td><td>'+esc(o.customer)+'<br>'+esc(o.mobile)+'<br><small>'+esc(o.address)+'</small></td><td><small>'+items+'</small></td><td>'+fmt(o.total)+'</td><td><span class="badge '+(payMethod(o)==='advance'?'blue':'')+'">'+(payMethod(o)==='advance'?'📱 Full Advance':'💵 COD (delivery adv.)')+'</span>'+(o.payment_reference?'<br><small>'+esc(o.payment_reference)+'</small>':'')+'</td><td><select onchange="setOrderStatus('+o.id+',this.value)">'+sts.map(function(s){return '<option '+(oStatus(o)===s?'selected':'')+' value="'+s+'">'+s+'</option>'}).join('')+'</select></td><td><small>'+dt(o.created_at)+'</small></td></tr>'}).join('')||'<tr><td colspan=7>Order nai</td></tr>';
  document.querySelector('#banned tbody').innerHTML=D.banned.map(function(b){return '<tr><td>'+esc(b.mobile||'')+'<br><small>'+esc(b.email||'')+'</small></td><td>'+esc(b.reason||'-')+'</td><td><small>'+dt(b.created_at)+'</small></td><td>'+(b.active?'<button class="green small" onclick="unban('+b.id+')">Unban</button>':'<span class="badge">unbanned</span>')+'</td></tr>'}).join('')||'<tr><td colspan=4>Keu banned na</td></tr>';
  document.querySelector('#sms tbody').innerHTML=D.sms.slice(0,50).map(function(s){return '<tr><td>'+esc(s.provider)+'</td><td>'+fmt(s.amount)+'</td><td>'+esc(s.trxid||'-')+'</td><td>'+esc(s.reference||'-')+'</td><td><span class="badge '+(s.status==='matched'?'green':'')+'">'+esc(s.status)+'</span></td><td><small>'+dt(s.created_at)+'</small></td></tr>'}).join('')||'<tr><td colspan=6>SMS nai</td></tr>';
+ document.querySelector('#coupons tbody').innerHTML=(D.coupons||[]).map(function(c){var exp=c.expires_at&&new Date(c.expires_at)<new Date();
+  return '<tr><td><b>'+esc(c.code)+'</b></td><td>'+fmt(c.amount)+'</td><td>'+c.used_count+' / '+(c.max_uses==null?'∞':c.max_uses)+'</td><td><small>'+(c.expires_at?dt(c.expires_at):'-')+'</small></td><td><span class="badge '+(c.active&&!exp?'green':'red')+'">'+(exp?'expired':c.active?'active':'off')+'</span></td><td>'+(c.active?'<button class="red small" onclick="setCoupon('+c.id+',false)">Deactivate</button>':'<button class="green small" onclick="setCoupon('+c.id+',true)">Activate</button>')+'</td></tr>'}).join('')||'<tr><td colspan=6>Coupon nai (supabase-coupons.sql run?)</td></tr>';
  document.querySelector('#profiles tbody').innerHTML=D.profiles.filter(function(p){return match(p.name+p.phone)}).slice(0,50)
   .map(function(p){return '<tr><td>'+esc(p.name||'-')+'</td><td>'+esc(p.phone||'-')+'</td><td>'+esc(p.district||'-')+'</td><td><small>'+esc(p.address||'')+'</small></td></tr>'}).join('')||'<tr><td colspan=4>Account nai</td></tr>';
 }
+async function createCoupon(){var code=cpCode.value.trim().toUpperCase();if(!/^[A-Z0-9_-]{3,32}$/.test(code)){cpMsg.textContent='⚠️ Code thik dao (A-Z,0-9)';return}
+ try{await api('/rest/v1/coupons',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({code:code,amount:+cpAmount.value,active:true,expires_at:cpExpiry.value?new Date(cpExpiry.value+'T23:59:59').toISOString():null,max_uses:cpMax.value?+cpMax.value:null})});
+ cpMsg.textContent='✅ Coupon ready: '+code;cpCode.value='';loadAll()}catch(e){cpMsg.textContent='⚠️ '+e.message}}
+async function setCoupon(id,active){await api('/rest/v1/coupons?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:active})});loadAll()}
 async function setClaim(id,status){await api('/rest/v1/payment_claims?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:status})});loadAll()}
 async function setOrderStatus(id,status){try{await api('/rest/v1/orders?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:status})});var o=D.orders.find(function(x){return x.id===id});if(o)o.status=status;renderAll()}catch(e){alert('Status update hoyni: '+e.message+' (supabase-admin.sql run?)')}}
 async function banCustomer(mobile){if(!mobile)return;if(!confirm(mobile+' ke ban korbe?'))return;

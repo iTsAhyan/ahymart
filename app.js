@@ -208,14 +208,38 @@ function genReference(){const c="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";for(l
 function payChoice(){const m=document.querySelector('input[name="payMethod"]:checked');return m?m.value:"cod";}
 function payProvider(){const m=document.querySelector('input[name="payProvider"]:checked');return m?m.value:"bkash";}
 function payAmountType(){return payChoice()==="advance"?"full":"delivery";}
-function payAmount(){return payAmountType()==="full"?subtotal()+delivery():delivery();}
+let appliedCoupon=null;
+function loginDiscount(){if(!window.__ahymartUser)return 0;const t=subtotal();return t>=2000?50:t>=1000?30:t>0?10:0;}
+function couponDiscount(){return appliedCoupon?appliedCoupon.amount:0;}
+function totalDiscount(){return Math.min(150,subtotal(),loginDiscount()+couponDiscount());}
+function grandTotal(){return Math.max(delivery(),subtotal()+delivery()-totalDiscount());}
+function dueOnDelivery(){return payChoice()==="advance"?0:Math.max(0,subtotal()-totalDiscount());}
+function payAmount(){return payAmountType()==="full"?grandTotal():delivery();}
+async function applyCoupon(){
+  const inp=$("#coCoupon"),msg=$("#couponMsg");if(!inp)return;
+  const code=inp.value.trim().toUpperCase();
+  if(!code){appliedCoupon=null;if(msg)msg.textContent="";renderCheckoutSummary();return;}
+  if(msg)msg.textContent="⏳ কুপন যাচাই হচ্ছে...";
+  try{const r=await fetch("/api/coupon",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"validate",code})});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok&&d.valid){appliedCoupon={code,amount:+d.amount};if(msg)msg.textContent="✅ কুপন লেগেছে: "+code+" — ৳"+d.amount+" ছাড়";}
+    else{appliedCoupon=null;if(msg)msg.textContent="❌ "+(d.message||"কুপনটি সঠিক নয় বা মেয়াদ শেষ।");}
+  }catch(e){appliedCoupon=null;if(msg)msg.textContent="❌ কুপন যাচাই করা যায়নি, আবার চেষ্টা করুন।";}
+  renderCheckoutSummary();
+}
+window.__ahymartApplyCoupon=applyCoupon;
 function renderCheckoutSummary(){
   const area=+$("#areaSelect").value===70?"ঢাকার ভিতরে":"ঢাকার বাইরে",full=payChoice()==="advance";
+  const ld=loginDiscount(),cd=couponDiscount(),td=totalDiscount();
   $("#coSummary").innerHTML=
     Object.entries(cart).map(([id,q])=>`<div><span>${byId(+id).name} × ${q}</span><span>${fmt(byId(+id).price*q)}</span></div>`).join("")+
-    `<div><span>⚠️ অগ্রিম বিকাশ/নগদ/রকেটে দিতে হবে (${full?"পুরো টাকা: পণ্য + ডেলিভারি চার্জ":"ক্যাশ অন ডেলিভারি: শুধু ডেলিভারি চার্জ, "+area})</span><span>${fmt(payAmount())}</span></div>
-     <div><span>ডেলিভারির সময় দিতে হবে (পণ্যের দাম)</span><span>${fmt(full?0:subtotal())}</span></div>
-     <div class="grand"><span>সর্বমোট</span><span>${fmt(subtotal()+delivery())}</span></div>`;
+    `<div><span>সাবটোটাল</span><span>${fmt(subtotal())}</span></div>
+     ${window.__ahymartUser?`<div><span>🎁 লগইন ছাড় (প্রতি অর্ডারে)</span><span>−${fmt(ld)}</span></div>`:`<div><span>🎁 লগইন করলেই প্রতি অর্ডারে ৳10–৳50 ছাড় পাবেন</span><span>−${fmt(0)}</span></div>`}
+     ${appliedCoupon?`<div><span>🎟️ কুপন ছাড় (${appliedCoupon.code})</span><span>−${fmt(cd)}</span></div>`:""}
+     ${td?`<div><span>মোট ছাড়</span><span>−${fmt(td)}</span></div>`:""}
+     <div><span>⚠️ অগ্রিম বিকাশ/নগদ/রকেটে দিতে হবে (${full?"পুরো টাকা: পণ্য + ডেলিভারি চার্জ − ছাড়":"ক্যাশ অন ডেলিভারি: শুধু ডেলিভারি চার্জ, "+area})</span><span>${fmt(payAmount())}</span></div>
+     <div><span>ডেলিভারির সময় দিতে হবে (পণ্যের দাম${td?" − ছাড়":""})</span><span>${fmt(dueOnDelivery())}</span></div>
+     <div class="grand"><span>সর্বমোট</span><span>${fmt(grandTotal())}</span></div>`;
 }
 window.__ahymartPayUI=function(){
   const full=payChoice()==="advance";
@@ -246,9 +270,12 @@ function orderMessage(){
     "🛍️ নতুন অর্ডার — AhyMart (ahymart.com)", "",
     ...lines, "",
     `সাবটোটাল: ${fmt(subtotal())}`,
-    payChoice()==="advance"?`📱 ফুল অগ্রিম পরিমাণ ${fmt(payAmount())} (পণ্য + ডেলিভারি চার্জ) — পেমেন্ট epay.ahymart.com-এ`:`🚚 ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ অগ্রিম ${fmt(delivery())} (${area}) — পেমেন্ট epay.ahymart.com-এ`,
-    `ডেলিভারির সময় দিতে হবে (পণ্যের দাম): ${fmt(payChoice()==="advance"?0:subtotal())}`,
-    `সর্বমোট: ${fmt(subtotal() + delivery())}`, "",
+    ...(loginDiscount()?[`🎁 লগইন ছাড়: −${fmt(loginDiscount())}`]:[]),
+    ...(appliedCoupon?[`🎟️ কুপন ছাড় (${appliedCoupon.code}): −${fmt(couponDiscount())}`]:[]),
+    ...(totalDiscount()?[`মোট ছাড়: −${fmt(totalDiscount())}`]:[]),
+    payChoice()==="advance"?`📱 ফুল অগ্রিম পরিমাণ ${fmt(payAmount())} (পণ্য + ডেলিভারি চার্জ − ছাড়) — পেমেন্ট epay.ahymart.com-এ`:`🚚 ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ অগ্রিম ${fmt(delivery())} (${area}) — পেমেন্ট epay.ahymart.com-এ`,
+    `ডেলিভারির সময় দিতে হবে (পণ্যের দাম − ছাড়): ${fmt(dueOnDelivery())}`,
+    `সর্বমোট: ${fmt(grandTotal())}`, "",
     `নাম: ${name}`, `মোবাইল: ${mobile}`, `ঠিকানা: ${address}`,
     ...(note ? [`নোট: ${note}`] : [])
   ].join("\n");
@@ -322,16 +349,17 @@ async function handleCheckoutSubmit(e){
     district_id:+$("#coDistrict").value,
     thana_id:+$("#coThana").value,
     shipping_charge:delivery(),
-    adv_charge:0, discount_amount:0,
+    adv_charge:0, discount_amount:totalDiscount(),
     reseller_note:$("#coNote").value.trim()||"AhyMart website order",
     cart_items:Object.entries(cart).map(([id,q])=>({product_id:PID[+id],quantity:q,reseller_price:byId(+id).price,variant:VARIANT[+id]||{size:"F"}}))
   };
   const method=payChoice(), ref=payReference||genReference();
-  payload.reseller_note=(payload.reseller_note||"")+" | payment: "+method+" "+fmt(payAmount())+" ref "+ref+" amount_type: "+payAmountType()+" | status: pending_payment";
+  payload.reseller_note=(payload.reseller_note||"")+" | payment: "+method+" "+fmt(payAmount())+" ref "+ref+" amount_type: "+payAmountType()+" | discount: "+totalDiscount()+" login_discount: "+loginDiscount()+(appliedCoupon?" coupon: "+appliedCoupon.code+" coupon_discount: "+couponDiscount():"")+" | status: pending_payment";
   try{
     const orderNumber="AHYMART-"+Date.now();
-    const lr=await fetch("/api/log-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,order_number:orderNumber,items:Object.entries(cart).map(([id,q])=>({name:byId(+id).name,price:byId(+id).price,qty:q})),total:subtotal()+delivery(),payment_method:method,payment_reference:ref,status:'pending',user_email:(window.__ahymartUser&&window.__ahymartUser.email)||'',user_id:(window.__ahymartUser&&window.__ahymartUser.id)||'',at:new Date().toISOString()})});
+    const lr=await fetch("/api/log-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,order_number:orderNumber,items:Object.entries(cart).map(([id,q])=>({name:byId(+id).name,price:byId(+id).price,qty:q})),total:grandTotal(),discount:totalDiscount(),login_discount:loginDiscount(),coupon:appliedCoupon?appliedCoupon.code:null,coupon_discount:couponDiscount(),payment_method:method,payment_reference:ref,status:'pending',user_email:(window.__ahymartUser&&window.__ahymartUser.email)||'',user_id:(window.__ahymartUser&&window.__ahymartUser.id)||'',at:new Date().toISOString()})});
     if(!lr.ok)throw new Error("log failed");
+    if(appliedCoupon){try{await fetch("/api/coupon",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"redeem",code:appliedCoupon.code,order_number:orderNumber})});}catch(e){}}
     await submitPaymentClaim(ref,orderNumber).catch(()=>false);
     const epayUrl="https://epay.ahymart.com/?ref="+ref+"&amount="+payAmount()+"&type="+payAmountType();
     cart={}; saveCart(); renderCart(); closeOverlay("#checkoutOverlay");
@@ -665,6 +693,7 @@ function renderAuth(user,force){
     $("#profileName").value="";$("#profilePhone").value="";$("#profileAddress").value="";$("#profileDistrict").value="";
   }
   if(window.renderReviewGate)renderReviewGate();
+  try{if(!$('#checkoutOverlay').hidden)renderCheckoutSummary();}catch(e){}
 }
 function openAuth(){ openOverlay("#authOverlay"); if(window.__ahymartUser){if(!window.__ahymartProfile)loadProfile();loadHistory();} }
 window.openAuth=openAuth; window.setAuthMode=setAuthMode;
@@ -783,6 +812,7 @@ async function loadProfile(){
     if(cached.name)setAccountLabel(cached.name);
     applyProfileToForm();applyProfileToCheckout();
     if(window.renderReviewGate)renderReviewGate();
+  try{if(!$('#checkoutOverlay').hidden)renderCheckoutSummary();}catch(e){}
   }
   try{
     const rows=await restFetch("/profiles?select=name,phone,address,district&id=eq."+encodeURIComponent(user.id),{},true);
@@ -803,6 +833,7 @@ async function loadProfile(){
     applyProfileToForm();
     applyProfileToCheckout();
     if(window.renderReviewGate)renderReviewGate();
+  try{if(!$('#checkoutOverlay').hidden)renderCheckoutSummary();}catch(e){}
   }catch(e){
     // Profiles table/policy not ready: still show metadata name in UI.
     if(fallback&&window.__ahymartUser===user){
@@ -810,6 +841,7 @@ async function loadProfile(){
       if(!$("#profileName").value.trim())$("#profileName").value=window.__ahymartProfile.name;
       setAccountLabel(fallback);
       if(window.renderReviewGate)renderReviewGate();
+  try{if(!$('#checkoutOverlay').hidden)renderCheckoutSummary();}catch(e){}
     }
   }
 }
@@ -866,6 +898,7 @@ async function handleProfileSubmit(e){
     setAccountLabel(profile.name);
     applyProfileToCheckout();
     if(window.renderReviewGate)renderReviewGate();
+  try{if(!$('#checkoutOverlay').hidden)renderCheckoutSummary();}catch(e){}
     ok.textContent="✅ প্রোফাইল সেভ হয়েছে! অর্ডারের সময় তথ্য অটো বসে যাবে।";ok.hidden=false;
     toast("✅ প্রোফাইল সেভ হয়েছে!");
   }catch(ex){

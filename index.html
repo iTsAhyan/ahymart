@@ -223,6 +223,12 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
       <label>থানা / উপজেলা *<select id="coThana" required><option value="">আগে জেলা বেছে নিন</option></select></label>
       <label>সম্পূর্ণ ঠিকানা *<textarea id="coAddress" rows="2" placeholder="বাসা/হোল্ডিং, রোড, এলাকা, জেলা" autocomplete="street-address" required></textarea></label>
       <label>নোট (ঐচ্ছিক)<input id="coNote" type="text" placeholder="রং/সাইজ বা বিশেষ নির্দেশনা"></label>
+      <fieldset class="pay-box"><legend>🎟️ ডিসকাউন্ট কুপন (বিশেষ দিনে)</legend>
+        <div style="display:flex;gap:8px"><input id="coCoupon" type="text" placeholder="কুপন কোড (যেমন: EID100)" style="flex:1;text-transform:uppercase" autocomplete="off">
+        <button type="button" class="btn btn-outline" onclick="window.__ahymartApplyCoupon&&window.__ahymartApplyCoupon()">কুপন লাগান</button></div>
+        <p class="pay-note" id="couponMsg"></p>
+        <p class="pay-note">🎁 লগইন করা থাকলে প্রতি অর্ডারে অটো ছাড়: ৳1,000-এর নিচে ৳10, ৳1,000+ হলে ৳30, ৳2,000+ হলে ৳50। কুপন থাকলে তার ছাড়ও যোগ হবে।</p>
+      </fieldset>
       <fieldset class="pay-box"><legend>💳 পেমেন্টের ধরন</legend>
         <label class="pay-opt"><input type="radio" name="payMethod" value="cod" checked onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> 🚚 ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ (ঢাকায় ৳70 / বাইরে ৳120) অগ্রিম বিকাশ/নগদ/রকেটে, পণ্যের দাম ডেলিভারির সময়</label>
         <label class="pay-opt"><input type="radio" name="payMethod" value="advance" onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> 📱 ফুল অগ্রিম পেমেন্ট — পুরো টাকা (পণ্যের দাম + ডেলিভারি চার্জ) অগ্রিম বিকাশ/নগদ/রকেটে</label>
@@ -750,7 +756,7 @@ window.__ahymartChatAnswer=function(q){
   var catalog=window.__ahymartCatalogAnswer(s);if(catalog)return catalog;
   if(window.__ahymartAboutRe.test(s))return {text:window.__ahymartAboutText};
   if(/তোমার নাম|তুমি কে|আপনার নাম|আপনি কে|who are you|your name/.test(s))return {text:'আমি আইরা (Aira), AhyMart-এর সেলসওম্যান 😊 পণ্য, দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট, রিটার্ন — এসব নিয়ে সাহায্য করি।'};
-  if(/ছাড়|ডিসকাউন্ট|discount|কম দামে|দাম কমা/.test(s)&&!/ইয়ারবাড|নেকব্যান্ড|হিটার|ক্যামেরা|ড্রায়ার|রেজর|সিরাম|কম্ব|বাচ্চা|গ্রুমিং|স্ট্রেইটনার/.test(s))return {text:'ওয়েবসাইটে যে দাম দেওয়া আছে সেটাই অফার প্রাইস, এর বাইরে আলাদা ছাড় আমি দিতে পারি না। কোন পণ্য চান বলুন, দাম জানিয়ে দিচ্ছি।'};
+  if(/ছাড়|ডিসকাউন্ট|discount|কম দামে|দাম কমা/.test(s)&&!/ইয়ারবাড|নেকব্যান্ড|হিটার|ক্যামেরা|ড্রায়ার|রেজর|সিরাম|কম্ব|বাচ্চা|গ্রুমিং|স্ট্রেইটনার/.test(s))return {text:'🎁 লগইন করা থাকলে প্রতি অর্ডারে অটো ছাড় পাবেন: ৳1,000-এর নিচে ৳10, ৳1,000+ হলে ৳30, ৳2,000+ হলে ৳50। বিশেষ দিনে ডিসকাউন্ট কুপন কোড দিলে আরও ৳50/৳100 ছাড় — চেকআউটে কুপন কোড বসিয়ে "কুপন লাগান" চাপুন। দুটো ছাড়ই একসাথে যোগ হয়।'};
   var hits=window.__ahymartMatchProducts(s);
   var show=/দেখা|দেখাও|দেখান|show|লিংক|link|কোথায়|কোথায়/.test(s);
   if(hits.length){
@@ -875,7 +881,7 @@ window.voiceChatInline=function(e){
     body:JSON.stringify({visitor_id:vid,session_id:sid,page:page,referrer:document.referrer||null})}).catch(function(){});
 }catch(e){}})();
 </script>
-<script src="app.js?v=1797466000"></script>
+<script src="app.js?v=1797467000"></script>
 <script>
 /* Independent auto-login + review loader fallback.
    Runs AFTER app.js and does not depend on it: if app.js throws before its
