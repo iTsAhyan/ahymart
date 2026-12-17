@@ -16,10 +16,16 @@ export async function onRequestPost({ request, env }) {
   const provider = ["bkash", "nagad", "rocket"].includes(b.provider) ? b.provider : null;
   const amount = parseInt(b.amount, 10);
   const type = ["delivery", "full"].includes(b.amount_type) ? b.amount_type : null;
-  if (!/^AHY-[A-Z0-9]{6}$/.test(ref) || !provider || !(amount > 0) || !type)
-    return Response.json({ success: false, error: "bad input" }, { status: 400 });
-  const trxid = b.trxid ? String(b.trxid).trim().toUpperCase().slice(0, 30) : null;
-  const sender = b.sender_phone ? String(b.sender_phone).replace(/\D/g, "").slice(0, 15) : null;
+  const trxid = String(b.trxid || "").trim().toUpperCase();
+  let sender = String(b.sender_phone || "").replace(/[\s-]/g, "");
+  if (/^\+?8801/.test(sender)) sender = "0" + sender.replace(/^\+?880/, "");
+  const fields = { reference: /^AHY-[A-Z0-9]{6}$/.test(ref), amount: Number.isInteger(amount) && amount > 0,
+    amount_type: !!type, provider: !!provider, trxid: /^[A-Z0-9]{6,20}$/.test(trxid),
+    sender_phone: /^01[3-9]\d{8}$/.test(sender) };
+  const badField = Object.keys(fields).find(k => !fields[k]);
+  if (badField)
+    return Response.json({ success: false, error: "bad input", field: badField,
+      message: "সব ঘর সঠিকভাবে পূরণ করুন (" + badField + ")" }, { status: 400 });
   const cur = await (await fetch(`${SB}/rest/v1/payment_claims?reference=eq.${ref}&select=id,amount,status&limit=1`, { headers: H })).json().catch(() => []);
   if (cur.length) {
     if (cur[0].amount !== amount)
