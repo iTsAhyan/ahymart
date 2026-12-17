@@ -1,7 +1,10 @@
 // Host security:
-// - epay.ahymart.com payment page only when arriving from ahymart.com /
-//   www.ahymart.com (checkout link) or navigating within epay itself.
-//   Direct visit (no/foreign Referer) -> 404.
+// - epay.ahymart.com payment page when arriving from ahymart.com /
+//   www.ahymart.com, navigating within epay, OR with a valid checkout
+//   query (?ref=AHY-XXXXXX&amount=N&type=delivery|full). The query path
+//   matters: mobile/in-app browsers often drop the Referer on the
+//   cross-host checkout redirect, which used to 404 real customers.
+//   Direct visit with neither -> 404.
 // - ahyan.ahymart.com = admin only; admin page 404 on every other host.
 // - pay.html only on epay host.
 const SHOP_HOSTS = ["ahymart.com", "www.ahymart.com"];
@@ -19,9 +22,14 @@ export async function onRequest(context) {
 
   if (host === "epay.ahymart.com") {
     if (path.startsWith("/api/")) return context.next();
-    if (path === "/" || path === "" || path === "/pay.html") {
+    if (path === "/" || path === "" || path === "/pay" || path === "/pay.html") {
       const rh = refererHost(context.request);
-      if (SHOP_HOSTS.includes(rh) || rh === "epay.ahymart.com") {
+      const q = url.searchParams;
+      const validCheckoutQuery =
+        /^AHY-[A-Z0-9]{6}$/.test((q.get("ref") || "").toUpperCase()) &&
+        /^\d+$/.test(q.get("amount") || "") && +q.get("amount") > 0 &&
+        ["delivery", "full"].includes((q.get("type") || "").toLowerCase());
+      if (SHOP_HOSTS.includes(rh) || rh === "epay.ahymart.com" || validCheckoutQuery) {
         const target = new URL("/pay.html", url);
         target.search = url.search;
         const res = await context.env.ASSETS.fetch(target);
