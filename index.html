@@ -227,7 +227,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
         <label class="pay-opt"><input type="radio" name="payMethod" value="cod" checked onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> 🚚 ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ (ঢাকায় ৳70 / বাইরে ৳120) অগ্রিম বিকাশ/নগদ/রকেটে, পণ্যের দাম ডেলিভারির সময়</label>
         <label class="pay-opt"><input type="radio" name="payMethod" value="advance" onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> 📱 ফুল অগ্রিম পেমেন্ট — পুরো টাকা (পণ্যের দাম + ডেলিভারি চার্জ) অগ্রিম বিকাশ/নগদ/রকেটে</label>
         <p class="pay-note" id="payExplain"></p>
-        <p class="pay-note">ℹ️ এখানে পেমেন্টের কোনো লিংক নেই। উপরের বাটনে অর্ডার সাবমিট করার পরই আপনাকে পেমেন্ট পেজে (epay) নিয়ে যাওয়া হবে — নম্বর, রেফারেন্স কোড ও TrxID সেখানেই দেবেন।</p>
+        <p class="pay-note">ℹ️ এখানে পেমেন্টের কোনো লিংক নেই। নিচের বাটনে অর্ডার সাবমিট করার পরই আপনাকে পেমেন্ট পেজে (epay) নিয়ে যাওয়া হবে — নম্বর, রেফারেন্স কোড ও TrxID সেখানেই দেবেন।</p>
       </fieldset>
       <p class="co-error" id="coError" hidden></p>
       <button type="submit" class="btn btn-primary btn-block" id="coSubmit" disabled>✅ অর্ডার করে পেমেন্টে যান</button>
@@ -370,7 +370,7 @@ window.menuCatInline=function(e,el){window.__ahymartStop(e);window.closeMenu();w
 window.searchInline=function(e){if(e&&e.stopImmediatePropagation)e.stopImmediatePropagation();var inp=document.getElementById('searchInput');var q=inp?inp.value.trim():'';if(typeof window.__ahymartSearch==='function'){try{window.__ahymartSearch(q);return;}catch(err){}}window.__ahymartFilterCards(window.__ahymartActiveCat||'সব',q);};
 window.closeOverlayInline=function(e,id){window.__ahymartStop(e);var o=document.getElementById(id);if(o)o.hidden=true;if(!document.querySelector('.overlay:not([hidden])'))document.body.style.overflow='';};
 window.footCatInline=function(e,el){window.__ahymartStop(e);var cat=el&&el.dataset?el.dataset.footcat:'সব';var inp=document.getElementById('searchInput');if(inp)inp.value='';document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('active',c.dataset.cat===cat);});window.__ahymartActiveCat=cat;if(typeof window.__ahymartSetCat==='function'){try{window.__ahymartSetCat(cat);}catch(err){window.__ahymartFilterCards(cat,'');}}else window.__ahymartFilterCards(cat,'');var t=document.getElementById('products');if(t)t.scrollIntoView({behavior:'smooth'});};
-window.openAuthInline=function(e){if(e){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();}if(window.closeMenu)window.closeMenu();document.querySelectorAll('.overlay').forEach(function(o){o.hidden=true;});var o=document.getElementById('authOverlay');o.hidden=false;document.body.style.overflow='hidden';var em=document.getElementById('authEmail');if(em&&!document.getElementById('authGuest').hidden)setTimeout(function(){em.focus();},50);if(window.__ahymartUser&&typeof window.__ahymartLoadHistory==='function')window.__ahymartLoadHistory();};
+window.openAuthInline=function(e){if(e){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();}if(window.closeMenu)window.closeMenu();document.querySelectorAll('.overlay').forEach(function(o){o.hidden=true;});var o=document.getElementById('authOverlay');o.hidden=false;document.body.style.overflow='hidden';var em=document.getElementById('authEmail');if(em&&!document.getElementById('authGuest').hidden)setTimeout(function(){em.focus();},50);if(typeof window.__ahymartInlineLoadHistory==='function')window.__ahymartInlineLoadHistory();};
 window.closeAuthInline=function(){document.getElementById('authOverlay').hidden=true;if(!document.querySelector('.overlay:not([hidden])'))document.body.style.overflow='';};
 window.openReviewLoginInline=function(e){if(e){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();}var modal=document.getElementById('modalOverlay');if(modal)modal.hidden=true;if(/^#product-\d+$/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search);}catch(err){}}document.querySelectorAll('.overlay').forEach(function(o){o.hidden=true;});var auth=document.getElementById('authOverlay');if(!auth)return;auth.hidden=false;document.body.style.overflow='hidden';if(window.setAuthTabInline&&!document.getElementById('authGuest').hidden)window.setAuthTabInline('login');var em=document.getElementById('authEmail');if(em&&!document.getElementById('authGuest').hidden)setTimeout(function(){em.focus();},50);};
 window.setAuthTabInline=function(mode){mode=mode==='signup'?'signup':'login';var signup=mode==='signup';var tabLogin=document.getElementById('tabLogin'),tabSignup=document.getElementById('tabSignup');if(tabLogin){tabLogin.classList.toggle('active',!signup);tabLogin.setAttribute('aria-selected',String(!signup));}if(tabSignup){tabSignup.classList.toggle('active',signup);tabSignup.setAttribute('aria-selected',String(signup));}var nameWrap=document.getElementById('authNameWrap');if(nameWrap)nameWrap.hidden=!signup;var submit=document.getElementById('authSubmit');if(submit)submit.textContent=signup?'অ্যাকাউন্ট তৈরি করুন':'লগইন করুন';var password=document.getElementById('authPassword');if(password)password.autocomplete=signup?'new-password':'current-password';var forgot=document.getElementById('authForgot');if(forgot)forgot.hidden=signup;var error=document.getElementById('authError');if(error)error.hidden=true;var ok=document.getElementById('authOk');if(ok)ok.hidden=true;var overlay=document.getElementById('authOverlay');if(overlay)overlay.dataset.mode=mode;try{if(typeof window.setAuthMode==='function')window.setAuthMode(mode);}catch(e){}};
@@ -442,6 +442,65 @@ window.submitAuthInline=function(e){
 };
 
 window.__ahymartEsc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+/* Independent order-history loader: does not depend on app.js state.
+   Reads session from localStorage/backup/cookie via __ahymartStoredSession,
+   refreshes if needed, queries orders by account email in note. */
+window.__ahymartHistorySeq=0;
+window.__ahymartInlineLoadHistory=function(){
+  var box=document.getElementById('orderHistory');if(!box)return Promise.resolve(false);
+  var seq=++window.__ahymartHistorySeq;
+  box.innerHTML='<p class="history-empty">⏳ লোড হচ্ছে…</p>';
+  function timeout(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'));},ms);})]);}
+  function renderError(){if(seq!==window.__ahymartHistorySeq)return;box.innerHTML='<p class="history-empty">হিস্ট্রি লোড করা যায়নি। <button type="button" class="btn btn-outline" onclick="window.__ahymartInlineLoadHistory()">আবার চেষ্টা করুন</button></p>';}
+  function fetchOrders(sess){
+    var email=sess&&sess.user&&sess.user.email;
+    if(!email)throw new Error('no-session');
+    var q=new URLSearchParams({select:'order_number,items,total,created_at,status,payment_method,payment_reference',note:'ilike.*account: '+email+'*',order:'created_at.desc',limit:'20'});
+    return window.__ahymartFetchTimeout(window.__ahymartSB.url+'/rest/v1/orders?'+q.toString(),{headers:{'apikey':window.__ahymartSB.key,'Authorization':'Bearer '+sess.access_token}},7000)
+      .then(function(r){return r.text().catch(function(){return '';}).then(function(text){var data=null;try{data=text?JSON.parse(text):null;}catch(e){}return {status:r.status,ok:r.ok,data:data};});});
+  }
+  function forceRefresh(sess){
+    if(!sess||!sess.refresh_token)return Promise.resolve(null);
+    return window.__ahymartFetchTimeout(window.__ahymartSB.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':window.__ahymartSB.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:sess.refresh_token})},7000)
+      .then(function(r){return r.json().catch(function(){return null;}).then(function(d){return (r.ok&&d&&d.access_token)?window.__ahymartSaveSession(d):null;});})
+      .catch(function(){return null;});
+  }
+  var stored=null;try{stored=window.__ahymartStoredSession();}catch(e){}
+  if(!stored||!stored.user){box.innerHTML='<p class="history-empty">লগইন করলে অর্ডার হিস্ট্রি দেখতে পাবেন।</p>';return Promise.resolve(false);}
+  return timeout(window.__ahymartEnsureSession(),7000).catch(function(){return stored;}).then(function(sess){
+    sess=sess||stored;window.__ahymartUser=sess.user;
+    return fetchOrders(sess).then(function(res){
+      if(res.status===401)return forceRefresh(sess).then(function(fresh){if(!fresh)throw new Error('unauthorized');window.__ahymartUser=fresh.user;return fetchOrders(fresh);});
+      return res;
+    });
+  }).then(function(res){
+    if(seq!==window.__ahymartHistorySeq)return false;
+    if(!res||!res.ok||!Array.isArray(res.data))throw new Error('orders-http-'+(res&&res.status));
+    var data=res.data;
+    if(!data.length){box.innerHTML='<p class="history-empty">এখনো কোনো অর্ডার নেই। কেনাকাটা শুরু করুন! 🛍️</p>';return true;}
+    var statusBn={pending:'অপেক্ষমাণ',pending_payment:'পেমেন্ট বাকি',approved:'নিশ্চিত হয়েছে',placed:'অর্ডার গৃহীত হয়েছে',processing:'প্যাক করা হচ্ছে',shipped:'কুরিয়ারে পাঠানো হয়েছে',delivered:'ডেলিভারি সম্পন্ন ✅',returned:'ফেরত এসেছে',cancelled:'বাতিল হয়েছে',refunded:'টাকা ফেরত দেওয়া হয়েছে'};
+    box.innerHTML=data.map(function(o){
+      var items=o.items;if(typeof items==='string'){try{items=JSON.parse(items);}catch(e){items=null;}}
+      var itemText=Array.isArray(items)?items.map(function(i){return window.__ahymartEsc(i.name||'পণ্য')+' × '+window.__ahymartEsc(i.qty||i.quantity||1);}).join(', '):'';
+      var date=o.created_at?new Date(o.created_at).toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'}):'';
+      var meta=[statusBn[o.status]||o.status||'',o.payment_reference||''].filter(Boolean).join(' • ');
+      return '<div class="history-item"><div class="history-top"><strong>অর্ডার #'+window.__ahymartEsc(o.order_number||'-')+'</strong><span class="history-date">'+window.__ahymartEsc(date)+'</span></div>'+(itemText?'<div class="history-items">'+itemText+'</div>':'')+(meta?'<div class="history-items">'+window.__ahymartEsc(meta)+'</div>':'')+'<div class="history-total">সর্বমোট: ৳'+Number(o.total||0).toLocaleString('en-US')+'</div></div>';
+    }).join('');
+    return true;
+  }).catch(function(){renderError();return false;});
+};
+/* If account panel becomes visible by any path (app.js/inline/login), load. */
+try{
+  var __ahymartAuthUserBox=document.getElementById('authUser');
+  if(__ahymartAuthUserBox&&'MutationObserver' in window){
+    var __ahymartHistoryTimer=null;
+    new MutationObserver(function(){
+      if(__ahymartAuthUserBox.hidden)return;
+      clearTimeout(__ahymartHistoryTimer);
+      __ahymartHistoryTimer=setTimeout(function(){window.__ahymartInlineLoadHistory();},80);
+    }).observe(__ahymartAuthUserBox,{attributes:true,attributeFilter:['hidden']});
+  }
+}catch(e){}
 window.submitCheckoutInline=function(e){
   if(e){e.preventDefault();e.stopPropagation();}
   if(typeof window.__ahymartCheckoutSubmit==='function'){window.__ahymartCheckoutSubmit(e);return false;}
@@ -816,7 +875,7 @@ window.voiceChatInline=function(e){
     body:JSON.stringify({visitor_id:vid,session_id:sid,page:page,referrer:document.referrer||null})}).catch(function(){});
 }catch(e){}})();
 </script>
-<script src="app.js?v=1797465000"></script>
+<script src="app.js?v=1797466000"></script>
 <script>
 /* Independent auto-login + review loader fallback.
    Runs AFTER app.js and does not depend on it: if app.js throws before its

@@ -833,7 +833,7 @@ async function loadHistory(){
     box.innerHTML='<p class="history-empty">হিস্ট্রি লোড করা যায়নি। <button type="button" class="btn btn-outline" onclick="window.__ahymartLoadHistory()">আবার চেষ্টা করুন</button></p>';
   }
 }
-window.__ahymartLoadHistory=loadHistory;
+window.__ahymartLoadHistory=()=>window.__ahymartInlineLoadHistory?window.__ahymartInlineLoadHistory():loadHistory();
 async function handleProfileSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__profileHandled)return;e.__profileHandled=true;}
   const user=window.__ahymartUser,err=$("#profileError"),ok=$("#profileOk"),btn=$("#profileSave");
