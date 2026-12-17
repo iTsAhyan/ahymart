@@ -361,7 +361,7 @@ async function handleCheckoutSubmit(e){
     if(!lr.ok)throw new Error("log failed");
     if(appliedCoupon){try{await fetch("/api/coupon",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"redeem",code:appliedCoupon.code,order_number:orderNumber})});}catch(e){}}
     await submitPaymentClaim(ref,orderNumber).catch(()=>false);
-    const epayUrl="https://epay.ahymart.com/?ref="+ref+"&amount="+payAmount()+"&type="+payAmountType();
+    const epayUrl="https://epay.ahymart.com/?ref="+encodeURIComponent(ref)+"&amount="+encodeURIComponent(payAmount())+"&type="+encodeURIComponent(payAmountType());
     cart={}; saveCart(); renderCart(); closeOverlay("#checkoutOverlay");
     toast("✅ অর্ডার পেয়েছি! পেমেন্ট পেজে নিয়ে যাচ্ছি...");
     setTimeout(()=>{location.href=epayUrl;},600);
