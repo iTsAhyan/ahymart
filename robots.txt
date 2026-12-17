@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /pay
+Disallow: /pay.html
+Sitemap: https://ahymart.com/sitemap.xml
