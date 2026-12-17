@@ -168,6 +168,12 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ reply: "🎁 লগইন করা থাকলে প্রতি অর্ডারে অটো ছাড়: ৳1,000-এর নিচে ৳10, ৳1,000+ হলে ৳30, ৳2,000+ হলে ৳50।\n🎟️ বিশেষ দিনে ডিসকাউন্ট কুপন কোড থাকলে চেকআউটে কোড বসিয়ে আরও ৳50/৳100 ছাড় — দুটো ছাড়ই একসাথে যোগ হয়।\nলগইন না করা থাকলে আগে লগইন করুন, তাহলেই ছাড়টা অটো লেগে যাবে 😊" });
   if (/তোমার নাম|তুমি কে|আপনার নাম|আপনি কে|who are you|your name/i.test(message))
     return Response.json({ reply: "আমি আইরা (Aira), AhyMart-এর সেলসওম্যান 😊 পণ্য, দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট, রিটার্ন নিয়ে সাহায্য করি।" });
+  const low=message.toLowerCase();
+  const prod=CATALOG.find(([id,n])=>low.includes(n.toLowerCase().split(' ')[0])||/earbud|ইয়ারবাড/.test(low)&&id==11||/neckband|নেকব্যান্ড/.test(low)&&id==12||/dryer|ড্রায়ার/.test(low)&&id==13||/heater|হিটার/.test(low)&&id==14||/baby|বেবি/.test(low)&&id==15||/camera|ক্যামেরা/.test(low)&&id==16||/razor|রেজর/.test(low)&&id==17||/massage comb|ম্যাসাজ কম্ব/.test(low)&&id==18||/serum|সিরাম/.test(low)&&id==19||/scalp/.test(low)&&id==20||/kemei|গ্রুমিং/.test(low)&&id==21||/straightener|স্ট্রেইটনার/.test(low)&&id==22);
+  if(prod)return Response.json({reply:`${prod[1]} — ৳${prod[3]} (আগের ৳${prod[4]}) ✅ স্টকে আছে\n🔗 https://ahymart.com/#product-${prod[0]}\nডেলিভারি ঢাকায় ৳70, বাইরে ৳120। অর্ডার করতে লিংকে যান।`});
+  if(/delivery|ডেলিভারি|charge|চার্জ/.test(low))return Response.json({reply:"ডেলিভারি চার্জ ঢাকায় ৳70, ঢাকার বাইরে ৳120, সময় ২-৫ দিন। ক্যাশ অন ডেলিভারিতে ডেলিভারি চার্জ অগ্রিম, পণ্যের দাম ডেলিভারির সময়।"});
+  if(/payment|পেমেন্ট|bkash|বিকাশ|nagad|নগদ|rocket|রকেট|cod|ক্যাশ/.test(low))return Response.json({reply:"পেমেন্ট: ক্যাশ অন ডেলিভারিতে ডেলিভারি চার্জ (ঢাকায় ৳70/বাইরে ৳120) অগ্রিম বিকাশ/নগদ/রকেট 01821530064 নম্বরে, পণ্যের দাম ডেলিভারির সময়। চাইলে ফুল অগ্রিমও দেওয়া যায়। অর্ডার: https://ahymart.com"});
+  if(/order|অর্ডার|kinbo|কিনব/.test(low))return Response.json({reply:"অর্ডার করতে https://ahymart.com এ পণ্য বেছে অর্ডার করুন, নাম-মোবাইল-জেলা-থানা-ঠিকানা দিন।"});
   if (!message) return Response.json({ error: "message required" }, { status: 400 });
   const hasAnyKey = [env.GEMINI_API_KEY, env.GEMINI_API_KEY_2, env.GEMINI_API_KEY_3,
     env.GROQ_API_KEY, env.GROQ_API_KEY_2, env.GROQ_API_KEY_3].some(Boolean);
