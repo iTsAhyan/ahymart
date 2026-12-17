@@ -16,13 +16,13 @@ small{color:#555;line-height:1.6}</style></head>
 <div class="ref">রেফারেন্স: <span id="refText">—</span> <button class="ghost" onclick="copy(ref)">কপি</button></div>
 <p id="amountText"></p>
 <p id="typeText"></p>
-<small>Send Money করার সময় রেফারেন্সে উপরের কোডটি বসাবেন। টাকা পাঠানোর পর TrxID বসিয়ে জমা দিন (ঐচ্ছিক, রেফারেন্স মিললেই পেমেন্ট অটো নিশ্চিত হবে)।</small>
-<label>রেফারেন্স কোড<input id="refInput" placeholder="AHY-XXXXXX"></label>
-<label>পরিমাণ (৳)<input id="amountInput" type="number" min="1" placeholder="120"></label>
-<label>পেমেন্টের ধরন<select id="amountType"><option value="delivery">ক্যাশ অন ডেলিভারি — শুধু ডেলিভারি চার্জ অগ্রিম</option><option value="full">ফুল অগ্রিম — পুরো টাকা (পণ্য + ডেলিভারি চার্জ)</option></select></label>
-<label>মাধ্যম<select id="provider"><option value="bkash">বিকাশ</option><option value="nagad">নগদ</option><option value="rocket">রকেট</option></select></label>
-<label>TrxID (ঐচ্ছিক)<input id="trxid" placeholder="TrxID"></label>
-<label>যে নম্বর থেকে পাঠিয়েছেন (ঐচ্ছিক)<input id="sender" type="tel" placeholder="01XXXXXXXXX"></label>
+<small>Send Money করার সময় রেফারেন্সে উপরের কোডটি বসাবেন। টাকা পাঠানোর পর সব ঘর পূরণ করে TrxID বসিয়ে জমা দিন।</small>
+<label>রেফারেন্স কোড<input id="refInput" placeholder="AHY-XXXXXX" required></label>
+<label>পরিমাণ (৳)<input id="amountInput" type="number" min="1" step="1" placeholder="120" required></label>
+<label>পেমেন্টের ধরন<select id="amountType" required><option value="">— ধরন বেছে নিন —</option><option value="delivery">ক্যাশ অন ডেলিভারি — শুধু ডেলিভারি চার্জ অগ্রিম</option><option value="full">ফুল অগ্রিম — পুরো টাকা (পণ্য + ডেলিভারি চার্জ)</option></select></label>
+<label>মাধ্যম<select id="provider" required><option value="">— মাধ্যম বেছে নিন —</option><option value="bkash">বিকাশ</option><option value="nagad">নগদ</option><option value="rocket">রকেট</option></select></label>
+<label>TrxID *<input id="trxid" placeholder="TrxID" required minlength="6" maxlength="20"></label>
+<label>যে নম্বর থেকে পাঠিয়েছেন *<input id="sender" type="tel" placeholder="01XXXXXXXXX" required maxlength="14"></label>
 <button onclick="submitClaim()">✅ পেমেন্ট জমা দিন</button>
 <button class="ghost" style="width:100%" onclick="checkStatus()">🔎 পেমেন্টের অবস্থা দেখুন</button>
 <p id="msg"></p>
@@ -38,14 +38,26 @@ if(amount)amountText.innerHTML='অগ্রিম দিতে হবে: <stro
 typeText.innerHTML=type==='full'?'📱 <strong>ফুল অগ্রিম:</strong> পুরো টাকা (পণ্যের দাম + ডেলিভারি চার্জ)। ডেলিভারির সময় আর টাকা দিতে হবে না।':'🚚 <strong>ক্যাশ অন ডেলিভারি:</strong> শুধু ডেলিভারি চার্জ অগ্রিম। পণ্যের দাম ডেলিভারির সময় দেবেন।';
 amountType.onchange=function(){type=amountType.value;typeText.innerHTML=type==='full'?'📱 <strong>ফুল অগ্রিম:</strong> পুরো টাকা (পণ্যের দাম + ডেলিভারি চার্জ)।':'🚚 <strong>ক্যাশ অন ডেলিভারি:</strong> শুধু ডেলিভারি চার্জ অগ্রিম, পণ্যের দাম ডেলিভারির সময়।'};
 function copy(t){navigator.clipboard&&navigator.clipboard.writeText(t);msg.textContent='📋 কপি হয়েছে: '+t}
+function bad(el,t){msg.textContent='⚠️ '+t;el.style.borderColor='#d00';el.focus();return false}
+[refInput,amountInput,amountType,provider,trxid,sender].forEach(function(el){el.addEventListener('input',function(){el.style.borderColor=''})});
 async function submitClaim(){
  ref=refInput.value.trim().toUpperCase(); refText.textContent=ref||'—';
- if(!/^AHY-[A-Z0-9]{6}$/.test(ref)){msg.textContent='⚠️ সঠিক রেফারেন্স কোড দিন (AHY-XXXXXX)';return}
- if(!amountInput.value||+amountInput.value<=0){msg.textContent='⚠️ পরিমাণ দিন';return}
- var row={reference:ref,provider:provider.value,amount:+amountInput.value,amount_type:amountType.value,trxid:trxid.value.trim().toUpperCase()||null,sender_phone:sender.value.trim()||null};
+ if(!ref)return bad(refInput,'রেফারেন্স কোড দিন');
+ if(!/^AHY-[A-Z0-9]{6}$/.test(ref))return bad(refInput,'সঠিক রেফারেন্স কোড দিন (AHY-XXXXXX)');
+ if(!amountInput.value.trim())return bad(amountInput,'পরিমাণ দিন');
+ if(!/^\d+$/.test(amountInput.value.trim())||+amountInput.value<=0)return bad(amountInput,'সঠিক পরিমাণ দিন (০ এর বেশি)');
+ if(!amountType.value)return bad(amountType,'পেমেন্টের ধরন বেছে নিন');
+ if(!provider.value)return bad(provider,'মাধ্যম বেছে নিন (বিকাশ/নগদ/রকেট)');
+ var tx=trxid.value.trim().toUpperCase();
+ if(!tx)return bad(trxid,'TrxID দিন');
+ if(!/^[A-Z0-9]{6,20}$/.test(tx))return bad(trxid,'সঠিক TrxID দিন');
+ var sn=sender.value.replace(/[\s-]/g,'').replace(/^\+?880/,'0');
+ if(!sn)return bad(sender,'যে নম্বর থেকে পাঠিয়েছেন তা দিন');
+ if(!/^01[3-9]\d{8}$/.test(sn))return bad(sender,'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01XXXXXXXXX)');
+ var row={reference:ref,provider:provider.value,amount:+amountInput.value,amount_type:amountType.value,trxid:tx,sender_phone:sn};
  var r=await fetch('/api/payment-claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(row)});
  var d=await r.json().catch(function(){return{}});
- msg.textContent=d.success?'✅ জমা হয়েছে! পেমেন্ট মিললেই নিশ্চিত হবে।':'⚠️ জমা হয়নি — পরিমাণ/রেফারেন্স মিলিয়ে আবার দেখুন।';
+ msg.textContent=d.success?'✅ জমা হয়েছে! পেমেন্ট মিললেই নিশ্চিত হবে।':('⚠️ '+(d.message||'জমা হয়নি — সব ঘর ঠিকমতো পূরণ করে আবার দেখুন।'));
  checkStatus();
 }
 async function checkStatus(){
