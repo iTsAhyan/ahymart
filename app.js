@@ -113,7 +113,7 @@ function renderCart(pop){
   $("#grandTotal").textContent = fmt(subtotal() + delivery());
   $("#checkoutBtn").disabled = !n;
   $("#coSubmit").disabled = !n;
-  $("#copyBtn").disabled = !n;
+  if($("#copyBtn"))$("#copyBtn").disabled = !n;
   $("#areaSelect").disabled = !n;
   saveCart();
 }
@@ -312,7 +312,7 @@ async function copyOrder(){
     ta.remove(); return ok;
   }
 }
-$("#copyBtn").onclick = async () => {
+if($("#copyBtn"))$("#copyBtn").onclick = async () => {
   if (!validate()) return;
   toast(await copyOrder() ? "📋 অর্ডার মেসেজ কপি হয়েছে!" : "কপি করা যায়নি, আবার চেষ্টা করুন");
 };
