@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AhyMart — লগইন / অ্যাকাউন্ট তৈরি</title><link rel="icon" href="assets/logo.jpg">
+<style>body{font-family:system-ui,'Hind Siliguri',sans-serif;background:#0a1f44;color:#14213d;margin:0;padding:16px}
+.card{background:#fff;border-radius:18px;padding:22px;max-width:480px;margin:20px auto;box-shadow:0 10px 30px #0005}
+h1{color:#0a1f44;font-size:1.35rem;margin:0 0 6px}label{display:block;margin:12px 0 4px;font-weight:600}
+input,select{padding:11px;border:1px solid #ccd;border-radius:10px;width:100%;box-sizing:border-box;font:inherit}
+button{background:#ff7a00;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;width:100%;margin:10px 0;font:inherit}
+button:disabled{opacity:.5}.ghost{background:#eef1f6;color:#14213d}.wa{background:#25d366}
+.tabs{display:flex;gap:8px}.tabs button{flex:1}.tabs .off{background:#eef1f6;color:#14213d}
+.note{background:#fff4e8;border:1.5px dashed #ff7a00;border-radius:12px;padding:12px;line-height:1.7}
+.code{font-size:1.1rem;font-weight:800;letter-spacing:1px;word-break:break-all;background:#eef1f6;padding:12px;border-radius:10px;text-align:center}
+#msg{line-height:1.7}.err{color:#d92d20}.ok{color:#12805c}small{color:#555;line-height:1.7}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid #ffd9b3;border-top-color:#ff7a00;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}@keyframes s{to{transform:rotate(360deg)}}</style></head>
+<body><div class="card">
+<p><a href="index.html">← AhyMart হোম</a></p>
+<h1>👤 AhyMart অ্যাকাউন্ট</h1>
+<p class="note" id="topMsg">অ্যাকাউন্ট তৈরি করলে পাবেন <strong>২০ থেকে ৫০ টাকা পর্যন্ত প্রতিটি অর্ডারে বিশেষ ছাড়</strong> 🎁</p>
+<div class="tabs"><button id="tabLogin" onclick="setMode('login')">লগইন</button><button id="tabReg" class="off" onclick="setMode('register')">নতুন অ্যাকাউন্ট</button></div>
+<label>মাধ্যম</label>
+<select id="channel" onchange="chan()"><option value="email">📧 Email &amp; Password</option><option value="whatsapp">💚 WhatsApp Number &amp; Password</option></select>
+<div id="nameWrap" hidden><label>আপনার নাম *</label><input id="name" placeholder="যেমন: মোঃ আব্দুল্লাহ" autocomplete="name"></div>
+<label id="idLabel">ইমেইল *</label><input id="identifier" type="email" placeholder="you@example.com" autocomplete="email">
+<label id="pwLabel">পাসওয়ার্ড *</label><input id="password" type="password" placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="current-password">
+<div id="captchaWrap" hidden><label>Captcha: <span id="capQ"></span> = ?</label><input id="captcha" inputmode="numeric" placeholder="উত্তর লিখুন"></div>
+<button id="mainBtn" onclick="submitMain()">লগইন করুন</button>
+<button class="ghost" id="forgotBtn" onclick="setMode('forgot')">পাসওয়ার্ড ভুলে গেছেন?</button>
+<div id="verifyBox" hidden>
+ <p id="verifyNote"></p>
+ <div class="code" id="waCode" hidden></div>
+ <a id="waLink" hidden target="_blank" rel="noopener"><button class="wa" type="button">💚 Message on WhatsApp</button></a>
+ <div id="emailCodeWrap" hidden><label>Verification Code (৫ অক্ষর) *</label><input id="vcode" maxlength="5" style="text-transform:uppercase" placeholder="ABC12">
+ <button onclick="verifyEmail()">✅ Code দিয়ে Verify করুন</button></div>
+ <button class="ghost" id="resendBtn" onclick="resend()" disabled>আবার কোড পাঠান (60s)</button>
+ <p><small id="timerNote"></small></p>
+</div>
+<p id="msg"></p>
+<p><small>সমস্যা হলে: <a href="support.html">Support</a> • support@ahymart.com • WhatsApp +8801865185165</small></p>
+</div>
+<script src="account.js?v=1"></script>
+<script>
+var mode='login',capAns=0,resendTimer=null,purpose='register';
+var q=new URLSearchParams(location.search);if(q.get('msg'))topMsg.textContent=q.get('msg');
+function say(t,cls){msg.className=cls||'';msg.innerHTML=t}
+function setMode(m){mode=m;purpose=(m==='forgot')?'reset':'register';
+ tabLogin.className=m==='login'?'':'off';tabReg.className=m==='register'?'':'off';
+ nameWrap.hidden=m!=='register';forgotBtn.hidden=m==='forgot';
+ mainBtn.textContent=m==='login'?'লগইন করুন':m==='register'?'অ্যাকাউন্ট তৈরি করুন':'Reset Code পাঠান';
+ pwLabel.textContent=m==='forgot'?'নতুন পাসওয়ার্ড *':'পাসওয়ার্ড *';say('')}
+function chan(){var wa=channel.value==='whatsapp';idLabel.textContent=wa?'WhatsApp নম্বর *':'ইমেইল *';
+ identifier.type=wa?'tel':'email';identifier.placeholder=wa?'01XXXXXXXXX':'you@example.com'}
+function captchaOk(){return captchaWrap.hidden||+captcha.value===capAns}
+function showCaptcha(){var a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8);capAns=a+b;capQ.textContent=a+' + '+b;captchaWrap.hidden=false;captcha.value=''}
+function startTimer(){var s=60;resendBtn.disabled=true;clearInterval(resendTimer);
+ resendTimer=setInterval(function(){s--;resendBtn.textContent=s>0?'আবার কোড পাঠান ('+s+'s)':'আবার কোড পাঠান';
+  if(s<=0){clearInterval(resendTimer);resendBtn.disabled=false}},1000);
+ resendBtn.textContent='আবার কোড পাঠান (60s)';
+ timerNote.textContent='কোডের মেয়াদ ১০ মিনিট। ৬০ সেকেন্ড পর আবার পাঠাতে পারবেন।'}
+function showVerify(d){
+ verifyBox.hidden=false;startTimer();
+ if(channel.value==='whatsapp'&&d.code){waCode.hidden=false;waLink.hidden=false;emailCodeWrap.hidden=true;
+  waCode.textContent=d.code;
+  waLink.href='https://wa.me/8801923297792?text='+encodeURIComponent(d.code);
+  verifyNote.innerHTML='💚 <strong>১০ মিনিটের মধ্যে</strong> নিচের <b>Message on WhatsApp</b> বাটনে ক্লিক করে মেসেজটি পাঠান। আমাদের bot মিলিয়ে দেখলেই অ্যাকাউন্ট verified হয়ে যাবে, তারপর লগইন করুন।';
+  pollWa();
+ }else{waCode.hidden=true;waLink.hidden=true;emailCodeWrap.hidden=false;
+  verifyNote.innerHTML='📧 <strong>noreply@ahymart.com</strong> থেকে ৫ অক্ষরের কোড পাঠানো হয়েছে। ইনবক্সে না পেলে <strong>Spam/Junk folder</strong> অবশ্যই চেক করুন। কোডের মেয়াদ ১০ মিনিট।'}}
+var pollT=null;
+function pollWa(){clearInterval(pollT);var n=0;pollT=setInterval(async function(){n++;if(n>60){clearInterval(pollT);return}
+ var r=await window.__ahymartApi('/api/auth?action=wa-status',{identifier:identifier.value});
+ if(r.data.verified){clearInterval(pollT);say('✅ অ্যাকাউন্ট verified হয়েছে! এখন লগইন করুন।','ok');setMode('login')}},10000)}
+async function api(action,extra){var body=Object.assign({channel:channel.value,identifier:identifier.value.trim(),password:password.value,name:name.value.trim(),captcha_ok:captchaOk()},extra||{});
+ return window.__ahymartApi('/api/auth?action='+action,body)}
+async function submitMain(){
+ if(!captchaOk()){say('⚠️ Captcha-র উত্তর ঠিক দিন','err');return}
+ mainBtn.disabled=true;mainBtn.innerHTML='<span class="spin"></span> অপেক্ষা করুন...';
+ try{
+  if(mode==='login'){var r=await api('login');
+   if(r.data.success){window.__ahymartSetCustom(r.data.token,r.data.user);say('✅ লগইন হয়েছে!','ok');
+    setTimeout(function(){location.href='index.html'},700)}
+   else{say('⚠️ '+(r.data.message||'লগইন হয়নি'),'err');
+    if(r.data.unverified){var r2=await api('register');if(r2.data.code||r2.data.sent!==undefined)showVerify(r2.data)}}}
+  else if(mode==='register'){var r=await api('register');
+   if(r.data.captcha){showCaptcha();say('⚠️ Captcha পূরণ করে আবার চেষ্টা করুন','err')}
+   else if(r.data.success){say('✅ '+(r.data.message||''),'ok');showVerify(r.data)}
+   else say('⚠️ '+(r.data.message||'হয়নি'),'err')}
+  else{ /* forgot */
+   if(channel.value==='whatsapp'&&!verifyBox.hidden){var r=await api('reset');
+    say(r.data.success?'✅ '+r.data.message:'⚠️ '+r.data.message,r.data.success?'ok':'err');
+    if(r.data.success)setMode('login')}
+   else{var r=await api('forgot');
+    if(r.data.captcha){showCaptcha();say('⚠️ Captcha পূরণ করুন','err')}
+    else if(r.data.success){say('✅ '+(r.data.message||''),'ok');showVerify(r.data);
+     if(channel.value==='whatsapp')mainBtn.textContent='WhatsApp পাঠিয়েছি — নতুন পাসওয়ার্ড সেট করুন'}
+    else say('⚠️ '+(r.data.message||'হয়নি'),'err')}}
+ }catch(e){say('⚠️ নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন','err')}
+ mainBtn.disabled=false;setMode(mode)}
+async function verifyEmail(){
+ if(purpose==='reset'){var r=await api('reset',{code:vcode.value.trim()});
+  say(r.data.success?'✅ '+r.data.message:'⚠️ '+r.data.message,r.data.success?'ok':'err');
+  if(r.data.success)setMode('login');return}
+ var r=await api('verify-email',{code:vcode.value.trim()});
+ say(r.data.success?'✅ '+r.data.message:'⚠️ '+r.data.message,r.data.success?'ok':'err');
+ if(r.data.success)setMode('login')}
+async function resend(){
+ if(!captchaOk()){say('⚠️ Captcha-র উত্তর ঠিক দিন','err');return}
+ var r=await api('resend',{purpose:purpose});
+ if(r.data.captcha){showCaptcha();say('⚠️ ২ বার resend হয়েছে — Captcha পূরণ করে আবার পাঠান','err');return}
+ if(r.data.success){say('✅ নতুন কোড পাঠানো হয়েছে। '+(channel.value==='email'?'Spam/Junk folder-ও চেক করুন।':''),'ok');showVerify(r.data)}
+ else say('⚠️ '+(r.data.message||'পাঠানো যায়নি'),'err')}
+chan();
+</script></body></html>

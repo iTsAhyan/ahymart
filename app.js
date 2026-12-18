@@ -169,13 +169,13 @@ $("#qtyMinus").onclick = () => { modalQty = Math.max(1, modalQty - 1); $("#qtyVa
 $("#qtyPlus").onclick = () => { modalQty = Math.min(99, modalQty + 1); $("#qtyVal").textContent = modalQty; };
 $("#modalClose").onclick = closeModal;
 $("#modalAdd").onclick = () => { addToCart(modalId, modalQty); closeModal(); };
-$("#modalBuy").onclick = () => { addToCart(modalId, modalQty); closeModal(); openOverlay("#drawerOverlay"); };
+$("#modalBuy").onclick = () => { if(window.requireLogin&&!window.requireLogin())return; addToCart(modalId, modalQty); closeModal(); openOverlay("#drawerOverlay"); };
 
 /* grid + chips + search */
 $("#grid").addEventListener("click", e => {
   const add = e.target.closest("[data-add]"), buy = e.target.closest("[data-buy]"), open = e.target.closest("[data-open]");
   if (add) addToCart(+add.dataset.add, 1);
-  else if (buy) { addToCart(+buy.dataset.buy, 1); openOverlay("#drawerOverlay"); }
+  else if (buy) { if(window.requireLogin&&!window.requireLogin())return; addToCart(+buy.dataset.buy, 1); openOverlay("#drawerOverlay"); }
   else if (open) openModal(+open.dataset.open);
 });
 function setCat(cat){
@@ -210,7 +210,7 @@ function payChoice(){const m=document.querySelector('input[name="payMethod"]:che
 function payProvider(){const m=document.querySelector('input[name="payProvider"]:checked');return m?m.value:"bkash";}
 function payAmountType(){return payChoice()==="advance"?"full":"delivery";}
 let appliedCoupon=null;
-function loginDiscount(){if(!window.__ahymartUser)return 0;const t=subtotal();return t>=2000?50:t>=1000?30:t>0?10:0;}
+function loginDiscount(){if(!(window.__ahymartCustomUser&&window.__ahymartCustomUser()))return 0;const t=subtotal();return t>=2000?50:t>=1000?30:t>0?20:0;}
 function couponDiscount(){return appliedCoupon?appliedCoupon.amount:0;}
 function totalDiscount(){return Math.min(150,subtotal(),loginDiscount()+couponDiscount());}
 function grandTotal(){return Math.max(delivery(),subtotal()+delivery()-totalDiscount());}
@@ -235,7 +235,7 @@ function renderCheckoutSummary(){
   $("#coSummary").innerHTML=
     Object.entries(cart).map(([id,q])=>`<div><span>${byId(+id).name} × ${q}</span><span>${fmt(byId(+id).price*q)}</span></div>`).join("")+
     `<div><span>সাবটোটাল</span><span>${fmt(subtotal())}</span></div>
-     ${window.__ahymartUser?`<div><span>🎁 লগইন ছাড় (প্রতি অর্ডারে)</span><span>−${fmt(ld)}</span></div>`:`<div><span>🎁 লগইন করলেই প্রতি অর্ডারে ৳10–৳50 ছাড় পাবেন</span><span>−${fmt(0)}</span></div>`}
+     ${window.__ahymartUser?`<div><span>🎁 লগইন ছাড় (প্রতি অর্ডারে)</span><span>−${fmt(ld)}</span></div>`:`<div><span>🎁 লগইন করলেই প্রতি অর্ডারে ৳20–৳50 ছাড় পাবেন</span><span>−${fmt(0)}</span></div>`}
      ${appliedCoupon?`<div><span>🎟️ কুপন ছাড় (${appliedCoupon.code})</span><span>−${fmt(cd)}</span></div>`:""}
      ${td?`<div><span>মোট ছাড়</span><span>−${fmt(td)}</span></div>`:""}
      <div><span>⚠️ অগ্রিম বিকাশ/নগদ/রকেটে দিতে হবে (${full?"পুরো টাকা: পণ্য + ডেলিভারি চার্জ − ছাড়":"ক্যাশ অন ডেলিভারি: শুধু ডেলিভারি চার্জ, "+area})</span><span>${fmt(payAmount())}</span></div>
@@ -295,6 +295,7 @@ function validate(){
   return !msg;
 }
 $("#checkoutBtn").onclick = () => {
+  if(window.requireLogin&&!window.requireLogin())return;
   if (!cartCount()) return;
   renderCheckoutSummary();
   if(window.applyProfileToCheckout)applyProfileToCheckout();
@@ -338,6 +339,7 @@ $("#coDistrict").addEventListener("change", async e=>{
 loadDistricts();
 async function handleCheckoutSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__checkoutHandled)return;e.__checkoutHandled=true;}
+  if(window.requireLogin&&!window.requireLogin())return;
   if (!validate()) return;
   try{const br=await fetch("https://fungoqxjvmcpfqokqgaa.supabase.co/rest/v1/rpc/is_banned",{method:"POST",headers:{apikey:"sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk",Authorization:"Bearer sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk","Content-Type":"application/json"},body:JSON.stringify({p_mobile:$("#coMobile").value.replace(/\D/g,""),p_email:(window.__ahymartUser&&window.__ahymartUser.email)||""})});
     if(br.ok&&await br.json()===true){toast("⛔ দুঃখিত, এই নম্বর থেকে অর্ডার করা যাবে না। যোগাযোগ: support@ahymart.com");return;}}catch(e){}

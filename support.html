@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AhyMart Support</title><link rel="icon" href="assets/logo.jpg">
+<style>body{font-family:system-ui,'Hind Siliguri',sans-serif;background:#0a1f44;color:#14213d;margin:0;padding:16px}
+.card{background:#fff;border-radius:18px;padding:22px;max-width:520px;margin:20px auto;box-shadow:0 10px 30px #0005}
+h1{color:#0a1f44}label{display:block;margin:12px 0 4px;font-weight:600}
+input,select,textarea{padding:11px;border:1px solid #ccd;border-radius:10px;width:100%;box-sizing:border-box;font:inherit}
+button{background:#ff7a00;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;width:100%;margin:12px 0;font:inherit}
+.success{text-align:center;padding:20px 6px}.check{font-size:3.4rem;animation:pop .6s ease}@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid #ffd9b3;border-top-color:#ff7a00;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}@keyframes s{to{transform:rotate(360deg)}}
+#msg{line-height:1.7}.err{color:#d92d20}</style></head><body><div class="card">
+<p><a href="index.html">← AhyMart হোম</a></p><h1>🛟 AhyMart Support</h1>
+<p>Admin টিমের কাছে সরাসরি মেসেজ পাঠান।</p>
+<form id="f">
+<label>Your Name *</label><input id="name" required autocomplete="name">
+<label>Number *</label><input id="number" required type="tel" placeholder="01XXXXXXXXX">
+<label>WhatsApp *</label><input id="whatsapp" required type="tel" placeholder="01XXXXXXXXX">
+<label>Message Type *</label><select id="type" required>
+<option value="">— বেছে নিন —</option><option>Products Issues</option><option>Payment Issues</option>
+<option>Suggestions</option><option>Complain</option><option>Error or Bugs</option></select>
+<label>Your Message *</label><textarea id="message" rows="5" required placeholder="আপনার মেসেজ লিখুন..."></textarea>
+<button id="btn" type="submit">📩 Submit</button><p id="msg"></p></form>
+<div id="done" class="success" hidden><div class="check">✅</div>
+<h2>Your Message Is Successfully Submitted For Admin Team Reviews</h2>
+<p>Admin will Contact You Soon.<br>Check Your Profile Message Section or Whatsapp Number....</p>
+<p><a href="index.html">← হোমে ফিরুন</a></p></div>
+</div><script src="account.js?v=1"></script><script>
+var u=window.__ahymartCustomUser();
+if(u){name.value=u.name||'';number.value=u.phone||u.whatsapp||'';whatsapp.value=u.whatsapp||u.phone||''}
+f.onsubmit=async function(e){e.preventDefault();btn.disabled=true;btn.innerHTML='<span class="spin"></span> পাঠানো হচ্ছে...';
+ var r=await window.__ahymartApi('/api/support',{name:name.value,number:number.value,whatsapp:whatsapp.value,type:type.value,message:message.value});
+ if(r.data.success){f.hidden=true;done.hidden=false}
+ else{msg.className='err';msg.textContent='⚠️ '+(r.data.message||'পাঠানো যায়নি');btn.disabled=false;btn.textContent='📩 Submit'}};
+</script></body></html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AhyMart — পেমেন্ট যাচাই</title><link rel="icon" href="assets/logo.jpg">
+<style>body{font-family:system-ui,'Hind Siliguri',sans-serif;background:#0a1f44;color:#14213d;margin:0;padding:16px}
+.card{background:#fff;border-radius:18px;padding:26px;max-width:520px;margin:24px auto;box-shadow:0 10px 30px #0005;text-align:center;line-height:1.8}
+.ring{width:84px;height:84px;margin:10px auto;border-radius:50%;border:8px solid #ffe3c7;border-top-color:#ff7a00;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}.big{font-size:3.6rem;animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+a.btn{display:inline-block;background:#ff7a00;color:#fff;border-radius:10px;padding:11px 18px;font-weight:700;text-decoration:none;margin:6px}
+.ref{background:#fff4e8;border:1.5px dashed #ff7a00;border-radius:12px;padding:10px;font-weight:800}</style></head>
+<body><div class="card">
+<div id="anim"><div class="ring"></div><h1>⏳ আপনার পেমেন্ট যাচাই হচ্ছে</h1></div>
+<p class="ref" id="refText">রেফারেন্স: —</p>
+<p id="status">অর্ডার submit হয়েছে এবং পেমেন্ট চেক করা হচ্ছে।</p>
+<p>সাধারণত অটো সিস্টেমে দ্রুত verified হয়। <strong>৬ ঘণ্টার মধ্যে verified না হলে</strong> <a href="support.html">Support পেজে</a> যোগাযোগ করুন।</p>
+<p>Verified হলে আপনার WhatsApp-এ Money + Order Confirmation Receipt যাবে এবং অ্যাকাউন্টের Notification-এও জানানো হবে।</p>
+<a class="btn" href="index.html">🏠 হোমে ফিরুন</a><a class="btn" href="support.html">🛟 Support</a>
+</div><script>
+var q=new URLSearchParams(location.search),ref=(q.get('ref')||'').toUpperCase();
+refText.textContent='রেফারেন্স: '+(ref||'—');
+async function check(){if(!ref)return;
+ try{var r=await fetch('/api/payment-status?reference='+encodeURIComponent(ref));var d=await r.json();
+  if(d.found&&(d.status==='matched'||d.status==='approved')){
+   anim.innerHTML='<div class="big">✅</div><h1>পেমেন্ট verified হয়েছে!</h1>';
+   status.textContent='ধন্যবাদ! আপনার অর্ডার নিশ্চিত করা হয়েছে। WhatsApp-এ receipt পাঠানো হবে।';return}
+  status.textContent='⏳ পেমেন্ট যাচাই চলছে... এই পেজটি খোলা রাখুন, অটো চেক হচ্ছে।';
+ }catch(e){}
+ setTimeout(check,15000)}
+check();
+</script></body></html>

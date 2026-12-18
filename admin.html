@@ -58,13 +58,19 @@ small{color:#778}.search{width:100%;max-width:420px}
 <input id="cpMax" type="number" min="1" placeholder="Max uses (khali=unlimited)" style="width:190px">
 <button class="green" onclick="createCoupon()">Coupon Banao</button> <span id="cpMsg"></span></p>
 <div class="wrap"><table id="coupons"><thead><tr><th>Code</th><th>Amount</th><th>Used / Max</th><th>Expiry</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>🛟 Support Messages</h3><div class="wrap"><table id="supportMsgs"><thead><tr><th>Name / Number</th><th>Type</th><th>Message</th><th>Reply</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>🔔 Sob User-ke Notification Pathao</h3>
+<p><input id="ntTitle" placeholder="Title" style="width:100%"><input id="ntBody" placeholder="Message" style="width:100%">
+<button class="green" onclick="broadcast()">Notification Pathao</button> <span id="ntMsg"></span></p></div>
+<div class="card"><h3>🔑 Verification Codes (email key na thakle ekhane dekha jabe)</h3><div class="wrap"><table id="vcodes"><thead><tr><th>Identifier</th><th>Channel</th><th>Purpose</th><th>Code</th><th>Used</th><th>Expiry</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>👤 AhyMart Users (custom auth)</h3><div class="wrap"><table id="customUsers"><thead><tr><th>Name</th><th>Email / WhatsApp</th><th>Verified</th><th>Phone</th></tr></thead><tbody></tbody></table></div></div>
 <div class="card"><h3>👤 Recent Customers (account)</h3><div class="wrap"><table id="profiles"><thead><tr><th>Name</th><th>Phone</th><th>District</th><th>Address</th></tr></thead><tbody></tbody></table></div></div>
 </div></main>
 <script>
 var SB='https://fungoqxjvmcpfqokqgaa.supabase.co',KEY='sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk';
 var ADMINS=['ahyanarfinofficial@gmail.com','ahyancreationsltd@gmail.com'];
 var tok=localStorage.getItem('ahymart_admin_token')||'';
-var D={orders:[],claims:[],sms:[],views:[],profiles:[],banned:[],coupons:[]};
+var D={orders:[],claims:[],sms:[],views:[],profiles:[],banned:[],coupons:[],support:[],vcodes:[],users:[]};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(n){return '৳'+Number(n||0).toLocaleString('en-IN')}
 function dt(s){return s?new Date(s).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):''}
@@ -86,9 +92,12 @@ async function loadAll(){
    api('/rest/v1/page_views?select=visitor_id,session_id,page,referrer,created_at&order=created_at.desc&limit=10000').catch(function(){return[]}),
    api('/rest/v1/profiles?select=*&limit=1000').catch(function(){return[]}),
    api('/rest/v1/banned_users?select=*&order=created_at.desc').catch(function(){return[]}),
-   api('/rest/v1/coupons?select=*&order=created_at.desc').catch(function(){return[]})
+   api('/rest/v1/coupons?select=*&order=created_at.desc').catch(function(){return[]}),
+   api('/rest/v1/support_messages?select=*&order=created_at.desc&limit=200').catch(function(){return[]}),
+   api('/rest/v1/verification_codes?select=*&order=created_at.desc&limit=50').catch(function(){return[]}),
+   api('/rest/v1/ahymart_users?select=id,name,email,whatsapp,verified,phone&order=created_at.desc&limit=500').catch(function(){return[]})
   ]);
-  D={orders:r[0],claims:r[1],sms:r[2],views:r[3],profiles:r[4],banned:r[5],coupons:r[6]||[]};renderAll();
+  D={orders:r[0],claims:r[1],sms:r[2],views:r[3],profiles:r[4],banned:r[5],coupons:r[6]||[],support:r[7]||[],vcodes:r[8]||[],users:r[9]||[]};renderAll();
  }catch(e){who.textContent='⚠️ '+e.message+' (supabase-admin.sql run korecho to?)'}
 }
 function customers(){
@@ -155,6 +164,12 @@ function renderAll(){
  document.querySelector('#sms tbody').innerHTML=D.sms.slice(0,50).map(function(s){return '<tr><td>'+esc(s.provider)+'</td><td>'+fmt(s.amount)+'</td><td>'+esc(s.trxid||'-')+'</td><td>'+esc(s.reference||'-')+'</td><td><span class="badge '+(s.status==='matched'?'green':'')+'">'+esc(s.status)+'</span></td><td><small>'+dt(s.created_at)+'</small></td></tr>'}).join('')||'<tr><td colspan=6>SMS nai</td></tr>';
  document.querySelector('#coupons tbody').innerHTML=(D.coupons||[]).map(function(c){var exp=c.expires_at&&new Date(c.expires_at)<new Date();
   return '<tr><td><b>'+esc(c.code)+'</b></td><td>'+fmt(c.amount)+'</td><td>'+c.used_count+' / '+(c.max_uses==null?'∞':c.max_uses)+'</td><td><small>'+(c.expires_at?dt(c.expires_at):'-')+'</small></td><td><span class="badge '+(c.active&&!exp?'green':'red')+'">'+(exp?'expired':c.active?'active':'off')+'</span></td><td>'+(c.active?'<button class="red small" onclick="setCoupon('+c.id+',false)">Deactivate</button>':'<button class="green small" onclick="setCoupon('+c.id+',true)">Activate</button>')+'</td></tr>'}).join('')||'<tr><td colspan=6>Coupon nai (supabase-coupons.sql run?)</td></tr>';
+ document.querySelector('#supportMsgs tbody').innerHTML=(D.support||[]).map(function(m){
+  return '<tr><td>'+esc(m.name)+'<br><small>'+esc(m.number)+' / WA '+esc(m.whatsapp)+'</small><br><small>'+dt(m.created_at)+'</small></td><td><span class="badge blue">'+esc(m.type)+'</span></td><td>'+esc(m.message)+'</td><td>'+(m.reply?esc(m.reply):'<input id="reply-'+m.id+'" placeholder="Reply likho" style="width:160px">')+'</td><td>'+(m.reply?'':'<button class="green small" onclick="replySupport('+m.id+')">Reply</button> ')+'<button class="red small" onclick="deleteSupport('+m.id+')">Delete</button></td></tr>'}).join('')||'<tr><td colspan=5>Support message nai</td></tr>';
+ document.querySelector('#vcodes tbody').innerHTML=(D.vcodes||[]).map(function(v){
+  return '<tr><td>'+esc(v.identifier)+'</td><td>'+esc(v.channel)+'</td><td>'+esc(v.purpose)+'</td><td><b>'+esc(v.code)+'</b></td><td>'+(v.used?'yes':'no')+'</td><td><small>'+dt(v.expires_at)+'</small></td></tr>'}).join('')||'<tr><td colspan=6>Code nai</td></tr>';
+ document.querySelector('#customUsers tbody').innerHTML=(D.users||[]).map(function(u){
+  return '<tr><td>'+esc(u.name)+'</td><td>'+esc(u.email||u.whatsapp||'-')+'</td><td><span class="badge '+(u.verified?'green':'red')+'">'+(u.verified?'verified':'pending')+'</span></td><td>'+esc(u.phone||'-')+'</td></tr>'}).join('')||'<tr><td colspan=4>User nai</td></tr>';
  document.querySelector('#profiles tbody').innerHTML=D.profiles.filter(function(p){return match(p.name+p.phone)}).slice(0,50)
   .map(function(p){return '<tr><td>'+esc(p.name||'-')+'</td><td>'+esc(p.phone||'-')+'</td><td>'+esc(p.district||'-')+'</td><td><small>'+esc(p.address||'')+'</small></td></tr>'}).join('')||'<tr><td colspan=4>Account nai</td></tr>';
 }
@@ -174,5 +189,12 @@ async function banCustomer(mobile){if(!mobile)return;if(!confirm(mobile+' ke ban
 async function banUser(){var m=banMobile.value.replace(/\D/g,''),e=banEmail.value.trim();if(!m&&!e){alert('Mobile ba email dao');return}
  await api('/rest/v1/banned_users',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({mobile:m||null,email:e||null,reason:banReason.value.trim()||null,active:true})});loadAll()}
 async function unban(id){await api('/rest/v1/banned_users?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:false})});loadAll()}
+async function replySupport(id){var inp=document.getElementById('reply-'+id);if(!inp||!inp.value.trim())return;
+ await api('/rest/v1/support_messages?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({reply:inp.value.trim(),status:'replied',replied_at:new Date().toISOString()})});loadAll()}
+async function deleteSupport(id){if(!confirm('Message delete korbe?'))return;
+ await api('/rest/v1/support_messages?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}});loadAll()}
+async function broadcast(){if(!ntTitle.value.trim()){ntMsg.textContent='Title dao';return}
+ try{await api('/rest/v1/notifications',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:null,title:ntTitle.value.trim(),body:ntBody.value.trim()})});
+ ntMsg.textContent='✅ Sob user-ke notification geche';ntTitle.value='';ntBody.value=''}catch(e){ntMsg.textContent='⚠️ '+e.message}}
 if(tok){api('/auth/v1/user').then(function(u){if(ADMINS.indexOf(u.email)>=0)show(u.email)}).catch(function(){})}
 </script></body></html>

@@ -51,7 +51,9 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <input id="searchInput" type="search" oninput="searchInline(event)" placeholder="পণ্য খুঁজুন… যেমন: ইয়ারবাডস, হিটার" aria-label="পণ্য খুঁজুন">
     </div>
-    <button class="account-btn" id="accountBtn" onclick="openAuthInline(event)" aria-label="অ্যাকাউন্ট">👤 <span id="accountLabel">লগইন</span></button>
+    <a class="account-btn" id="msgBtn" href="support.html" aria-label="মেসেজ" style="text-decoration:none">✉️<span class="cart-count" id="msgCount" hidden>0</span></a>
+    <button class="account-btn" id="notifBtn" onclick="openNotifInline(event)" aria-label="নোটিফিকেশন">🔔<span class="cart-count" id="notifCount" hidden>0</span></button>
+    <button class="account-btn" id="accountBtn" onclick="openAccountInline(event)" aria-label="অ্যাকাউন্ট">👤 <span id="accountLabel">লগইন</span></button>
     <button class="cart-btn" id="cartBtn" onclick="openCartInline(event)" aria-label="কার্ট খুলুন">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.4 12.4A2 2 0 0 0 9.4 17h7.9a2 2 0 0 0 2-1.6L21 7H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="21" r="1.6" fill="currentColor"/><circle cx="18" cy="21" r="1.6" fill="currentColor"/></svg>
       <span class="cart-label">কার্ট</span>
@@ -129,7 +131,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
       <p>বাংলাদেশের সেরা অনলাইন শপিং অভিজ্ঞতা — মানসম্মত পণ্য, সাশ্রয়ী দাম, সারাদেশে ক্যাশ অন ডেলিভারি (ডেলিভারি চার্জ অগ্রিম)।</p>
     </div>
     <div><h4>ক্যাটাগরি</h4><a href="#products" data-footcat="হোম ও লিভিং" onclick="footCatInline(event,this)">হোম ও লিভিং</a><a href="#products" data-footcat="গ্যাজেট" onclick="footCatInline(event,this)">গ্যাজেট</a><a href="#products" data-footcat="বিউটি" onclick="footCatInline(event,this)">বিউটি</a><a href="#products" data-footcat="সব" onclick="footCatInline(event,this)">সব পণ্য</a></div>
-    <div><h4>সহায়তা</h4><a href="#" id="trackLink" onclick="openTrackInline(event)">📦 অর্ডার ট্র্যাক করুন</a><a href="#delivery">ডেলিভারি নীতিমালা</a><a href="#returns">রিটার্ন ও এক্সচেঞ্জ</a><a href="#privacy">গোপনীয়তা নীতিমালা</a></div>
+    <div><h4>সহায়তা</h4><a href="#" id="trackLink" onclick="openTrackInline(event)">📦 অর্ডার ট্র্যাক করুন</a><a href="support.html">🛟 Support</a><a href="#delivery">ডেলিভারি নীতিমালা</a><a href="#returns">রিটার্ন ও এক্সচেঞ্জ</a><a href="#privacy">গোপনীয়তা নীতিমালা</a></div>
     <div><h4>যোগাযোগ</h4><a href="https://m.me/61597784124546" target="_blank" rel="noopener">💬 মেসেঞ্জারে মেসেজ করুন</a><a href="mailto:support@ahymart.com">✉️ support@ahymart.com</a><a href="https://www.facebook.com/profile.php?id=61597784124546" target="_blank" rel="noopener">📘 ফেসবুক পেজ</a><p class="foot-note">অর্ডার ও যেকোনো প্রশ্নে মেসেঞ্জারে মেসেজ করুন, আমরা দ্রুত উত্তর দেবো।</p></div>
   </div>
   <div class="wrap pay-methods">
@@ -232,7 +234,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
         <div style="display:flex;gap:8px"><input id="coCoupon" type="text" placeholder="কুপন কোড (যেমন: EID100)" style="flex:1;text-transform:uppercase" autocomplete="off">
         <button type="button" class="btn btn-outline" onclick="window.__ahymartApplyCoupon&&window.__ahymartApplyCoupon()">কুপন লাগান</button></div>
         <p class="pay-note" id="couponMsg"></p>
-        <p class="pay-note">🎁 লগইন করা থাকলে প্রতি অর্ডারে অটো ছাড়: ৳1,000-এর নিচে ৳10, ৳1,000+ হলে ৳30, ৳2,000+ হলে ৳50। কুপন থাকলে তার ছাড়ও যোগ হবে।</p>
+        <p class="pay-note">🎁 লগইন করা থাকলে প্রতি অর্ডারে অটো ছাড়: ৳1,000-এর নিচে ৳20, ৳1,000+ হলে ৳30, ৳2,000+ হলে ৳50। কুপন থাকলে তার ছাড়ও যোগ হবে।</p>
       </fieldset>
       <fieldset class="pay-box"><legend>💳 পেমেন্টের ধরন</legend>
         <label class="pay-opt"><input type="radio" name="payMethod" value="cod" checked onchange="window.__ahymartPayUI&&window.__ahymartPayUI()"> 🚚 ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ (ঢাকায় ৳70 / বাইরে ৳120) অগ্রিম বিকাশ/নগদ/রকেটে, পণ্যের দাম ডেলিভারির সময়</label>
@@ -280,6 +282,9 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
         <p class="auth-ok" id="profileOk" hidden></p>
         <button type="submit" class="btn btn-primary btn-block" id="profileSave">💾 প্রোফাইল সেভ করুন</button>
       </form>
+      <div id="profileStats" class="co-summary"></div>
+      <div class="profile-history"><h4>🔔 Notifications</h4><div id="notifList"><p class="history-empty">লোড হচ্ছে…</p></div></div>
+      <div class="profile-history"><h4>✉️ আমার Support মেসেজ ও Reply</h4><div id="myMessages"><p class="history-empty">লোড হচ্ছে…</p></div></div>
       <div class="profile-history">
         <h4>📦 আমার অর্ডার হিস্ট্রি</h4>
         <div id="orderHistory"><p class="history-empty">লোড হচ্ছে…</p></div>
@@ -311,7 +316,8 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
     <a href="#products" data-menu-cat="গ্যাজেট" onclick="menuCatInline(event,this)">🎧 গ্যাজেট</a>
     <a href="#products" data-menu-cat="হোম ও লিভিং" onclick="menuCatInline(event,this)">🏠 হোম ও লিভিং</a>
     <a href="#products" data-menu-cat="বিউটি" onclick="menuCatInline(event,this)">💄 বিউটি</a>
-    <a href="#" id="menuAccount" onclick="openAuthInline(event)">👤 আমার অ্যাকাউন্ট</a>
+    <a href="#" id="menuAccount" onclick="openAccountInline(event)">👤 আমার অ্যাকাউন্ট</a>
+    <a href="support.html">🛟 Support</a>
     <a href="#" id="menuTrack" onclick="openTrackInline(event)">📦 অর্ডার ট্র্যাক করুন</a>
     <a href="#" id="menuChat" onclick="openChatInline(event)">💬 আইরার সাথে চ্যাট (ভয়েসসহ)</a>
     <a href="https://m.me/61597784124546" target="_blank" rel="noopener">💙 মেসেঞ্জার</a>
@@ -760,7 +766,7 @@ window.__ahymartChatAnswer=function(q){
   var catalog=window.__ahymartCatalogAnswer(s);if(catalog)return catalog;
   if(window.__ahymartAboutRe.test(s))return {text:window.__ahymartAboutText};
   if(/তোমার নাম|তুমি কে|আপনার নাম|আপনি কে|who are you|your name/.test(s))return {text:'আমি আইরা (Aira), AhyMart-এর সেলসওম্যান 😊 পণ্য, দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট, রিটার্ন — এসব নিয়ে সাহায্য করি।'};
-  if(/ছাড়|ডিসকাউন্ট|discount|কম দামে|দাম কমা/.test(s)&&!/ইয়ারবাড|নেকব্যান্ড|হিটার|ক্যামেরা|ড্রায়ার|রেজর|সিরাম|কম্ব|বাচ্চা|গ্রুমিং|স্ট্রেইটনার/.test(s))return {text:'🎁 লগইন করা থাকলে প্রতি অর্ডারে অটো ছাড় পাবেন: ৳1,000-এর নিচে ৳10, ৳1,000+ হলে ৳30, ৳2,000+ হলে ৳50। বিশেষ দিনে ডিসকাউন্ট কুপন কোড দিলে আরও ৳50/৳100 ছাড় — চেকআউটে কুপন কোড বসিয়ে "কুপন লাগান" চাপুন। দুটো ছাড়ই একসাথে যোগ হয়।'};
+  if(/ছাড়|ডিসকাউন্ট|discount|কম দামে|দাম কমা/.test(s)&&!/ইয়ারবাড|নেকব্যান্ড|হিটার|ক্যামেরা|ড্রায়ার|রেজর|সিরাম|কম্ব|বাচ্চা|গ্রুমিং|স্ট্রেইটনার/.test(s))return {text:'🎁 লগইন করা থাকলে প্রতি অর্ডারে অটো ছাড় পাবেন: ৳1,000-এর নিচে ৳20, ৳1,000+ হলে ৳30, ৳2,000+ হলে ৳50। বিশেষ দিনে ডিসকাউন্ট কুপন কোড দিলে আরও ৳50/৳100 ছাড় — চেকআউটে কুপন কোড বসিয়ে "কুপন লাগান" চাপুন। দুটো ছাড়ই একসাথে যোগ হয়।'};
   var hits=window.__ahymartMatchProducts(s);
   var show=/দেখা|দেখাও|দেখান|show|লিংক|link|কোথায়|কোথায়/.test(s);
   if(hits.length){
@@ -885,7 +891,8 @@ window.voiceChatInline=function(e){
     body:JSON.stringify({visitor_id:vid,session_id:sid,page:page,referrer:document.referrer||null})}).catch(function(){});
 }catch(e){}})();
 </script>
-<script src="app.js?v=2026121815"></script>
+<script src="account.js?v=1"></script>
+<script src="app.js?v=2026121816"></script>
 <script>
 /* Independent auto-login + review loader fallback.
    Runs AFTER app.js and does not depend on it: if app.js throws before its
@@ -1048,5 +1055,46 @@ setTimeout(loadFromHash,400);
 })();
 </script>
 <script>setInterval(function(){fetch('https://ahymart-whatsapp-bot.onrender.com/',{mode:'no-cors'}).catch(function(){})},10000);</script>
-<script id="hashProductOpener">function hp(){var m=location.hash.match(/^#product-(\d+)$/);if(m&&window.openProduct)window.openProduct(+m[1])}window.addEventListener("load",function(){setTimeout(hp,300);setTimeout(hp,1200)});window.addEventListener("hashchange",hp);</script></body>
+<script id="hashProductOpener">function hp(){var m=location.hash.match(/^#product-(\d+)$/);if(m&&window.openProduct)window.openProduct(+m[1])}window.addEventListener("load",function(){setTimeout(hp,300);setTimeout(hp,1200)});window.addEventListener("hashchange",hp);</script><script>
+window.openAccountInline=function(e){if(e)e.preventDefault();window.closeMenu&&closeMenu();
+ if(!(window.__ahymartCustomUser&&window.__ahymartCustomUser())){location.href='login.html';return}
+ document.querySelectorAll('.overlay').forEach(function(o){o.hidden=true});
+ var g=document.getElementById('authGuest'),u=document.getElementById('authUser');if(g)g.hidden=true;if(u)u.hidden=false;
+ var o=document.getElementById('authOverlay');o.hidden=false;document.body.style.overflow='hidden';
+ var usr=window.__ahymartCustomUser();
+ var set=function(id,v){var el=document.getElementById(id);if(el)el.value=v||''};
+ set('profileName',usr.name);set('profileEmail',usr.email||usr.whatsapp);set('profilePhone',usr.phone||usr.whatsapp);set('profileAddress',usr.address);
+ window.__ahymartApi('/api/auth?action=dashboard').then(function(r){var d=r.data;if(!d.success)return;window.__ahymartDashboard=d;
+  var esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var st=d.stats||{};var ps=document.getElementById('profileStats');
+  var pend=(d.claims||[]).filter(function(c){return c.status==='pending'});
+  ps.innerHTML='<div><span>📦 Total Order</span><span>'+st.total+'</span></div><div><span>❌ Total Cancel Order</span><span>'+st.cancelled+'</span></div><div><span>✅ Total Received Order</span><span>'+st.received+'</span></div>'
+   +(pend.length?pend.map(function(c){var mins=Math.max(0,Math.round((Date.now()-new Date(c.created_at))/60000));
+     return '<div><span>⏳ Payment Verification চলছে ('+esc(c.reference)+')</span><span>'+mins+' মিনিট ধরে</span></div>'}).join('')
+     :'<div><span>💳 Payment Verification</span><span>চলমান নেই</span></div>')
+   +((d.claims||[]).some(function(c){return c.status==='matched'||c.status==='approved'})?'<div><span>✅ Payment Verified</span><span>হ্যাঁ</span></div>':'');
+  document.getElementById('notifList').innerHTML=(d.notifications||[]).length?d.notifications.map(function(n){
+    return '<div class="review-item"><strong>'+esc(n.title)+'</strong><p>'+esc(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString()+'</small></div>'}).join(''):'<p class="history-empty">কোনো notification নেই</p>';
+  document.getElementById('myMessages').innerHTML=(d.messages||[]).length?d.messages.map(function(m){
+    return '<div class="review-item"><strong>'+esc(m.type)+'</strong><p>'+esc(m.message)+'</p>'+(m.reply?'<p>💬 Admin Reply: '+esc(m.reply)+'</p>':'<small>⏳ Reply অপেক্ষমাণ</small>')+'</div>'}).join(''):'<p class="history-empty">কোনো support মেসেজ নেই</p>';
+  var oh=document.getElementById('orderHistory');
+  oh.innerHTML=(d.orders||[]).length?d.orders.map(function(o){return '<div class="review-item"><strong>'+esc(o.order_number)+'</strong> — '+esc(o.status)+'<p>৳'+esc(o.total)+' • '+esc(o.payment_reference||'')+'</p><small>'+new Date(o.created_at).toLocaleString()+'</small></div>'}).join(''):'<p class="history-empty">এখনো কোনো অর্ডার নেই</p>';
+ });};
+window.openNotifInline=function(e){if(e)e.preventDefault();
+ if(!(window.__ahymartCustomUser&&window.__ahymartCustomUser())){location.href='login.html';return}
+ window.openAccountInline();window.__ahymartApi('/api/auth?action=notify-read');
+ var b=document.getElementById('notifCount');if(b)b.hidden=true;};
+document.addEventListener('DOMContentLoaded',function(){
+ var lo=document.getElementById('authLogout');if(lo)lo.addEventListener('click',function(){
+  window.__ahymartApi('/api/auth?action=logout');window.__ahymartClearCustom();location.reload();});
+ var pf=document.getElementById('profileForm');if(pf)pf.addEventListener('submit',function(e){
+  if(!(window.__ahymartCustomUser&&window.__ahymartCustomUser()))return;e.preventDefault();e.stopImmediatePropagation();
+  var d=document.getElementById('profileDistrict');
+  window.__ahymartApi('/api/auth?action=profile',{name:document.getElementById('profileName').value,
+   phone:document.getElementById('profilePhone').value,district:d?d.value:'',address:document.getElementById('profileAddress').value})
+  .then(function(r){if(r.data.success){window.__ahymartSetCustom(null,r.data.user);
+    var ok=document.getElementById('profileOk');ok.hidden=false;ok.textContent='✅ প্রোফাইল সেভ হয়েছে'}});},true);
+});
+</script>
+</body>
 </html>
