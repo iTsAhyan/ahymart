@@ -40,6 +40,7 @@ const byId = id => PRODUCTS.find(p => p.id === id);
 const discount = p => Math.round((1 - p.price / p.old) * 100);
 
 let activeCat = "সব", query = "";
+let reviewStats = {}; /* must exist before first renderGrid() paintCardRatings call */
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem("ahymart_cart") || "{}") || {}; } catch (e) { cart = {}; }
 Object.keys(cart).forEach(k => { if (!byId(+k) || !(cart[k] > 0)) delete cart[k]; });
@@ -914,7 +915,7 @@ $("#profileForm").addEventListener("submit",handleProfileSubmit);
 
 /* ===== Product reviews (Supabase) ===== */
 const stars=n=>"★★★★★".slice(0,Math.round(n))+"☆☆☆☆☆".slice(0,5-Math.round(n));
-let reviewStats={};
+/* reviewStats declared near top (TDZ fix) */
 function paintCardRatings(){
   document.querySelectorAll("[data-rating]").forEach(el=>{
     const s=reviewStats[+el.dataset.rating];
