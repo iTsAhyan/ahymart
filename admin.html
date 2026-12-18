@@ -165,7 +165,7 @@ async function setCoupon(id,active){await api('/rest/v1/coupons?id=eq.'+id,{meth
 async function setClaim(id,status){await api('/rest/v1/payment_claims?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:status})});loadAll()}
 async function setOrderStatus(id,status){try{await api('/rest/v1/orders?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:status})});var o=D.orders.find(function(x){return x.id===id});if(o)o.status=status;renderAll()}catch(e){alert('Status update hoyni: '+e.message+' (supabase-admin.sql run?)')}}
 async function deleteOrder(id){var o=D.orders.find(function(x){return x.id===id});if(!o)return;
- if(!confirm('Order '+o.order_number+' permanently delete korbe? Eta ferot ana jabe na.'))return;
+ if(oStatus(o)!=='cancelled'&&!confirm('Order '+o.order_number+' permanently delete korbe? Eta ferot ana jabe na.'))return;
  try{if(o.payment_reference)await api('/rest/v1/payment_claims?reference=eq.'+encodeURIComponent(o.payment_reference),{method:'DELETE',headers:{Prefer:'return=minimal'}}).catch(function(){});
   await api('/rest/v1/orders?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}});loadAll()}
  catch(e){alert('Delete hoyni: '+e.message)}}
