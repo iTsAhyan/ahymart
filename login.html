@@ -93,7 +93,7 @@ async function submitMain(){
      if(channel.value==='whatsapp')mainBtn.textContent='WhatsApp পাঠিয়েছি — নতুন পাসওয়ার্ড সেট করুন'}
     else say('⚠️ '+(r.data.message||'হয়নি'),'err')}}
  }catch(e){say('⚠️ নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন','err')}
- mainBtn.disabled=false;setMode(mode)}
+ mainBtn.disabled=false;mainBtn.textContent=mode==='login'?'লগইন করুন':mode==='register'?'অ্যাকাউন্ট তৈরি করুন':'Reset Code পাঠান'}
 async function verifyEmail(){
  if(purpose==='reset'){var r=await api('reset',{code:vcode.value.trim()});
   say(r.data.success?'✅ '+r.data.message:'⚠️ '+r.data.message,r.data.success?'ok':'err');
