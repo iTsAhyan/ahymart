@@ -18,7 +18,7 @@ button:disabled{opacity:.5}.ghost{background:#eef1f6;color:#14213d}.wa{backgroun
 <div class="tabs"><button id="tabLogin" onclick="setMode('login')">লগইন</button><button id="tabReg" class="off" onclick="setMode('register')">নতুন অ্যাকাউন্ট</button></div>
 <label>মাধ্যম</label>
 <select id="channel" onchange="chan()"><option value="email">📧 Email &amp; Password</option><option value="whatsapp">💚 WhatsApp Number &amp; Password</option></select>
-<div id="nameWrap" hidden><label>আপনার নাম *</label><input id="name" placeholder="যেমন: মোঃ আব্দুল্লাহ" autocomplete="name"></div>
+<div id="nameWrap" hidden><label>আপনার নাম *</label><input id="fullName" placeholder="যেমন: মোঃ আব্দুল্লাহ" autocomplete="name"></div>
 <label id="idLabel">ইমেইল *</label><input id="identifier" type="email" placeholder="you@example.com" autocomplete="email">
 <label id="pwLabel">পাসওয়ার্ড *</label><input id="password" type="password" placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="current-password">
 <div id="captchaWrap" hidden><label>Captcha: <span id="capQ"></span> = ?</label><input id="captcha" inputmode="numeric" placeholder="উত্তর লিখুন"></div>
@@ -68,7 +68,7 @@ var pollT=null;
 function pollWa(){clearInterval(pollT);var n=0;pollT=setInterval(async function(){n++;if(n>60){clearInterval(pollT);return}
  var r=await api('wa-status');
  if(r.data.verified){clearInterval(pollT);say('✅ অ্যাকাউন্ট verified হয়েছে! এখন লগইন করুন।','ok');setMode('login')}},10000)}
-async function api(action,extra){var body=Object.assign({channel:channel.value,identifier:identifier.value.trim(),password:password.value,name:name.value.trim(),captcha_ok:captchaOk()},extra||{});
+async function api(action,extra){var body=Object.assign({channel:channel.value,identifier:identifier.value.trim(),password:password.value,name:fullName.value.trim(),captcha_ok:captchaOk()},extra||{});
  var r=await fetch('/api/auth?action='+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return{data:await r.json()}}
 async function submitMain(){
  if(!captchaOk()){say('⚠️ Captcha-র উত্তর ঠিক দিন','err');return}
