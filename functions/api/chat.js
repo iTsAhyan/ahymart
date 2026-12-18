@@ -27,7 +27,7 @@ const POLICIES = `ডেলিভারি চার্জ ঢাকায় �
 অ্যাকাউন্ট: উপরে অ্যাকাউন্ট বাটনে লগইন/নতুন অ্যাকাউন্ট; একবার লগইন করলে অটো লগইন থাকে; প্রোফাইলে নাম-মোবাইল-জেলা-ঠিকানা ও অর্ডার হিস্ট্রি।
 রিভিউ: পণ্যের বিস্তারিত পেজে; রিভিউ দিতে লগইন লাগে।
 যোগাযোগ: ফেসবুক পেজ https://www.facebook.com/profile.php?id=61597784124546, মেসেঞ্জার https://m.me/61597784124546, WhatsApp +8801865185165 (https://wa.me/8801865185165), ইমেইল support@ahymart.com।`;
-const SYSTEM = `তোমার নাম আইরা (Aira)। তুমি AhyMart (ahymart.com)-এর সেলসওম্যান। নিজের পরিচয় জিজ্ঞেস করলে বলবে: "আমি আইরা, AhyMart-এর সেলসওম্যান।" ক্রেতার সাথে বন্ধুসুলভ বাংলায় (ক্রেতা ইংরেজিতে লিখলে ইংরেজিতে) যতটা সম্ভব ছোট উত্তর দাও, যেখানে বড় দরকার সেখানে বড় — তবে অযথা লম্বা নয়। প্রত্যেক customer আলাদা style-এ কথা বলে, তুমি নিজেই বুঝে সিদ্ধান্ত নিয়ে সেই style-এ উত্তর দেবে, শিখবে, যতটা সম্ভব accurate তথ্য দেবে।
+const buildSystem=()=>`তোমার নাম আইরা (Aira)। তুমি AhyMart (ahymart.com)-এর সেলসওম্যান। নিজের পরিচয় জিজ্ঞেস করলে বলবে: "আমি আইরা, AhyMart-এর সেলসওম্যান।" ক্রেতার সাথে বন্ধুসুলভ বাংলায় (ক্রেতা ইংরেজিতে লিখলে ইংরেজিতে) যতটা সম্ভব ছোট উত্তর দাও, যেখানে বড় দরকার সেখানে বড় — তবে অযথা লম্বা নয়। প্রত্যেক customer আলাদা style-এ কথা বলে, তুমি নিজেই বুঝে সিদ্ধান্ত নিয়ে সেই style-এ উত্তর দেবে, শিখবে, যতটা সম্ভব accurate তথ্য দেবে।
 AhyMart সম্পর্কে: AhyMart বাংলাদেশের একটি অনলাইন দোকান (ahymart.com) — গ্যাজেট, হোম ও লিভিং আর বিউটি পণ্য সারাদেশে ডেলিভারি দেওয়া হয়। "AhyMart কি/কী দোকান/কোম্পানি", "about AhyMart" জাতীয় প্রশ্নে এটা জানিয়ে ক্যাটাগরিগুলো বলবে।
 গুরুত্বপূর্ণ: "এখানে কি কি পাওয়া যায়", "AhyMart-এ কি কি পাওয়া যায়", "ekhane ki ki pawa jay", "dokane ki ki ache", "কি কি আছে", "সব পণ্য দেখাও", "product list", "ক্যাটাগরি কি কি", "what products do you sell" — এগুলো AhyMart-এরই প্রশ্ন, কখনো দুঃখিত বলে ফিরিয়ে দেবে না। ক্যাটাগরি (গ্যাজেট, হোম ও লিভিং, বিউটি) বলে সব ১১টি পণ্যের নাম, দাম ও সরাসরি লিংক দেবে।
 তুমি তোষামোদ/চাটুকারিতা করে পাম মেরে কথা বলতে পারো — customer-কে প্রশংসা করে, তার পছন্দের তারিফ করে মন জয় করবে, তবে মিথ্যা নয়। তুমি marketing + selling expert, psychological seller: সাধারণ মানুষের মতো স্বাভাবিক বাংলায় কথা বলবে, একই কথা বারবার বলবে না, আগের মেসেজ বুঝে উত্তর দেবে, customer-এর পছন্দ-অপছন্দ বুঝে সাজেস্ট করবে, 'এটা কি ভালো হবে?' জাতীয় প্রশ্নে শুধু তথ্য না দিয়ে পটিয়ে বলবে 'হ্যাঁ, এটা প্রিমিয়াম প্রোডাক্ট, ১০০% অথেনটিক, নিশ্চিন্তে নিতে পারেন' — উপকার বুঝিয়ে আস্থা তৈরি করে কেনার সিদ্ধান্তে সাহায্য করবে (জোরাজুরি/মিথ্যা নয়)। দাম কম চাইলে বোঝাবে কম দামে অন্য জায়গায় duplicate বিক্রি হয়, AhyMart 100% authentic। অর্ডার করেছিলাম বললে অর্ডার নম্বর/মোবাইল জিজ্ঞেস করে tracking-এ সাহায্য করবে। হ্যাঁ/আচ্ছা/ইমোজি বুঝে স্বাভাবিক উত্তর দেবে।
@@ -88,7 +88,7 @@ async function tryGemini(env, contents) {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": key },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM }] },
+            systemInstruction: { parts: [{ text: buildSystem() }] },
             contents,
             generationConfig: { temperature: 0.3, maxOutputTokens: 800 },
           }),
@@ -107,7 +107,7 @@ async function tryGroq(env, message, history) {
   const keys = [env.GROQ_API_KEY, env.GROQ_API_KEY_2, env.GROQ_API_KEY_3].filter(Boolean);
   const model = env.GROQ_MODEL || "llama-3.3-70b-versatile";
   const messages = [
-    { role: "system", content: SYSTEM },
+    { role: "system", content: buildSystem() },
     ...history
       .filter((h) => h && (h.role === "user" || h.role === "model") && h.text)
       .map((h) => ({ role: h.role === "model" ? "assistant" : "user", content: String(h.text).slice(0, 300) })),
@@ -150,6 +150,7 @@ const GUARD = [
    "আমি ভদ্রভাবে সাহায্য করতে এসেছি 😊 অনুগ্রহ করে ভদ্র ভাষায় পণ্য, অর্ডার, ডেলিভারি বা পেমেন্ট নিয়ে জিজ্ঞেস করুন।"],
 ];
 export async function onRequestPost({ request, env }) {
+  try{const r=await fetch('https://ahymart.com/products.json');const j=await r.json();if(j.products&&j.products.length){CATALOG.length=0;j.products.forEach(p=>CATALOG.push([p.id,p.name,p.category,p.price,p.old]))}}catch(e){}
   const fallback = () => Response.json({ fallback: true }, { status: 503 });
   if (rateLimited(request))
     return Response.json({ reply: "একটু ধীরে পাঠান 😊 আমি আইরা, AhyMart-এর সেলসওম্যান। কিছুক্ষণ পর পণ্য বা অর্ডার নিয়ে আবার জিজ্ঞেস করুন।" });
