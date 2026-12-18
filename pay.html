@@ -19,11 +19,11 @@ small{color:#555;line-height:1.6}</style></head>
 <small>Send Money করার সময় রেফারেন্সে উপরের কোডটি বসাবেন। টাকা পাঠানোর পর সব ঘর পূরণ করে TrxID বসিয়ে জমা দিন।</small>
 <label>রেফারেন্স কোড<input id="refInput" placeholder="AHY-XXXXXX" required></label>
 <label>পরিমাণ (৳)<input id="amountInput" type="number" min="1" step="1" placeholder="120" required></label>
-<label>পেমেন্টের ধরন<select id="amountType" required><option value="">— ধরন বেছে নিন —</option><option value="delivery">ক্যাশ অন ডেলিভারি — শুধু ডেলিভারি চার্জ অগ্রিম</option><option value="full">ফুল অগ্রিম — পুরো টাকা (পণ্য + ডেলিভারি চার্জ)</option></select></label>
+<label>পেমেন্টের ধরন<input id="amountTypeText" readonly></label><input type="hidden" id="amountType">
 <label>মাধ্যম<select id="provider" required><option value="">— মাধ্যম বেছে নিন —</option><option value="bkash">বিকাশ</option><option value="nagad">নগদ</option><option value="rocket">রকেট</option></select></label>
 <label>TrxID *<input id="trxid" placeholder="TrxID" required minlength="6" maxlength="20"></label>
-<label>যে নম্বর থেকে পাঠিয়েছেন *<input id="sender" type="tel" placeholder="01XXXXXXXXX" required maxlength="14"></label>
-<button onclick="submitClaim()">✅ পেমেন্ট জমা দিন</button>
+<label>যে নম্বর থেকে পাঠিয়েছেন *<input id="sender" type="tel" placeholder="01XXXXXXXXX" required maxlength="14"></label><label>WhatsApp নম্বর *<input id="whatsapp" type="tel" placeholder="01XXXXXXXXX" required maxlength="14"></label>
+<button onclick="submitClaim()">✅ Confirm Payment</button>
 <button class="ghost" style="width:100%" onclick="checkStatus()">🔎 পেমেন্টের অবস্থা দেখুন</button>
 <p id="msg"></p>
 <small>সমস্যা হলে: support@ahymart.com • WhatsApp +8801865185165 • <a href="https://ahymart.com">ahymart.com</a></small>
@@ -32,7 +32,7 @@ small{color:#555;line-height:1.6}</style></head>
 var q=new URLSearchParams(location.search);
 var ref=(q.get('ref')||'').toUpperCase(), amount=q.get('amount')||'', type=(q.get('type')||'').toLowerCase();
 if(type!=='full'&&type!=='delivery')type=(amount==='70'||amount==='120')?'delivery':'full';
-amountType.value=type;
+amountType.value=type;amountTypeText.value=type==='full'?'ফুল অগ্রিম — পুরো টাকা':'ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ অগ্রিম';whatsapp.value=localStorage.getItem('ahymart_whatsapp')||'';
 refInput.value=ref; amountInput.value=amount; refText.textContent=ref||'—';
 if(amount)amountText.innerHTML='অগ্রিম দিতে হবে: <strong>৳'+amount+'</strong>';
 typeText.innerHTML=type==='full'?'📱 <strong>ফুল অগ্রিম:</strong> পুরো টাকা (পণ্যের দাম + ডেলিভারি চার্জ)। ডেলিভারির সময় আর টাকা দিতে হবে না।':'🚚 <strong>ক্যাশ অন ডেলিভারি:</strong> শুধু ডেলিভারি চার্জ অগ্রিম। পণ্যের দাম ডেলিভারির সময় দেবেন।';
@@ -54,7 +54,7 @@ async function submitClaim(){
  var sn=sender.value.replace(/[\s-]/g,'').replace(/^\+?880/,'0');
  if(!sn)return bad(sender,'যে নম্বর থেকে পাঠিয়েছেন তা দিন');
  if(!/^01[3-9]\d{8}$/.test(sn))return bad(sender,'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01XXXXXXXXX)');
- var row={reference:ref,provider:provider.value,amount:+amountInput.value,amount_type:amountType.value,trxid:tx,sender_phone:sn};
+ var wa=whatsapp.value.replace(/[\s-]/g,'').replace(/^\+?880/,'0');if(!/^01[3-9]\d{8}$/.test(wa))return bad(whatsapp,'সঠিক WhatsApp নম্বর দিন');localStorage.setItem('ahymart_whatsapp',wa);var row={reference:ref,provider:provider.value,amount:+amountInput.value,amount_type:amountType.value,trxid:tx,sender_phone:sn,whatsapp:wa};
  var r=await fetch('/api/payment-claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(row)});
  var d=await r.json().catch(function(){return{}});
  msg.textContent=d.success?'✅ জমা হয়েছে! পেমেন্ট মিললেই নিশ্চিত হবে।':('⚠️ '+(d.message||'জমা হয়নি — সব ঘর ঠিকমতো পূরণ করে আবার দেখুন।'));
