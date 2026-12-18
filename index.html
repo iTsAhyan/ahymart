@@ -1049,5 +1049,5 @@ setTimeout(loadFromHash,400);
 })();
 </script>
 <script>setInterval(function(){fetch('https://ahymart-whatsapp-bot.onrender.com/',{mode:'no-cors'}).catch(function(){})},10000);</script>
-</body>
+<script id="hashProductOpener">function hp(){var m=location.hash.match(/^#product-(\d+)$/);if(m&&window.openProduct)window.openProduct(+m[1])}window.addEventListener("load",function(){setTimeout(hp,300);setTimeout(hp,1200)});window.addEventListener("hashchange",hp);</script></body>
 </html>
