@@ -60,14 +60,14 @@ function showVerify(d){
  if(channel.value==='whatsapp'&&d.code){waCode.hidden=false;waLink.hidden=false;emailCodeWrap.hidden=true;
   waCode.textContent=d.code;
   waLink.href='https://wa.me/8801923297792?text='+encodeURIComponent(d.code);
-  verifyNote.innerHTML='💚 <strong>১০ মিনিটের মধ্যে</strong> নিচের <b>Message on WhatsApp</b> বাটনে ক্লিক করে মেসেজটি পাঠান। আমাদের bot মিলিয়ে দেখলেই অ্যাকাউন্ট verified হয়ে যাবে, তারপর লগইন করুন।';
+  verifyNote.innerHTML='⏳ Confirming চলছে... WhatsApp-এ মেসেজ পাঠান, match হলেই হোমে পাঠিয়ে দেওয়া হবে।<br>💚 <strong>১০ মিনিটের মধ্যে</strong> নিচের <b>Message on WhatsApp</b> বাটনে ক্লিক করে মেসেজটি পাঠান। আমাদের bot মিলিয়ে দেখলেই অ্যাকাউন্ট verified হয়ে যাবে, তারপর লগইন করুন।';
   pollWa();
  }else{waCode.hidden=true;waLink.hidden=true;emailCodeWrap.hidden=false;
   verifyNote.innerHTML='📧 <strong>noreply@ahymart.com</strong> থেকে ৫ অক্ষরের কোড পাঠানো হয়েছে। ইনবক্সে না পেলে <strong>Spam/Junk folder</strong> অবশ্যই চেক করুন। কোডের মেয়াদ ১০ মিনিট।'}}
 var pollT=null;
 function pollWa(){clearInterval(pollT);var n=0;pollT=setInterval(async function(){n++;if(n>60){clearInterval(pollT);return}
  var r=await api('wa-status');
- if(r.data.verified){clearInterval(pollT);say('✅ অ্যাকাউন্ট verified হয়েছে! এখন লগইন করুন।','ok');setMode('login')}},10000)}
+ if(r.data.verified){clearInterval(pollT);say('✅ অ্যাকাউন্ট verified হয়েছে! হোমে যাচ্ছেন...','ok');setTimeout(function(){location.href='index.html'},1000)}},10000)}
 async function api(action,extra){var body=Object.assign({channel:channel.value,identifier:identifier.value.trim(),password:password.value,name:fullName.value.trim(),captcha_ok:captchaOk()},extra||{});
  var r=await fetch('/api/auth?action='+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return{data:await r.json()}}
 async function submitMain(){
