@@ -272,7 +272,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
     </div>
     <div id="authUser" hidden>
       <h3>👤 আমার প্রোফাইল</h3>
-      <div id="profileView" style="text-align:center;padding:10px"><div style="font-size:50px">👤</div><h3 id="pvName"></h3><p id="pvInfo"></p><button class="btn btn-primary" onclick="document.getElementById('profileForm').hidden=false;this.parentNode.hidden=true">✏️ Edit Profile</button></div><form id="profileForm" hidden novalidate onsubmit="event.preventDefault();return submitProfileInline(event)">
+      <div id="profileView" style="text-align:center;padding:10px"><div style="font-size:50px">👤</div><h3 id="pvName" style="margin:6px 0 2px"></h3><p id="pvInfo" style="white-space:pre-line;line-height:1.7;margin:4px 0 12px"></p><button class="btn btn-primary" onclick="document.getElementById('profileForm').hidden=false;this.parentNode.hidden=true">✏️ Edit Profile</button></div><form id="profileForm" hidden novalidate onsubmit="event.preventDefault();return submitProfileInline(event)">
         <label>নাম<input id="profileName" type="text" placeholder="আপনার নাম" autocomplete="name"></label>
         <label>ইমেইল<input id="profileEmail" type="email" readonly></label>
         <label>মোবাইল নম্বর<input id="profilePhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel"></label>
@@ -1063,7 +1063,11 @@ window.openAccountInline=function(e){if(e)e.preventDefault();window.closeMenu&&c
  var o=document.getElementById('authOverlay');o.hidden=false;document.body.style.overflow='hidden';
  var usr=window.__ahymartCustomUser();
  var set=function(id,v){var el=document.getElementById(id);if(el)el.value=v||''};
- set('profileName',usr.name);set('profileEmail',usr.email||usr.whatsapp);set('profilePhone',usr.phone||usr.whatsapp);set('profileAddress',usr.address);
+ set('profileName',usr.name);set('profileEmail',usr.email||usr.whatsapp);set('profilePhone',usr.phone||usr.whatsapp);set('profileAddress',usr.address);set('profileDistrict',usr.district);
+ var pv=document.getElementById('profileView'),pf0=document.getElementById('profileForm');if(pv)pv.hidden=false;if(pf0)pf0.hidden=true;
+ var pvn=document.getElementById('pvName');if(pvn)pvn.textContent=usr.name||'';
+ var pvi=document.getElementById('pvInfo');
+ if(pvi){var lines=[];if(usr.email)lines.push('✉️ '+usr.email);if(usr.whatsapp)lines.push('💬 WhatsApp: '+usr.whatsapp);if(usr.phone&&usr.phone!==usr.whatsapp)lines.push('📱 '+usr.phone);var addr=[usr.address,usr.district].filter(Boolean).join(', ');lines.push(addr?'🏠 '+addr:'🏠 ঠিকানা এখনো দেওয়া হয়নি — Edit Profile থেকে যোগ করুন');pvi.textContent=lines.join('\n');}
  window.__ahymartApi('/api/auth?action=dashboard').then(function(r){var d=r.data;if(!d.success)return;window.__ahymartDashboard=d;
   var esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var st=d.stats||{};var ps=document.getElementById('profileStats');
@@ -1093,7 +1097,12 @@ document.addEventListener('DOMContentLoaded',function(){
   window.__ahymartApi('/api/auth?action=profile',{name:document.getElementById('profileName').value,
    phone:document.getElementById('profilePhone').value,district:d?d.value:'',address:document.getElementById('profileAddress').value})
   .then(function(r){if(r.data.success){window.__ahymartSetCustom(null,r.data.user);
-    var ok=document.getElementById('profileOk');ok.hidden=false;ok.textContent='✅ প্রোফাইল সেভ হয়েছে'}});},true);
+    var ok=document.getElementById('profileOk');ok.hidden=false;ok.textContent='✅ প্রোফাইল সেভ হয়েছে';
+    var u2=r.data.user||{};var pvn=document.getElementById('pvName');if(pvn)pvn.textContent=u2.name||'';
+    var pvi=document.getElementById('pvInfo');if(pvi){var lines=[];if(u2.email)lines.push('✉️ '+u2.email);if(u2.whatsapp)lines.push('💬 WhatsApp: '+u2.whatsapp);if(u2.phone&&u2.phone!==u2.whatsapp)lines.push('📱 '+u2.phone);var addr=[u2.address,u2.district].filter(Boolean).join(', ');lines.push(addr?'🏠 '+addr:'🏠 ঠিকানা এখনো দেওয়া হয়নি — Edit Profile থেকে যোগ করুন');pvi.textContent=lines.join('\n');}
+    var pv=document.getElementById('profileView'),pf2=document.getElementById('profileForm');if(pv)pv.hidden=false;if(pf2)pf2.hidden=true;
+    var t=document.getElementById('toast');if(t){t.textContent='✅ প্রোফাইল সেভ হয়েছে';t.hidden=false;setTimeout(function(){t.hidden=true;},3000);}
+   }});},true);
 });
 </script>
 </body>
