@@ -1101,7 +1101,7 @@ $("#reviewForm").addEventListener("submit",handleReviewSubmit);
 try{renderReviewGate();}catch(e){}
 try{loadReviewStats();}catch(e){}
 function openFromHash(){try{const m=location.hash.match(/^#product-(\d+)$/);if(m&&byId(+m[1]))openModal(+m[1]);}catch(e){const m=location.hash.match(/^#product-(\d+)$/);if(m&&window.__ahymartInlineLoadReviews)window.__ahymartInlineLoadReviews(+m[1]);}}
-window.addEventListener("hashchange",openFromHash);
+window.addEventListener("hashchange",openFromHash);openFromHash();setTimeout(openFromHash,500);
 try{openFromHash();}catch(e){}
 
 /* Visitor tracking moved to inline index.html (independent of app.js errors). */
