@@ -46,7 +46,7 @@ export async function onRequest({request,env}){
     if(!env.VERIFY_BOT_SECRET||request.headers.get("x-verify-secret")!==env.VERIFY_BOT_SECRET)return J({success:false},403);
     const b=await request.json().catch(()=>({}));const from=normId(b.from,"whatsapp");
     const rows=await db(env,`/verification_codes?channel=eq.whatsapp&code=eq.${encodeURIComponent(String(b.code||"").trim().toUpperCase())}&used=eq.false&order=created_at.desc&limit=1`);
-    const r=rows&&rows[0];if(!r||new Date(r.expires_at)<new Date()||(from&&r.identifier!==from))return J({success:false,message:"code match hoyni"});
+    const r=rows&&rows[0];if(!r||new Date(r.expires_at)<new Date())return J({success:false,message:"code match hoyni"});
     await db(env,"/verification_codes?id=eq."+r.id,{method:"PATCH",body:JSON.stringify({used:true})});
     if(r.purpose==="register")await db(env,"/ahymart_users?whatsapp=eq."+encodeURIComponent(r.identifier),{method:"PATCH",body:JSON.stringify({verified:true})});
     return J({success:true,identifier:r.identifier,purpose:r.purpose})}
