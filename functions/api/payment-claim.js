@@ -34,13 +34,13 @@ export async function onRequestPost({ request, env }) {
       return Response.json({ success: true, status: cur[0].status });
     const r = await fetch(`${SB}/rest/v1/payment_claims?reference=eq.${ref}`, {
       method: "PATCH", headers: { ...H, Prefer: "return=minimal" },
-      body: JSON.stringify({ provider, trxid, sender_phone: sender }) });
+      body: JSON.stringify({ provider, trxid, sender_phone: sender, whatsapp: b.whatsapp||sender }) });
     if(r.ok&&b.whatsapp){try{await fetch("https://ahymart-whatsapp-bot.onrender.com/receipt",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({whatsapp:b.whatsapp,reference:ref,amount,verified:false})})}catch(e){}}
     return Response.json({ success: r.ok, status: "pending" }, { status: r.ok ? 200 : 500 });
   }
   const r = await fetch(`${SB}/rest/v1/payment_claims`, {
     method: "POST", headers: { ...H, Prefer: "return=minimal" },
-    body: JSON.stringify({ reference: ref, provider, amount, amount_type: type, trxid, sender_phone: sender, status: "pending" }) });
+    body: JSON.stringify({ reference: ref, provider, amount, amount_type: type, trxid, sender_phone: sender, whatsapp: b.whatsapp||sender, status: "pending" }) });
   if(r.ok&&b.whatsapp){try{await fetch("https://ahymart-whatsapp-bot.onrender.com/receipt",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({whatsapp:b.whatsapp,reference:ref,amount,verified:false})})}catch(e){}}
     return Response.json({ success: r.ok, status: "pending" }, { status: r.ok ? 200 : 500 });
 }

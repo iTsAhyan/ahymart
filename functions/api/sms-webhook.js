@@ -77,6 +77,7 @@ export async function onRequestPost({ request, env }) {
   if (claim) {
     await sb(env, `/payment_claims?id=eq.${claim.id}`, { method: "PATCH", body: JSON.stringify({ status: "matched", matched_sms_id: smsId, matched_at: new Date().toISOString() }) });
     if (smsId) await sb(env, `/sms_payments?id=eq.${smsId}`, { method: "PATCH", body: JSON.stringify({ status: "matched", matched_claim_id: claim.id }) });
+    try{await fetch("https://ahymart-whatsapp-bot.onrender.com/receipt",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({whatsapp:claim.whatsapp||claim.sender_phone,reference:claim.reference,amount:claim.amount,verified:true})})}catch(e){}
     return Response.json({ success: true, matched: true, reference: claim.reference });
   }
   return Response.json({ success: true, matched: false });
