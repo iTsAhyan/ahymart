@@ -379,3 +379,5 @@ label{display:block;font-weight:600;margin-top:8px}
 .pay-providers{display:flex;gap:14px;flex-wrap:wrap}
 .pay-line{font-size:1.05rem;margin:8px 0}.pay-copy{padding:4px 12px;margin-left:8px}
 .pay-note{color:#555;font-size:.92rem;line-height:1.6}
+
+.header-in{flex-wrap:nowrap}.account-btn{flex:none}.search{min-width:0}@media(max-width:640px){.header-in{flex-wrap:wrap}.search{order:9;flex-basis:100%}}
