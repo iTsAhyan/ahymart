@@ -272,7 +272,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
     </div>
     <div id="authUser" hidden>
       <h3>👤 আমার প্রোফাইল</h3>
-      <form id="profileForm" novalidate onsubmit="event.preventDefault();return submitProfileInline(event)">
+      <div id="profileView" style="text-align:center;padding:10px"><div style="font-size:50px">👤</div><h3 id="pvName"></h3><p id="pvInfo"></p><button class="btn btn-primary" onclick="document.getElementById('profileForm').hidden=false;this.parentNode.hidden=true">✏️ Edit Profile</button></div><form id="profileForm" hidden novalidate onsubmit="event.preventDefault();return submitProfileInline(event)">
         <label>নাম<input id="profileName" type="text" placeholder="আপনার নাম" autocomplete="name"></label>
         <label>ইমেইল<input id="profileEmail" type="email" readonly></label>
         <label>মোবাইল নম্বর<input id="profilePhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel"></label>
