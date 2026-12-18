@@ -381,3 +381,4 @@ label{display:block;font-weight:600;margin-top:8px}
 .pay-note{color:#555;font-size:.92rem;line-height:1.6}
 
 .header-in{flex-wrap:nowrap}.account-btn{flex:none}.search{min-width:0}@media(max-width:640px){.header-in{flex-wrap:wrap}.search{order:9;flex-basis:100%}}
+.header-in{display:flex!important;flex-wrap:nowrap}
