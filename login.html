@@ -67,7 +67,7 @@ function showVerify(d){
 var pollT=null;
 function pollWa(){clearInterval(pollT);var n=0;pollT=setInterval(async function(){n++;if(n>60){clearInterval(pollT);return}
  var r=await api('wa-status');
- if(r.data.verified){clearInterval(pollT);say('✅ অ্যাকাউন্ট verified হয়েছে! হোমে যাচ্ছেন...','ok');setTimeout(function(){location.href='index.html'},1000)}},10000)}
+ if(r.data.verified){clearInterval(pollT);say('✅ Account Creation Successful! প্রথমবার login করে নিন।','ok');setMode('login')}},10000)}
 async function api(action,extra){var body=Object.assign({channel:channel.value,identifier:identifier.value.trim(),password:password.value,name:fullName.value.trim(),captcha_ok:captchaOk()},extra||{});
  var r=await fetch('/api/auth?action='+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return{data:await r.json()}}
 async function submitMain(){
