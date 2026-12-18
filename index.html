@@ -428,7 +428,7 @@ window.submitAuthInline=function(e){
     var guest=document.getElementById('authGuest'),userBox=document.getElementById('authUser');
     if(guest)guest.hidden=true; if(userBox)userBox.hidden=false;
     var pe=document.getElementById('profileEmail'); if(pe)pe.value=email;
-    var pn=document.getElementById('profileName'); if(pn&&displayName)pn.value=displayName;
+    var pn=document.getElementById('profileName'); if(pn&&displayName)pn.value=displayName;var pv=document.getElementById('pvName');if(pv)pv.textContent=displayName||'';var pi=document.getElementById('pvInfo');if(pi)pi.textContent=email||'';
     if(user&&displayName){
       window.__ahymartProfile=Object.assign({},window.__ahymartProfile||{},{name:displayName});
       // Persist name to profiles (only id+name, other columns preserved).
