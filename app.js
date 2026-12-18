@@ -12,7 +12,8 @@ const PRODUCTS = [
  {id:11,name:"B72-B 6-in-1 Wireless Earbuds (3 Pairs)",bn:"৩ জোড়া ওয়্যারলেস ইয়ারবাডস ডিজিটাল ডিসপ্লেসহ — এক চার্জে পুরো পরিবারের গান আর কল।",cat:"গ্যাজেট",price:1690,old:2490,icon:"home",grad:["#0a1f44","#ff7a00"]},
  {id:12,name:"FRB N-26 Wireless Neckband Earphone",bn:"ব্লুটুথ ৫.৪ নেকব্যান্ড — লম্বা ব্যাটারি ব্যাকআপ, পরিষ্কার সাউন্ড, সারাদিন আরামে ব্যবহার।",cat:"গ্যাজেট",price:990,old:1390,icon:"home",grad:["#123","#f80"]},
  {id:13,name:"Portable Electric Clothes Dryer",bn:"বৃষ্টি বা শীতে কাপড় শুকানো এখন সহজ — পোর্টেবল ইলেকট্রিক ড্রায়ার, জায়গা কম লাগে।",cat:"হোম ও লিভিং",price:1690,old:2290,icon:"home",grad:["#0a1f44","#2a9d8f"]},
- {id:14,name:"Mini Portable Electric Room Heater",bn:"শীতের রাতে ঘর গরম রাখুন — ছোট্ট পোর্টেবল হিটার, ডেস্ক বা বিছানার পাশে পারফেক্ট।",cat:"হোম ও লিভিং",price:1190,old:1790,icon:"home",grad:["#7f1d1d","#ff7a00"]},
+ /* HIDDEN 2026-12-18: supplier code 5385 unlisted/stock-out on dropshipping.com.bd — restore this line when back.
+ {id:14,name:"Mini Portable Electric Room Heater",bn:"শীতের রাতে ঘর গরম রাখুন — ছোট্ট পোর্টেবল হিটার, ডেস্ক বা বিছানার পাশে পারফেক্ট।",cat:"হোম ও লিভিং",price:1190,old:1790,icon:"home",grad:["#7f1d1d","#ff7a00"]}, */
  {id:15,name:"Panda Baby Winter Suit",bn:"বাচ্চার জন্য নরম উষ্ণ পান্ডা উইন্টার স্যুট — শীতে আরাম আর কিউট লুক একসাথে।",cat:"হোম ও লিভিং",price:790,old:1090,icon:"shirt",grad:["#334155","#f9a8d4"]},
  {id:16,name:"A9 Wi-Fi Mini IP Camera 1080P",bn:"বাসা-দোকানের নিরাপত্তায় ওয়াই-ফাই মিনি ক্যামেরা — মোবাইলে লাইভ দেখুন যেকোনো জায়গা থেকে।",cat:"গ্যাজেট",price:890,old:1290,icon:"home",grad:["#111827","#2563eb"]},
  {id:17,name:"3 in 1 Rechargeable Women's Razor & Eyebrow Trimmer",bn:"মেয়েদের জন্য রিচার্জেবল রেজর ও আইব্রো ট্রিমার — ব্যথাহীন, সহজে পরিষ্কার লুক।",cat:"বিউটি",price:850,old:1150,icon:"home",grad:["#831843","#f9a8d4"]},
