@@ -66,10 +66,10 @@ function showVerify(d){
   verifyNote.innerHTML='📧 <strong>noreply@ahymart.com</strong> থেকে ৫ অক্ষরের কোড পাঠানো হয়েছে। ইনবক্সে না পেলে <strong>Spam/Junk folder</strong> অবশ্যই চেক করুন। কোডের মেয়াদ ১০ মিনিট।'}}
 var pollT=null;
 function pollWa(){clearInterval(pollT);var n=0;pollT=setInterval(async function(){n++;if(n>60){clearInterval(pollT);return}
- var r=await window.__ahymartApi('/api/auth?action=wa-status',{identifier:identifier.value});
+ var r=await api('wa-status');
  if(r.data.verified){clearInterval(pollT);say('✅ অ্যাকাউন্ট verified হয়েছে! এখন লগইন করুন।','ok');setMode('login')}},10000)}
 async function api(action,extra){var body=Object.assign({channel:channel.value,identifier:identifier.value.trim(),password:password.value,name:name.value.trim(),captcha_ok:captchaOk()},extra||{});
- return window.__ahymartApi('/api/auth?action='+action,body)}
+ var r=await fetch('/api/auth?action='+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return{data:await r.json()}}
 async function submitMain(){
  if(!captchaOk()){say('⚠️ Captcha-র উত্তর ঠিক দিন','err');return}
  mainBtn.disabled=true;mainBtn.innerHTML='<span class="spin"></span> অপেক্ষা করুন...';
