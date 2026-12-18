@@ -79,7 +79,7 @@ const ABOUT_REPLY = "AhyMart (ahymart.com) বাংলাদেশের এক
 
 async function tryGemini(env, contents) {
   const keys = [env.GEMINI_API_KEY, env.GEMINI_API_KEY_2, env.GEMINI_API_KEY_3].filter(Boolean);
-  const model = env.GEMINI_MODEL || "gemini-2.0-flash";
+  const model = env.GEMINI_MODEL || "gemini-2.5-flash";
   for (const key of keys) {
     try {
       const r = await fetch(
