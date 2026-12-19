@@ -31,7 +31,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261219fix2">
+<link rel="stylesheet" href="style.css?v=20261219shopkeeper1">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery (delivery charge in advance), bKash, Nagad, Rocket","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546","https://www.youtube.com/@AhyMartBD"]}
 </script>
@@ -383,7 +383,7 @@ window.__ahymartStop=function(e){if(e){if(e.preventDefault)e.preventDefault();if
 window.setMenuInline=function(open){var d=document.getElementById('menuDrawer'),b=document.getElementById('menuBackdrop'),btn=document.getElementById('menuBtn');if(d)d.hidden=!open;if(b)b.hidden=!open;if(btn)btn.setAttribute('aria-expanded',String(!!open));};
 window.toggleMenu=function(e){window.__ahymartStop(e);var d=document.getElementById('menuDrawer');window.setMenuInline(!!(d&&d.hidden));};
 window.closeMenu=function(e){if(e)window.__ahymartStop(e);window.setMenuInline(false);};
-window.openChatInline=function(e){window.__ahymartStop(e);window.closeMenu();var c=document.getElementById('chatBox');if(!c)return;c.hidden=false;var f=document.getElementById('floatMsg');if(f)f.setAttribute('aria-expanded','true');if(!c.dataset.greeted){c.dataset.greeted=1;var m=document.createElement('div');m.className='msg bot';m.textContent='আসসালামু আলাইকুম! আমি আইরা, AhyMart-এর সেলসওম্যান 😊 পণ্যের নাম বললেই দাম, স্টক আর সরাসরি লিংক জানিয়ে পণ্যটা দেখিয়েও দেব। লিখুন অথবা 🎤 চেপে মুখে বলুন।';document.getElementById('chatMsgs').appendChild(m);}var inp=document.getElementById('chatInput');if(inp)setTimeout(function(){try{inp.focus({preventScroll:true});}catch(err){}},60);};
+window.openChatInline=function(e){window.__ahymartStop(e);window.closeMenu();if(window.__ahymartRefreshCatalog)window.__ahymartRefreshCatalog();var c=document.getElementById('chatBox');if(!c)return;c.hidden=false;var f=document.getElementById('floatMsg');if(f)f.setAttribute('aria-expanded','true');if(!c.dataset.greeted){c.dataset.greeted=1;var m=document.createElement('div');m.className='msg bot';m.textContent='আসসালামু আলাইকুম! আমি আইরা, AhyMart-এর দোকানদার 😊 কি খুঁজছেন বলুন — পণ্য দেখিয়ে দেব, দাম বলব, চাইলে কার্টে তুলে অর্ডার পর্যন্ত নিয়ে যাব।';document.getElementById('chatMsgs').appendChild(m);}var inp=document.getElementById('chatInput');if(inp)setTimeout(function(){try{inp.focus({preventScroll:true});}catch(err){}},60);};
 window.closeChatInline=function(e){window.__ahymartStop(e);var c=document.getElementById('chatBox');if(c)c.hidden=true;var f=document.getElementById('floatMsg');if(f)f.setAttribute('aria-expanded','false');};
 window.toggleChat=function(e){window.__ahymartStop(e);var c=document.getElementById('chatBox');if(c&&c.hidden)window.openChatInline();else window.closeChatInline();};
 window.openTrackInline=function(e){window.__ahymartStop(e);window.closeMenu();document.querySelectorAll('.overlay').forEach(function(o){o.hidden=true;});var o=document.getElementById('trackOverlay');if(o){o.hidden=false;document.body.style.overflow='hidden';if(location.hash!=='#track'){try{history.replaceState(null,'','#track');}catch(err){}}var inp=document.getElementById('trackOrder');if(inp)setTimeout(function(){inp.focus();},60);}};
@@ -649,7 +649,7 @@ window.submitReviewInline=function(e){
   return false;
 };
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){window.closeMenu();window.closeChatInline();window.closeAuthInline();var no=document.getElementById('notifOverlay');if(no&&!no.hidden)window.closeOverlayInline(e,'notifOverlay');var t=document.getElementById('trackOverlay');if(t&&!t.hidden)window.closeOverlayInline(e,'trackOverlay');}});
-document.addEventListener('click',function(e){var t=e.target;var d=document.getElementById('menuDrawer');if(d&&!d.hidden&&t.closest&&!t.closest('#menuDrawer')&&!t.closest('#menuBtn'))window.closeMenu();var c=document.getElementById('chatBox');if(c&&!c.hidden&&t.closest&&!t.closest('#chatBox')&&!t.closest('#floatMsg')&&!t.closest('#menuChat'))window.closeChatInline();});
+document.addEventListener('click',function(e){var t=e.target;var d=document.getElementById('menuDrawer');if(d&&!d.hidden&&t.closest&&!t.closest('#menuDrawer')&&!t.closest('#menuBtn'))window.closeMenu();});
 </script>
 <script>
 /* Chat layer: shopkeeper avatar + voice + full shop knowledge.
@@ -657,18 +657,18 @@ document.addEventListener('click',function(e){var t=e.target;var d=document.getE
    Tries Gemini via /api/chat (key only in Cloudflare env), falls back to
    rule-based answers with catalog/policies below. */
 window.__ahymartCatalog=[
-{id:11,name:'B72-B 6-in-1 Wireless Earbuds (3 Pairs)',cat:'গ্যাজেট',price:1690,old:2490,kw:/ইয়ারবাড|এয়ারবাড|earbud|airbud|হেডফোন|ইয়ারফোন|headphone|earphone|b72/},
-{id:12,name:'FRB N-26 Wireless Neckband Earphone',cat:'গ্যাজেট',price:990,old:1390,kw:/নেকব্যান্ড|neckband|নেক ব্যান্ড|frb/},
-{id:13,name:'Portable Electric Clothes Dryer',cat:'হোম ও লিভিং',price:1690,old:2290,kw:/ড্রায়ার|ড্রাইয়ার|dryer|কাপড় শুক/},
+{id:11,img:'assets/products/earbuds-b72.webp',name:'B72-B 6-in-1 Wireless Earbuds (3 Pairs)',cat:'গ্যাজেট',price:1690,old:2490,kw:/ইয়ারবাড|এয়ারবাড|earbud|airbud|হেডফোন|ইয়ারফোন|headphone|earphone|b72/},
+{id:12,img:'assets/products/neckband.webp',name:'FRB N-26 Wireless Neckband Earphone',cat:'গ্যাজেট',price:990,old:1390,kw:/নেকব্যান্ড|neckband|নেক ব্যান্ড|frb/},
+{id:13,img:'assets/products/clothes-dryer.webp',name:'Portable Electric Clothes Dryer',cat:'হোম ও লিভিং',price:1690,old:2290,kw:/ড্রায়ার|ড্রাইয়ার|dryer|কাপড় শুক/},
 /* HIDDEN 2026-12-18 supplier code 5385 stock-out: {id:14,name:'Mini Portable Electric Room Heater',cat:'হোম ও লিভিং',price:1190,old:1790,kw:/হিটার|heater|রুম গরম|ঘর গরম/} */
-{id:15,name:'Panda Baby Winter Suit',cat:'হোম ও লিভিং',price:790,old:1090,kw:/বেবি|baby|পান্ডা|বাচ্চা|স্যুট/},
-{id:16,name:'A9 Wi-Fi Mini IP Camera 1080P',cat:'গ্যাজেট',price:890,old:1290,kw:/ক্যামেরা|camera|সিসিটিভি|cctv|সিসি/},
-{id:21,name:'Kemei Grooming Kit',cat:'বিউটি',price:1090,old:1490,kw:/গ্রুমিং|grooming|kemei|কেমেই|দাড়ি/},
-{id:17,name:"3 in 1 Rechargeable Women's Razor & Eyebrow Trimmer",cat:'বিউটি',price:850,old:1150,kw:/রেজর|razor|আইব্রো|ট্রিমার|trimmer/},
-{id:18,name:'Electric Massage Comb',cat:'বিউটি',price:1790,old:2590,kw:/ম্যাসাজ কম্ব|massage comb|ইলেকট্রিক কম্ব/},
-{id:19,name:'Hismile Teeth Whitening Serum',cat:'বিউটি',price:690,old:990,kw:/সিরাম|serum|দাঁত|হোয়াইটেনিং|whitening/},
-{id:20,name:'Scalp Massage Comb',cat:'বিউটি',price:590,old:850,kw:/স্ক্যাল্প|scalp/},
-{id:22,name:'Hair Straightener Comb',cat:'বিউটি',price:850,old:1190,kw:/স্ট্রেইটনার|straightener|চুল সোজা/}];
+{id:15,img:'assets/products/baby-winter-suit.webp',name:'Panda Baby Winter Suit',cat:'হোম ও লিভিং',price:790,old:1090,kw:/বেবি|baby|পান্ডা|বাচ্চা|স্যুট/},
+{id:16,img:'assets/products/ip-camera-a9.webp',name:'A9 Wi-Fi Mini IP Camera 1080P',cat:'গ্যাজেট',price:890,old:1290,kw:/ক্যামেরা|camera|সিসিটিভি|cctv|সিসি/},
+{id:21,img:'assets/products/kemei-grooming.webp',name:'Kemei Grooming Kit',cat:'বিউটি',price:1090,old:1490,kw:/গ্রুমিং|grooming|kemei|কেমেই|দাড়ি/},
+{id:17,img:'assets/products/razor.webp',name:"3 in 1 Rechargeable Women's Razor & Eyebrow Trimmer",cat:'বিউটি',price:850,old:1150,kw:/রেজর|razor|আইব্রো|ট্রিমার|trimmer/},
+{id:18,img:'assets/products/massage-comb.webp',name:'Electric Massage Comb',cat:'বিউটি',price:1790,old:2590,kw:/ম্যাসাজ কম্ব|massage comb|ইলেকট্রিক কম্ব/},
+{id:19,img:'assets/products/hismile-serum.webp',name:'Hismile Teeth Whitening Serum',cat:'বিউটি',price:690,old:990,kw:/সিরাম|serum|দাঁত|হোয়াইটেনিং|whitening/},
+{id:20,img:'assets/products/scalp-comb.webp',name:'Scalp Massage Comb',cat:'বিউটি',price:590,old:850,kw:/স্ক্যাল্প|scalp/},
+{id:22,img:'assets/products/hair-straightener-comb.webp',name:'Hair Straightener Comb',cat:'বিউটি',price:850,old:1190,kw:/স্ট্রেইটনার|straightener|চুল সোজা/}];
 window.__ahymartPolicies='ডেলিভারি: ঢাকায় ৳70, বাইরে ৳120, ২–৫ দিন। পেমেন্ট ২ভাবে: ১) ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ (ঢাকায় ৳70 / বাইরে ৳120) অগ্রিম বিকাশ/নগদ/রকেটে (নম্বর 01821530064, রেফারেন্স কোড বসিয়ে), পণ্যের দাম ডেলিভারির সময়। ২) ফুল অগ্রিম — পুরো টাকা (পণ্য+ডেলিভারি) অগ্রিম একই নম্বরে রেফারেন্স কোড বসিয়ে। TrxID ঐচ্ছিক। রিটার্ন: ত্রুটিপূর্ণ/ভুল পণ্য ৭ দিনের মধ্যে আনবক্সিং ভিডিওসহ জানালে এক্সচেঞ্জ/রিফান্ড, ডেলিভারি চার্জ ফেরতযোগ্য নয়, মন বদলালে রিটার্ন নয়। ওয়েবসাইটে থাকা পণ্য স্টকে আছে ধরা হয়, স্টক শেষ হলে সরিয়ে দেওয়া হয়।';
 window.__ahymartFmt=function(n){return '৳'+Number(n).toLocaleString('en-IN');};
 /* Bot replies may contain markdown (**bold** etc. from the AI chat).
@@ -698,7 +698,7 @@ window.toggleVoiceReply=function(e){window.__ahymartStop(e);var on=!window.__ahy
   window.__ahymartChatState('idle',on?'ভয়েস উত্তর চালু 🔊':'ভয়েস উত্তর বন্ধ 🔇');return false;};
 window.__ahymartSpeak=function(t,force){
   if((!force&&!window.__ahymartVoiceOn())||!window.speechSynthesis)return;
-  try{var clean=String(t).replace(/\*\*([^*]+)\*\*/g,'$1').replace(/__([^_]+)__/g,'$1').replace(/`([^`]+)`/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/#product-\d+/g,'').replace(/[🤖🛍️✅💰🚚🛒🎤💬📦↩️👀🔗⭐•]/g,'');
+  try{var clean=String(t).replace(/\[\[[^\]]+\]\]/g,'').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/__([^_]+)__/g,'$1').replace(/`([^`]+)`/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/#product-\d+/g,'').replace(/[🤖🛍️✅💰🚚🛒🎤💬📦↩️👀🔗⭐•]/g,'');
     var u=new SpeechSynthesisUtterance(clean);u.lang='bn-BD';u.rate=1;
     u.onstart=function(){window.__ahymartChatState('speaking','বলছি… 🔊');};
     u.onend=u.onerror=function(){window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');};
@@ -723,22 +723,73 @@ window.__ahymartOpenProduct=function(id){
   else{location.hash='product-'+id;}
   return false;
 };
+
+/* Structured shopkeeper actions from /api/chat (or rule fallback):
+   [[PRODUCT:id]] card, [[OPEN:id]] open product, [[CART:id]] add to cart,
+   [[CHECKOUT]] / [[CHECKOUT:id]] go to checkout, [[SEARCH:query]] filter site. */
+window.__ahymartParseMarkers=function(t){
+  var actions=[],ids=[];
+  var clean=String(t==null?'':t).replace(/\[\[(PRODUCT|OPEN|CART|CHECKOUT|SEARCH)(?::([^\]]+))?\]\]/gi,function(m,type,arg){
+    type=type.toUpperCase();arg=String(arg||'').trim();
+    if(type==='SEARCH'){if(arg)actions.push({type:'search',query:arg.slice(0,80)});}
+    else if(type==='CHECKOUT'){actions.push({type:'checkout',id:+arg||null});}
+    else{var id=+arg;var p=window.__ahymartCatalog.filter(function(x){return x.id===id;})[0];
+      if(p){if(ids.indexOf(id)<0)ids.push(id);
+        if(type!=='PRODUCT')actions.push({type:type.toLowerCase(),id:id});}}
+    return '';
+  }).replace(/\n{3,}/g,'\n\n').trim();
+  return {text:clean,actions:actions,
+    products:ids.map(function(id){return window.__ahymartCatalog.filter(function(p){return p.id===id;})[0];}).filter(Boolean)};
+};
+/* Only run state-changing actions the customer actually asked for. */
+window.__ahymartRunChatActions=function(actions,userQ){
+  var q=String(userQ||'').toLowerCase();
+  var wantCart=/কার্ট|cart|যোগ কর|তুলে|রাখো|add/.test(q);
+  var wantOrder=/অর্ডার|order|কিনব|কিনতে|কিনে|checkout|চেকআউট|নিবো|নিতে চাই|নিচ্ছি/.test(q)&&!/কিভাবে|কীভাবে|how/.test(q);
+  var wantOpen=/দেখা|দেখাও|দেখান|show|open|খুল/.test(q);
+  (actions||[]).forEach(function(a){
+    var sk=window.__ahymartShopkeeper;
+    if(a.type==='search'){if(sk)sk.showOnSite(a.query);return;}
+    if(a.type==='open'&&wantOpen){setTimeout(function(){window.__ahymartOpenProduct(a.id);},700);return;}
+    if(a.type==='cart'&&(wantCart||wantOrder)){if(sk)sk.add(a.id,1);return;}
+    if(a.type==='checkout'&&wantOrder){setTimeout(function(){window.closeChatInline();if(sk)sk.checkout(a.id);},700);}
+  });
+};
+/* Refresh chat catalog from products.json so prices/names stay single-source. */
+window.__ahymartRefreshCatalog=function(){
+  if(window.__ahymartCatalogRefreshed)return;window.__ahymartCatalogRefreshed=1;
+  try{fetch('products.json').then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(!j||!j.products)return;
+    j.products.forEach(function(p){
+      var cur=window.__ahymartCatalog.filter(function(x){return x.id===+p.id;})[0];
+      if(cur){cur.name=p.name;cur.price=p.price;cur.old=p.old;cur.cat=p.category||cur.cat;}
+    });
+  }).catch(function(){});}catch(e){}
+};
 window.__ahymartChatAdd=function(t,me,products){
   var box=document.getElementById('chatMsgs');if(!box)return null;
   var d=document.createElement('div');d.className='msg '+(me?'me':'bot');
   if(me)d.textContent=t;else{var span=document.createElement('span');span.innerHTML=window.__ahymartChatMd(t);d.appendChild(span);}
+  var seen={};
   (products||[]).forEach(function(p){
+    if(!p||seen[p.id])return;seen[p.id]=1;
     var card=document.createElement('div');card.className='chat-product';
-    var title=document.createElement('strong');title.textContent=p.name;card.appendChild(title);
+    if(p.img){var im=document.createElement('img');im.src=p.img;im.alt=p.name;im.loading='lazy';card.appendChild(im);}
+    var body=document.createElement('div');body.className='chat-product-body';
+    var title=document.createElement('strong');title.textContent=p.name;body.appendChild(title);
     var meta=document.createElement('span');
     meta.textContent=window.__ahymartFmt(p.price)+' (আগের '+window.__ahymartFmt(p.old)+') • ✅ স্টকে আছে';
-    card.appendChild(meta);
+    body.appendChild(meta);
     var row=document.createElement('div');row.className='chat-product-btns';
-    var show=document.createElement('button');show.type='button';show.textContent='👀 দেখান';
-    show.onclick=function(){window.__ahymartShowProduct(p.id);};
-    var link=document.createElement('a');link.href='#product-'+p.id;link.textContent='🔗 সরাসরি লিংক';
-    link.onclick=function(ev){ev.preventDefault();window.__ahymartOpenProduct(p.id);};
-    row.appendChild(show);row.appendChild(link);card.appendChild(row);d.appendChild(card);
+    var show=document.createElement('button');show.type='button';show.className='show';show.textContent='👀 দেখান';
+    show.onclick=function(){window.__ahymartOpenProduct(p.id);};
+    var cartBtn=document.createElement('button');cartBtn.type='button';cartBtn.className='cart';cartBtn.textContent='🛒 কার্টে';
+    cartBtn.onclick=function(){if(window.__ahymartShopkeeper&&window.__ahymartShopkeeper.add(p.id,1))
+      window.__ahymartChatAdd('✅ কার্টে তুলে দিলাম। আর কিছু লাগবে, নাকি অর্ডারে যাবেন?',false);};
+    var orderBtn=document.createElement('button');orderBtn.type='button';orderBtn.className='order';orderBtn.textContent='✅ অর্ডার করুন';
+    orderBtn.onclick=function(){window.closeChatInline();if(window.__ahymartShopkeeper)window.__ahymartShopkeeper.checkout(p.id);};
+    row.appendChild(show);row.appendChild(cartBtn);row.appendChild(orderBtn);
+    body.appendChild(row);card.appendChild(body);d.appendChild(card);
   });
   box.appendChild(d);box.scrollTop=1e9;return d;
 };
@@ -797,12 +848,21 @@ window.__ahymartChatAnswer=function(q){
   if(/ছাড়|ডিসকাউন্ট|discount|কম দামে|দাম কমা/.test(s)&&!/ইয়ারবাড|নেকব্যান্ড|হিটার|ক্যামেরা|ড্রায়ার|রেজর|সিরাম|কম্ব|বাচ্চা|গ্রুমিং|স্ট্রেইটনার/.test(s))return {text:'🎁 লগইন করা থাকলে প্রতি অর্ডারে অটো ছাড় পাবেন: ৳1,000-এর নিচে ৳20, ৳1,000+ হলে ৳30, ৳2,000+ হলে ৳50। বিশেষ দিনে ডিসকাউন্ট কুপন কোড দিলে আরও ৳50/৳100 ছাড় — চেকআউটে কুপন কোড বসিয়ে "কুপন লাগান" চাপুন। দুটো ছাড়ই একসাথে যোগ হয়।'};
   var hits=window.__ahymartMatchProducts(s);
   var show=/দেখা|দেখাও|দেখান|show|লিংক|link|কোথায়|কোথায়/.test(s);
+  var howTo=/কিভাবে|কীভাবে|how/.test(s);
+  if(!howTo&&/কার্ট(টা|ে কি| দেখ)|cart( দেখ| খুল)?$|আমার কার্ট/.test(s))
+    return {text:'🛒 আপনার কার্ট খুলে দিচ্ছি।',actions:[{type:'cartview'}]};
+  if(!howTo&&/চেকআউট|checkout|অর্ডারে যাও|অর্ডার করবো|অর্ডার করতে চাই/.test(s)&&!hits.length)
+    return {text:'ঠিক আছে, অর্ডারের পেজে নিয়ে যাচ্ছি। নাম-মোবাইল-ঠিকানা দিয়ে পেমেন্ট বেছে নিলেই হবে।',actions:[{type:'checkout',id:null}]};
+  if(hits.length&&!howTo&&/কার্টে (দাও|তোল|যোগ|রাখ)|cart এ|add to cart|যোগ করো/.test(s))
+    return {text:'✅ '+hits[0].name+' কার্টে তুলে দিলাম — '+window.__ahymartFmt(hits[0].price)+'। আর কিছু লাগবে, নাকি অর্ডারে যাবেন?',products:hits.slice(0,1),actions:[{type:'cart',id:hits[0].id}]};
+  if(hits.length&&!howTo&&/অর্ডার কর|কিনব|কিনতে চাই|নিবো|নিতে চাই|order কর/.test(s))
+    return {text:'বাহ, ভালো পছন্দ! 😊 '+hits[0].name+' ('+window.__ahymartFmt(hits[0].price)+') নিয়ে অর্ডারের পেজে যাচ্ছি।',products:hits.slice(0,1),actions:[{type:'checkout',id:hits[0].id}]};
   if(hits.length){
     var stock=/স্টক|stock|আছে|available|পাওয়া যাবে|পাওয়া যাবে/.test(s);
     var text=hits.map(function(p){return '• '+p.name+' — '+window.__ahymartFmt(p.price)+' (আগের দাম '+window.__ahymartFmt(p.old)+')'+(stock?'\n✅ হ্যাঁ, স্টকে আছে। অর্ডার করতে পারবেন।':'');}).join('\n');
     if(show)text+='\nনিচে "👀 দেখান" চাপলেই পণ্যটা ওয়েবসাইটে দেখিয়ে দিচ্ছি, অথবা সরাসরি লিংকে যান।';
     else text+='\nঅর্ডার করতে সরাসরি লিংকে গিয়ে "অর্ডার করুন" চাপুন।';
-    return {text:text,products:hits,show:show?hits[0].id:null};
+    return {text:text,products:hits,show:show?hits[0].id:null,actions:show?[{type:'open',id:hits[0].id}]:[]};
   }
   if(/স্টক|stock|available/.test(s))return {text:'✅ ওয়েবসাইটে যেসব পণ্য দেখছেন সবই স্টকে আছে। স্টক শেষ হলে পণ্য সরিয়ে দেওয়া হয়। কোন পণ্যটা চান, নাম বলুন।'};
   if(/রিফান্ড|refund|রিটার্ন|ফেরত|return|এক্সচেঞ্জ|exchange|ওয়ারেন্টি|warranty|নষ্ট|ত্রুটি/.test(s))
@@ -848,13 +908,18 @@ window.sendChatInline=function(e,text,voice){
   var typing=window.__ahymartChatAdd('ভাবছি…',false);
   window.__ahymartChatState('idle','ভাবছি…');
   var finish=function(ans){
+    var parsed=window.__ahymartParseMarkers(ans.text);ans.text=parsed.text;
+    if(parsed.products.length){var have={};(ans.products||[]).forEach(function(p){have[p.id]=1;});
+      ans.products=(ans.products||[]).concat(parsed.products.filter(function(p){return !have[p.id];}));}
+    ans.actions=(ans.actions||[]).concat(parsed.actions);
     if(typing&&typing.parentNode)typing.parentNode.removeChild(typing);
     window.__ahymartChatAdd(ans.text,false,ans.products);
     window.__ahymartChatHistory.push({role:'user',text:q},{role:'model',text:ans.text});
     if(window.__ahymartChatHistory.length>12)window.__ahymartChatHistory=window.__ahymartChatHistory.slice(-12);
     if(voice||window.__ahymartVoiceOn())window.__ahymartSpeak(ans.speak||ans.text,!!voice);
     else window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');
-    if(ans.show)setTimeout(function(){window.__ahymartShowProduct(ans.show);},900);
+    window.__ahymartRunChatActions(ans.actions,q);
+    (ans.actions||[]).forEach(function(a){if(a.type==='cartview')setTimeout(function(){window.closeChatInline();if(window.__ahymartShopkeeper)window.__ahymartShopkeeper.openCart();},600);});
     try{fetch('/api/log-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'chat',message:q,reply:ans.text,via:voice?'voice':'text'})}).catch(function(){});}catch(err){}
   };
   var fallback=function(){finish(window.__ahymartChatAnswer(q));};
@@ -920,7 +985,7 @@ window.voiceChatInline=function(e){
 }catch(e){}})();
 </script>
 <script src="account.js?v=5"></script>
-<script src="app.js?v=20261219pending1"></script>
+<script src="app.js?v=20261219shopkeeper1"></script>
 <script>
 /* Independent auto-login + review loader fallback.
    Runs AFTER app.js and does not depend on it: if app.js throws before its

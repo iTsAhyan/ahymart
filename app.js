@@ -536,6 +536,37 @@ function sendChat(voice){
 }
 window.__ahymartSendChat=sendChat;
 window.__ahymartProducts=PRODUCTS;window.__ahymartKeywords=KEYWORDS;
+/* Shopkeeper (chat) control API: Aira drives the real shop, not just links. */
+window.__ahymartProductImages=IMAGES;
+window.__ahymartShopkeeper={
+  products:()=>PRODUCTS.slice(),
+  byId:id=>byId(+id)||null,
+  cart:()=>Object.entries(cart).map(([id,q])=>({id:+id,qty:q,name:byId(+id).name,price:byId(+id).price})),
+  cartCount:()=>cartCount(),
+  subtotal:()=>subtotal(),
+  search:q=>{const t=String(q||"").toLowerCase().trim();if(!t)return PRODUCTS.slice();
+    return PRODUCTS.filter(p=>(p.name+" "+p.bn+" "+p.cat+" "+keywords(p)).toLowerCase().includes(t));},
+  showOnSite:q=>{if(window.__ahymartSearch)window.__ahymartSearch(String(q||""));
+    const g=document.querySelector("#products")||document.querySelector("#grid");
+    if(g)g.scrollIntoView({behavior:"smooth"});},
+  open:id=>{if(byId(+id))openModal(+id);},
+  add:(id,qty)=>{if(!byId(+id))return false;addToCart(+id,Math.max(1,Math.min(MAX_QTY,+qty||1)));return true;},
+  openCart:()=>{renderCart();openOverlay("#drawerOverlay");},
+  checkout:id=>{ /* order now: optional product first, then real checkout flow
+                    (login gate + pending-payment block live in checkoutBtn) */
+    if(id&&byId(+id))addToCart(+id,1);
+    if(window.requireLogin&&!window.requireLogin())return false;
+    if(!cartCount()){toast("কার্ট খালি — আগে পণ্য যোগ করুন");return false;}
+    renderCart();const b=$("#checkoutBtn");if(b)b.click();return true;}
+};
+/* Keep chat/search prices in sync with products.json (single source). */
+fetch("products.json").then(r=>r.ok?r.json():null).then(j=>{
+  if(!j||!Array.isArray(j.products))return;let changed=false;
+  j.products.forEach(p=>{const cur=byId(+p.id);if(!cur)return;
+    if(cur.price!==p.price||cur.old!==p.old){cur.price=p.price;cur.old=p.old;changed=true;}});
+  if(changed){renderGrid();renderCart();}
+}).catch(()=>{});
+
 
 /* outside-click close + toggleMenu/closeMenu/toggleChat: single inline
    implementation in index.html; app.js must not overwrite or duplicate. */

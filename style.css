@@ -407,3 +407,14 @@ label{display:block;font-weight:600;margin-top:8px}
  .menu-btn{width:42px;height:42px}
 }
 section{scroll-margin-top:120px}
+
+/* shopkeeper side panel (2026-12-19): small docked panel, page stays usable */
+.chat-box[hidden]{display:none!important}
+.chat-box{left:auto!important;right:12px;bottom:84px;width:min(340px,calc(100vw - 24px));height:min(520px,calc(100dvh - 104px));border-radius:18px}
+@media(max-width:700px){.chat-box{left:auto!important;right:10px;bottom:80px;width:min(320px,86vw);height:min(460px,62dvh)}}
+.chat-product{flex-direction:row;align-items:flex-start}
+.chat-product img{width:58px;height:58px;object-fit:cover;border-radius:10px;flex:0 0 58px;background:#fff}
+.chat-product-body{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.chat-product-btns button.order{background:#16a34a}
+.chat-product-btns button.cart{background:#ff7a00}
+.chat-product-btns button.show{background:#0a1f44}
