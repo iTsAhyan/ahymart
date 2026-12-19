@@ -301,9 +301,18 @@ function validate(){
   err.textContent = msg; err.hidden = !msg;
   return !msg;
 }
-$("#checkoutBtn").onclick = () => {
+/* New order is blocked while the previous payment verification is pending
+   (server-side claim; see account.js). Checked on checkout open AND submit. */
+async function pendingVerificationBlock(){
+  if(!window.__ahymartCheckPendingVerification)return false;
+  const pv=await window.__ahymartCheckPendingVerification();
+  if(pv){window.__ahymartShowPendingBlock(pv);return true;}
+  return false;
+}
+$("#checkoutBtn").onclick = async () => {
   if(window.requireLogin&&!window.requireLogin())return;
   if (!cartCount()) return;
+  if(await pendingVerificationBlock())return;
   renderCheckoutSummary();
   if(window.applyProfileToCheckout)applyProfileToCheckout();
   payReference=genReference(); if(window.__ahymartPayUI)window.__ahymartPayUI(); closeOverlay("#drawerOverlay"); openOverlay("#checkoutOverlay");
@@ -377,6 +386,7 @@ async function handleCheckoutSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__checkoutHandled)return;e.__checkoutHandled=true;}
   if(window.requireLogin&&!window.requireLogin())return;
   if (!validate()) return;
+  if(await pendingVerificationBlock())return;
   try{const br=await fetch("https://fungoqxjvmcpfqokqgaa.supabase.co/rest/v1/rpc/is_banned",{method:"POST",headers:{apikey:"sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk",Authorization:"Bearer sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk","Content-Type":"application/json"},body:JSON.stringify({p_mobile:$("#coMobile").value.replace(/\D/g,""),p_email:(window.__ahymartUser&&window.__ahymartUser.email)||""})});
     if(br.ok&&await br.json()===true){toast("⛔ দুঃখিত, এই নম্বর থেকে অর্ডার করা যাবে না। যোগাযোগ: support@ahymart.com");return;}}catch(e){}
   const btn=$("#coSubmit"); btn.disabled=true; btn.textContent="⏳ অর্ডার পাঠানো হচ্ছে...";

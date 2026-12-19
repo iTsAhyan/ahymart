@@ -11,9 +11,9 @@ a.btn{display:inline-block;background:#ff7a00;color:#fff;border-radius:10px;padd
 <div id="anim"><div class="ring"></div><h1>⏳ আপনার পেমেন্ট যাচাই হচ্ছে</h1></div>
 <p class="ref" id="refText">রেফারেন্স: —</p>
 <p id="status">অর্ডার submit হয়েছে এবং পেমেন্ট চেক করা হচ্ছে।</p>
-<p>সাধারণত অটো সিস্টেমে দ্রুত verified হয়। <strong>৬ ঘণ্টার মধ্যে verified না হলে</strong> <a href="support.html">Support পেজে</a> যোগাযোগ করুন।</p>
+<p>পেমেন্ট ভেরিফাই হতে সময় লাগবে। দয়া করে অপেক্ষা করুন সর্বোচ্চ 5 ঘন্টার মধ্যে আপনার পেমেন্ট ভেরিফাই সম্পন্ন হবে। যদি না হয় তাহলে এডমিন সাপোর্ট এ যোগাযোগ করুন অথবা পেমেন্ট এখনো না করে থাকলে Order List থেকে পূর্বের order টি cancel করে, নতুন order সাবমিট করুন।</p>
 <p>Verified হলে আপনার WhatsApp-এ Money + Order Confirmation Receipt যাবে এবং অ্যাকাউন্টের Notification-এও জানানো হবে।</p>
-<a class="btn" href="index.html">🏠 হোমে ফিরুন</a><a class="btn" href="support.html">🛟 Support</a>
+<a class="btn" href="orders.html">📋 Order List</a><a class="btn" href="index.html">🏠 হোমে ফিরুন</a><a class="btn" href="support.html">🛟 Support</a>
 </div><script>
 var q=new URLSearchParams(location.search),ref=(q.get('ref')||'').toUpperCase();
 refText.textContent='রেফারেন্স: '+(ref||'—');
@@ -22,7 +22,8 @@ async function check(){if(!ref)return;
   if(d.found&&(d.status==='matched'||d.status==='approved')){
    anim.innerHTML='<div class="big">✅</div><h1>পেমেন্ট verified হয়েছে!</h1>';
    status.textContent='ধন্যবাদ! আপনার অর্ডার নিশ্চিত করা হয়েছে। WhatsApp-এ receipt পাঠানো হবে।';return}
-  status.textContent='⏳ পেমেন্ট যাচাই চলছে... এই পেজটি খোলা রাখুন, অটো চেক হচ্ছে।';
+  if(d.found&&(d.status==='cancelled'||d.status==='rejected')){anim.innerHTML='<div class="big">⚠️</div><h1>ভেরিফিকেশন বন্ধ হয়েছে</h1>';status.textContent='এই অর্ডারটি বাতিল/বন্ধ হয়েছে। নতুন অর্ডার করতে Order List দেখুন অথবা Support-এ যোগাযোগ করুন।';return}
+  status.textContent='⏳ পেমেন্ট যাচাই চলছে... এই পেজটি খোলা রাখুন, অটো চেক হচ্ছে। পেজ বন্ধ করে পরে লগইন করলেও প্রোফাইলে এই অবস্থা দেখতে পাবেন।';
  }catch(e){}
  setTimeout(check,15000)}
 check();

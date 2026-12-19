@@ -78,9 +78,36 @@ async function submitClaim(){
  var wa=whatsapp.value.replace(/[\s-]/g,'').replace(/^\+?880/,'0');if(!/^01[3-9]\d{8}$/.test(wa))return bad(whatsapp,'সঠিক WhatsApp নম্বর দিন');localStorage.setItem('ahymart_whatsapp',wa);var row={reference:ref,provider:provider.value,amount:+amountInput.value,amount_type:amountType.value,trxid:tx,sender_phone:sn,whatsapp:wa};
  var r=await fetch('/api/payment-claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(row)});
  var d=await r.json().catch(function(){return{}});
- if(d.success){document.querySelector('.card').innerHTML='<div style="text-align:center;padding:26px 6px"><div style="width:84px;height:84px;margin:10px auto;border-radius:50%;border:8px solid #ffe3c7;border-top-color:#ff7a00;animation:sp 1s linear infinite"></div><style>@keyframes sp{to{transform:rotate(360deg)}}body{font-size:17px;line-height:1.6}.card{border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}button{border-radius:12px}</style><h1>✅ আপনার order submit হয়েছে</h1><p>পেমেন্ট চেক করা হচ্ছে...</p></div>';
-  setTimeout(function(){location.href='https://ahymart.com/payment-verify.html?ref='+encodeURIComponent(ref)},2200);return}
+ if(d.success){showPending();return}
  msg.textContent='⚠️ '+(d.message||'জমা হয়নি — সব ঘর ঠিকমতো পূরণ করে আবার দেখুন।');
+}
+var PENDING_TEXT='পেমেন্ট ভেরিফাই হতে সময় লাগবে। দয়া করে অপেক্ষা করুন সর্বোচ্চ 5 ঘন্টার মধ্যে আপনার পেমেন্ট ভেরিফাই সম্পন্ন হবে। যদি না হয় তাহলে এডমিন সাপোর্ট এ যোগাযোগ করুন অথবা পেমেন্ট এখনো না করে থাকলে Order List থেকে পূর্বের order টি cancel করে, নতুন order সাবমিট করুন।';
+var pendTimer=null;
+function showPending(){
+ document.querySelector('.card').innerHTML='<div style="text-align:center;padding:22px 6px;line-height:1.8">'
+ +'<div style="width:84px;height:84px;margin:10px auto;border-radius:50%;border:8px solid #ffe3c7;border-top-color:#ff7a00;animation:sp 1s linear infinite"></div>'
+ +'<style>@keyframes sp{to{transform:rotate(360deg)}}</style>'
+ +'<h1>⏳ অটো ভেরিফিকেশন শুরু হয়েছে</h1>'
+ +'<p>আপনার order submit হয়েছে এবং পেমেন্ট ভেরিফিকেশন চলছে। রেফারেন্স: <strong>'+ref+'</strong></p>'
+ +'<p>'+PENDING_TEXT+'</p>'
+ +'<p id="pendStatus">⏳ পেমেন্ট যাচাই চলছে... এই পেজটি খোলা রাখলে অটো চেক হবে। পেজ বন্ধ করে পরে লগইন করলেও প্রোফাইলে এই অবস্থা দেখতে পাবেন।</p>'
+ +'<a href="https://ahymart.com/orders.html" style="display:block;background:#ff7a00;color:#fff;border-radius:12px;padding:13px 16px;font-weight:800;text-decoration:none;margin:10px 0">📋 Order List দেখুন</a>'
+ +'<a href="https://ahymart.com" style="display:block;background:#eef1f6;color:#14213d;border-radius:12px;padding:12px 16px;font-weight:700;text-decoration:none;margin:10px 0">🏠 হোমে ফিরুন</a>'
+ +'<small>সমস্যা হলে: support@ahymart.com • WhatsApp +8801865185165</small></div>';
+ pollPending();
+}
+async function pollPending(){
+ try{var r=await fetch('/api/payment-status?reference='+encodeURIComponent(ref));var d=await r.json();
+  var el=document.getElementById('pendStatus');
+  if(d.found&&(d.status==='matched'||d.status==='approved')){
+   document.querySelector('.card').innerHTML='<div style="text-align:center;padding:26px 6px;line-height:1.8"><div style="font-size:3.6rem">✅</div><h1>পেমেন্ট verified হয়েছে!</h1><p>ধন্যবাদ! আপনার অর্ডার নিশ্চিত করা হয়েছে। WhatsApp-এ receipt পাঠানো হবে।</p><a href="https://ahymart.com/orders.html" style="display:block;background:#ff7a00;color:#fff;border-radius:12px;padding:13px 16px;font-weight:800;text-decoration:none;margin:10px 0">📋 Order List দেখুন</a><a href="https://ahymart.com" style="display:block;background:#eef1f6;color:#14213d;border-radius:12px;padding:12px 16px;font-weight:700;text-decoration:none;margin:10px 0">🏠 হোমে ফিরুন</a></div>';
+   return}
+  if(d.found&&(d.status==='cancelled'||d.status==='rejected')){
+   if(el)el.textContent='⚠️ এই অর্ডারের পেমেন্ট ভেরিফিকেশন বন্ধ হয়েছে ('+d.status+')। নতুন অর্ডার করতে Order List দেখুন অথবা Support-এ যোগাযোগ করুন।';
+   return}
+  if(el)el.textContent='⏳ পেমেন্ট যাচাই চলছে... এই পেজটি খোলা রাখলে অটো চেক হবে। পেজ বন্ধ করে পরে লগইন করলেও প্রোফাইলে এই অবস্থা দেখতে পাবেন।';
+ }catch(e){}
+ pendTimer=setTimeout(pollPending,15000);
 }
 async function checkStatus(){
  ref=refInput.value.trim().toUpperCase(); if(!ref)return;
@@ -89,5 +116,8 @@ async function checkStatus(){
    (d.status==='matched'||d.status==='approved')?'✅ পেমেন্ট নিশ্চিত হয়েছে! ধন্যবাদ।':'⏳ পেমেন্ট যাচাই চলছে ('+d.status+')।';
  }catch(e){msg.textContent='⚠️ অবস্থা দেখা যাচ্ছে না, পরে আবার দেখুন।'}
 }
-if(ref)checkStatus();
+if(ref){(async function(){try{var r=await fetch('/api/payment-status?reference='+encodeURIComponent(ref));var d=await r.json();
+ if(d.found&&d.status==='pending'&&d.has_trxid){showPending();return}
+ if(d.found&&(d.status==='matched'||d.status==='approved')){msg.textContent='✅ পেমেন্ট নিশ্চিত হয়েছে! ধন্যবাদ।';return}
+}catch(e){}checkStatus()})()}
 </script></body></html>

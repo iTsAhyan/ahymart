@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order List — AhyMart</title><link rel="icon" href="assets/logo.jpg">
+<meta name="robots" content="noindex">
+<style>body{font-family:system-ui,'Hind Siliguri',sans-serif;background:#0a1f44;color:#14213d;margin:0;padding:16px}
+.card{background:#fff;border-radius:18px;padding:22px;max-width:640px;margin:20px auto;box-shadow:0 10px 30px #0005}
+h1{color:#0a1f44;margin:6px 0}
+button{background:#ff7a00;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;width:100%;margin:12px 0;font:inherit}
+button:disabled{opacity:.6;cursor:wait}
+.btn-outline{background:#fff;color:#ff7a00;border:2px solid #ff7a00}
+.btn-cancel{background:#fff;color:#d92d20;border:2px solid #d92d20;width:auto;padding:9px 18px;margin:8px 0 0}
+.msg{line-height:1.6;border-radius:10px;padding:10px 12px;display:none}
+.msg.ok{display:block;background:#e8f8ee;color:#137333}
+.msg.err{display:block;background:#fdecea;color:#d92d20}
+.order{border:1px solid #e3e8f2;border-radius:12px;padding:14px;margin:12px 0;line-height:1.7}
+.order small{color:#667}
+.order .items{margin:6px 0}
+.badge{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:700;font-size:.9rem;background:#fff4e8;color:#b35400}
+.badge.green{background:#e8f8ee;color:#137333}
+.badge.red{background:#fdecea;color:#d92d20}
+.badge.blue{background:#eef4ff;color:#0a1f44}
+.empty{color:#667;text-align:center;padding:18px}
+#pendBox{border:2px dashed #ff7a00;border-radius:14px;padding:14px;margin:14px 0;background:#fffaf4}
+a{color:#006aff}</style></head><body>
+<div class="card">
+<p><a href="index.html">← AhyMart হোম</a> • <a href="profile.html">👤 আমার প্রোফাইল</a></p>
+<h1>📋 Order List</h1>
+<p id="msg" class="msg" role="status"></p>
+<div id="pendBox" hidden></div>
+<div id="orders"><p class="empty">লোড হচ্ছে…</p></div>
+<button type="button" class="btn-outline" onclick="location.href='index.html#track'">📦 অর্ডার ট্র্যাক করুন</button>
+<button type="button" class="btn-outline" onclick="location.href='support.html'">🛟 Support</button>
+</div>
+
+<script src="account.js?v=5"></script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var msg=$("msg"),pollTimer=null;
+function showMsg(text,ok){msg.textContent=text;msg.className="msg "+(ok?"ok":"err");msg.scrollIntoView({behavior:"smooth",block:"center"})}
+function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+if(!window.__ahymartToken()||!window.__ahymartCustomUser()){location.href="login.html";return}
+
+var statusBn={pending:"অপেক্ষমাণ",pending_payment:"পেমেন্ট বাকি",approved:"নিশ্চিত হয়েছে",placed:"অর্ডার গৃহীত হয়েছে",processing:"প্যাক করা হচ্ছে",shipped:"কুরিয়ারে পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন ✅",returned:"ফেরত এসেছে",cancelled:"বাতিল হয়েছে",refunded:"টাকা ফেরত দেওয়া হয়েছে"};
+
+function render(d){
+ var claims=d.claims||[];
+ var claimByRef={};claims.forEach(function(c){claimByRef[c.reference]=c});
+ /* Pending verification banner: stays until verified or order cancelled. */
+ var pv=window.__ahymartPendingFromDashboard?window.__ahymartPendingFromDashboard(d):null;
+ var box=$("pendBox");
+ if(pv){
+  if(window.__ahymartEnsurePendingStyle)window.__ahymartEnsurePendingStyle();
+  box.innerHTML=window.__ahymartPendingBoxHTML(pv);
+  box.hidden=false;
+ }else{box.hidden=true;box.innerHTML=""}
+ /* Poll while verification pending so it clears by itself once verified. */
+ clearTimeout(pollTimer);
+ if(pv)pollTimer=setTimeout(load,30000);
+
+ var orders=d.orders||[];
+ if(!orders.length){$("orders").innerHTML='<p class="empty">এখনো কোনো অর্ডার নেই। <a href="index.html">কেনাকাটা শুরু করুন 🛍️</a></p>';return}
+ $("orders").innerHTML=orders.map(function(o){
+  var c=o.payment_reference?claimByRef[o.payment_reference]:null;
+  var verified=!!(c&&(c.status==="matched"||c.status==="approved"));
+  var verifying=!!(c&&c.status==="pending"&&c.trxid&&o.status!=="cancelled");
+  var label,badgeCls="";
+  if(o.status==="cancelled"){label="বাতিল হয়েছে";badgeCls="red"}
+  else if(verifying){label="⏳ Payment Verification চলছে"}
+  else if(verified){label="✅ Payment Verified";badgeCls="green"}
+  else if(o.status==="pending"||o.status==="pending_payment"){label="💳 Payment বাকি — Confirm Payment করলে verification শুরু হবে"}
+  else{label=statusBn[o.status]||o.status||"";badgeCls="blue"}
+  var items=(Array.isArray(o.items)?o.items:[]).map(function(it){
+   return "<div>"+esc(it.name||"পণ্য")+" × "+esc(it.qty||1)+(it.price?" — ৳"+esc(it.price):"")+"</div>";
+  }).join("");
+  var canCancel=(o.status==="pending"||o.status==="pending_payment")&&!verified;
+  return '<div class="order">'
+   +"<strong>"+esc(o.order_number||"")+'</strong> <span class="badge '+badgeCls+'">'+esc(label)+"</span>"
+   +(items?'<div class="items">'+items+"</div>":"")
+   +"<div>সর্বমোট: <strong>৳"+esc(o.total)+"</strong>"
+   +(o.payment_reference?" • রেফারেন্স: "+esc(o.payment_reference):"")
+   +(o.payment_method?" • "+esc(o.payment_method==="advance"?"ফুল অগ্রিম":"ক্যাশ অন ডেলিভারি"):"")+"</div>"
+   +(o.address?"<div>🏠 "+esc(o.address)+"</div>":"")
+   +"<small>"+esc(o.created_at?new Date(o.created_at).toLocaleString():"")+"</small>"
+   +(canCancel?'<br><button type="button" class="btn-cancel" data-cancel="'+esc(o.order_number||"")+'">🗑️ অর্ডার Cancel করুন</button>':"")
+   +(verified&&(o.status==="pending"||o.status==="pending_payment")?"<br><small>পেমেন্ট verified হয়েছে, তাই এই অর্ডার বাতিল করা যাবে না। সমস্যা হলে Support-এ যোগাযোগ করুন।</small>":"")
+   +"</div>";
+ }).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-cancel]"),function(btn){
+  btn.addEventListener("click",function(){cancelOrder(btn.getAttribute("data-cancel"),btn)});
+ });
+}
+function cancelOrder(orderNumber,btn){
+ if(!orderNumber)return;
+ if(!confirm("অর্ডার "+orderNumber+" বাতিল করবেন? পেমেন্ট এখনো না করে থাকলেই বাতিল করুন। বাতিল করলে নতুন অর্ডার করতে পারবেন।"))return;
+ btn.disabled=true;btn.textContent="⏳ বাতিল হচ্ছে...";
+ window.__ahymartApi("/api/auth?action=cancel-order",{order_number:orderNumber}).then(function(r){
+  if(r.data&&r.data.success){
+   showMsg("✅ "+(r.data.message||"অর্ডারটি বাতিল হয়েছে। এখন নতুন অর্ডার করতে পারবেন।"),true);
+   load();
+  }else if(r.status===401||r.status===403){
+   window.__ahymartClearCustom();location.href="login.html";
+  }else{
+   btn.disabled=false;btn.textContent="🗑️ অর্ডার Cancel করুন";
+   showMsg("⚠️ "+((r.data&&r.data.message)||"অর্ডার বাতিল হয়নি, আবার চেষ্টা করুন।"),false);
+  }
+ }).catch(function(){
+  btn.disabled=false;btn.textContent="🗑️ অর্ডার Cancel করুন";
+  showMsg("⚠️ ইন্টারনেট সংযোগে সমস্যা, অর্ডার বাতিল হয়নি — আবার চেষ্টা করুন।",false);
+ });
+}
+function load(){
+ window.__ahymartApi("/api/auth?action=dashboard").then(function(r){
+  if(r.status===401||r.status===403){window.__ahymartClearCustom();location.href="login.html";return}
+  if(!r.data||!r.data.success){$("orders").innerHTML='<p class="empty">অর্ডার লোড করা যায়নি। পেজ রিফ্রেশ করে আবার দেখুন।</p>';return}
+  window.__ahymartDashboard=r.data;
+  render(r.data);
+ }).catch(function(){$("orders").innerHTML='<p class="empty">অর্ডার লোড করা যায়নি। পেজ রিফ্রেশ করে আবার দেখুন।</p>'});
+}
+load();
+})();
+</script>
+</body></html>

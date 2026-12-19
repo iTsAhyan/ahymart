@@ -53,16 +53,18 @@ a{color:#006aff}</style></head><body>
  <div><b id="stCancelled">–</b>বাতিল</div>
 </div>
 <p id="payState" class="info" style="text-align:center"></p>
+<div id="pendBox" hidden style="border:2px dashed #ff7a00;border-radius:14px;padding:14px;margin:12px 0;background:#fffaf4"></div>
 
 <h2>📦 আমার অর্ডার হিস্ট্রি</h2>
 <div id="orders"><p class="empty">লোড হচ্ছে…</p></div>
 
+<button type="button" onclick="location.href='orders.html'">📋 Order List</button>
 <button type="button" class="btn-outline" onclick="location.href='index.html#track'">📦 অর্ডার ট্র্যাক করুন</button>
 <button type="button" class="btn-outline" onclick="location.href='support.html'">🛟 Support</button>
 <button type="button" class="btn-outline" id="logoutBtn">লগআউট করুন</button>
 </div>
 
-<script src="account.js?v=4"></script>
+<script src="account.js?v=5"></script>
 <script>
 (function(){
 "use strict";
@@ -194,6 +196,16 @@ function loadOrders(){
   $("payState").textContent=pend.length
    ?"⏳ Payment Verification চলছে ("+pend[0].reference+")"
    :((d.claims||[]).some(function(c){return c.status==="matched"||c.status==="approved"})?"✅ Payment Verified":"💳 Payment Verification চলমান নেই");
+  /* Pending animation stays (also after logout/login) until verified;
+     poll so it clears by itself. Cancel lives in orders.html. */
+  var pv=window.__ahymartPendingFromDashboard?window.__ahymartPendingFromDashboard(d):null;
+  var pbox=$("pendBox");
+  if(pv){if(window.__ahymartEnsurePendingStyle)window.__ahymartEnsurePendingStyle();
+   pbox.innerHTML=window.__ahymartPendingBoxHTML(pv)
+    +'<button type="button" onclick="location.href=\'orders.html\'">📋 Order List দেখুন</button>';
+   pbox.hidden=false;
+   setTimeout(loadOrders,30000);
+  }else{pbox.hidden=true;pbox.innerHTML=""}
   var statusBn={pending:"অপেক্ষমাণ",pending_payment:"পেমেন্ট বাকি",approved:"নিশ্চিত হয়েছে",placed:"অর্ডার গৃহীত হয়েছে",processing:"প্যাক করা হচ্ছে",shipped:"কুরিয়ারে পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন ✅",returned:"ফেরত এসেছে",cancelled:"বাতিল হয়েছে",refunded:"টাকা ফেরত দেওয়া হয়েছে"};
   $("orders").innerHTML=(d.orders||[]).length?d.orders.map(function(o){
    var confirmed=(d.claims||[]).some(function(c){return c.reference===o.payment_reference});
