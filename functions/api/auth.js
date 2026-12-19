@@ -112,7 +112,7 @@ export async function onRequest({request,env}){
     orders=(orders||[]).filter(o=>{const n=(o.note||"");return ident.some(x=>x&&(o.mobile===x||n.includes("account: "+x)))});
     let claims=[];try{claims=await db(env,"/payment_claims?select=*&order=created_at.desc&limit=200")}catch(e){}
     const refs=new Set(orders.map(o=>o.payment_reference).filter(Boolean));
-    claims=(claims||[]).filter(c=>refs.has(c.reference)||ident.includes(c.mobile)||ident.includes(c.whatsapp));
+    claims=(claims||[]).filter(c=>(refs.has(c.reference)||ident.includes(c.mobile)||ident.includes(c.whatsapp))&&c.trxid);
     let notifs=[];try{notifs=await db(env,`/notifications?or=(user_id.eq.${u.id},user_id.is.null)&order=created_at.desc&limit=50`)}catch(e){}
     let msgs=[];try{msgs=await db(env,"/support_messages?user_id=eq."+u.id+"&order=created_at.desc&limit=50")}catch(e){}
     return J({success:true,user:pub(u),orders,claims,notifications:notifs||[],messages:msgs||[],
