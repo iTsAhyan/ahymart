@@ -9,6 +9,7 @@ button:disabled{opacity:.5}.ghost{background:#eef1f6;color:#14213d}.wa{backgroun
 .tabs{display:flex;gap:8px}.tabs button{flex:1}.tabs .off{background:#eef1f6;color:#14213d}
 .note{background:#fff4e8;border:1.5px dashed #ff7a00;border-radius:12px;padding:12px;line-height:1.7}
 .code{font-size:1.1rem;font-weight:800;letter-spacing:1px;word-break:break-all;background:#eef1f6;padding:12px;border-radius:10px;text-align:center}
+.pw-row{display:flex;gap:8px}.pw-row input{flex:1}.pw-row button{width:auto;margin:0;white-space:nowrap;background:#eef1f6;color:#14213d}
 #msg{line-height:1.7}.err{color:#d92d20}.ok{color:#12805c}small{color:#555;line-height:1.7}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid #ffd9b3;border-top-color:#ff7a00;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}@keyframes s{to{transform:rotate(360deg)}}.verifyAnim{text-align:center;padding:14px 0 4px}.verifyAnim .spin{width:44px;height:44px;border-width:5px;border-color:#d9f5e3;border-top-color:#25d366}.dots span{animation:d 1.2s infinite;opacity:.2}.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}@keyframes d{0%,100%{opacity:.2}50%{opacity:1}}#timerNote{font-size:1.05rem;font-weight:800;color:#0a1f44;text-align:center;display:block}</style></head>
 <body><div class="card">
@@ -20,7 +21,7 @@ button:disabled{opacity:.5}.ghost{background:#eef1f6;color:#14213d}.wa{backgroun
 <select id="channel" onchange="chan()"><option value="email">📧 Email &amp; Password</option><option value="whatsapp">💚 WhatsApp Number &amp; Password</option></select>
 <div id="nameWrap" hidden><label>আপনার নাম *</label><input id="fullName" placeholder="যেমন: মোঃ আব্দুল্লাহ" autocomplete="name"></div>
 <label id="idLabel">ইমেইল *</label><input id="identifier" type="email" placeholder="you@example.com" autocomplete="email">
-<label id="pwLabel">পাসওয়ার্ড *</label><input id="password" type="password" placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="current-password">
+<label id="pwLabel">পাসওয়ার্ড *</label><div class="pw-row" id="pwWrap"><input id="password" type="password" placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="current-password"><button type="button" id="pwToggle" aria-pressed="false" aria-label="পাসওয়ার্ড দেখান" onclick="togglePw()">👁 দেখান</button></div>
 <div id="captchaWrap" hidden><label>Captcha: <span id="capQ"></span> = ?</label><input id="captcha" inputmode="numeric" placeholder="উত্তর লিখুন"></div>
 <button id="mainBtn" onclick="submitMain()">লগইন করুন</button>
 <button class="ghost" id="forgotBtn" onclick="setMode('forgot')">পাসওয়ার্ড ভুলে গেছেন?</button>
@@ -41,12 +42,13 @@ button:disabled{opacity:.5}.ghost{background:#eef1f6;color:#14213d}.wa{backgroun
 var mode='login',capAns=0,resendTimer=null,purpose='register';
 var q=new URLSearchParams(location.search);if(q.get('msg'))topMsg.textContent=q.get('msg');
 function say(t,cls){msg.className=cls||'';msg.innerHTML=t}
-function setFormVisible(v){['tabs','channelLabel','channel','nameWrap','idLabel','identifier','pwLabel','password','captchaWrap','mainBtn','forgotBtn','topMsg'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display=v?'':'none'});if(v)nameWrap.hidden=mode!=='register'}
+function setFormVisible(v){['tabs','channelLabel','channel','nameWrap','idLabel','identifier','pwLabel','pwWrap','captchaWrap','mainBtn','forgotBtn','topMsg'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display=v?'':'none'});if(v)nameWrap.hidden=mode!=='register'}
 function setMode(m){mode=m;purpose=(m==='forgot')?'reset':'register';clearInterval(pollT);clearInterval(resendTimer);verifyBox.hidden=true;setFormVisible(true);
  tabLogin.className=m==='login'?'':'off';tabReg.className=m==='register'?'':'off';
  nameWrap.hidden=m!=='register';forgotBtn.hidden=m==='forgot';
  mainBtn.textContent=m==='login'?'লগইন করুন':m==='register'?'অ্যাকাউন্ট তৈরি করুন':'Reset Code পাঠান';
  pwLabel.textContent=m==='forgot'?'নতুন পাসওয়ার্ড *':'পাসওয়ার্ড *';say('')}
+function togglePw(){var show=password.type==='password';password.type=show?'text':'password';pwToggle.textContent=show?'🙈 লুকান':'👁 দেখান';pwToggle.setAttribute('aria-pressed',String(show));password.focus()}
 function chan(){var wa=channel.value==='whatsapp';idLabel.textContent=wa?'WhatsApp নম্বর *':'ইমেইল *';
  identifier.type=wa?'tel':'email';identifier.placeholder=wa?'01XXXXXXXXX':'you@example.com'}
 function captchaOk(){return captchaWrap.hidden||+captcha.value===capAns}

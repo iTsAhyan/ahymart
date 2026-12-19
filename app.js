@@ -40,10 +40,11 @@ const byId = id => PRODUCTS.find(p => p.id === id);
 const discount = p => Math.round((1 - p.price / p.old) * 100);
 
 let activeCat = "সব", query = "";
+const MAX_QTY = 10; /* per product, until real stock counts exist */
 let reviewStats = {}; /* must exist before first renderGrid() paintCardRatings call */
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem("ahymart_cart") || "{}") || {}; } catch (e) { cart = {}; }
-Object.keys(cart).forEach(k => { if (!byId(+k) || !(cart[k] > 0)) delete cart[k]; });
+Object.keys(cart).forEach(k => { if (!byId(+k) || !(cart[k] > 0)) delete cart[k]; else cart[k] = Math.min(MAX_QTY, Math.floor(cart[k])); });
 
 function saveCart(){ try { localStorage.setItem("ahymart_cart", JSON.stringify(cart)); } catch (e) {} }
 function cartCount(){ return Object.values(cart).reduce((a, b) => a + b, 0); }
@@ -64,7 +65,7 @@ function renderGrid(){
     [["earbuds",90],["neckband",85],["dryer",80],["heater",75],["baby",70],["camera",65]].forEach(([k,v])=>{if(n.includes(k))s+=v});
     s+=Math.max(0,30-p.price/60); return s};
   const list = [...PRODUCTS].sort((a,b)=>trend(b)-trend(a)).filter(p =>
-    (activeCat === "সব" || p.cat === activeCat) &&
+    (query.trim() || activeCat === "সব" || p.cat === activeCat) &&
     (p.name + " " + p.bn + " " + p.cat + " " + keywords(p)).toLowerCase().includes(query.toLowerCase()));
   $("#grid").innerHTML = list.map((p, i) => `
     <article class="card" data-product-id="${p.id}" style="animation-delay:${i * 60}ms">
@@ -126,9 +127,12 @@ function toast(msg){
 }
 
 function addToCart(id, qty){
-  cart[id] = (cart[id] || 0) + qty;
+  const before = cart[id] || 0;
+  cart[id] = Math.min(MAX_QTY, before + qty);
   renderCart(true);
-  toast(`✅ ${byId(id).name} কার্টে যোগ হয়েছে`);
+  toast(cart[id] < before + qty
+    ? `⚠️ এক পণ্য সর্বোচ্চ ${MAX_QTY}টি নেওয়া যাবে`
+    : `✅ ${byId(id).name} কার্টে যোগ হয়েছে`);
 }
 
 /* overlays */
@@ -166,8 +170,9 @@ function openModal(id){
 }
 function closeModal(){closeOverlay("#modalOverlay");if(/^#product-\d+$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search);}
 window.openProduct=openModal;
-$("#qtyMinus").onclick = () => { modalQty = Math.max(1, modalQty - 1); $("#qtyVal").textContent = modalQty; };
-$("#qtyPlus").onclick = () => { modalQty = Math.min(99, modalQty + 1); $("#qtyVal").textContent = modalQty; };
+function paintModalQty(){const p=byId(modalId);$("#qtyVal").textContent=modalQty;if(p){$("#modalPrice").textContent=fmt(p.price*modalQty);$("#modalOld").textContent=fmt(p.old*modalQty);$("#modalSave").textContent="সাশ্রয় "+fmt((p.old-p.price)*modalQty);}}
+$("#qtyMinus").onclick = () => { modalQty = Math.max(1, modalQty - 1); paintModalQty(); };
+$("#qtyPlus").onclick = () => { if (modalQty >= MAX_QTY) { toast(`⚠️ এক পণ্য সর্বোচ্চ ${MAX_QTY}টি নেওয়া যাবে`); return; } modalQty++; paintModalQty(); };
 $("#modalClose").onclick = closeModal;
 $("#modalAdd").onclick = () => { addToCart(modalId, modalQty); closeModal(); };
 $("#modalBuy").onclick = () => { if(window.requireLogin&&!window.requireLogin())return; addToCart(modalId, modalQty); closeModal(); openOverlay("#drawerOverlay"); };
@@ -180,13 +185,14 @@ $("#grid").addEventListener("click", e => {
   else if (open) openModal(+open.dataset.open);
 });
 function setCat(cat){
-  activeCat = cat;
+  activeCat = cat; query = "";
+  const inp = $("#searchInput"); if (inp) inp.value = "";
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === cat));
   renderGrid();
 }
 window.__ahymartSetCat=setCat; /* chip clicks: inline chipInline() in index.html */
 /* footer categories: inline footCatInline() */
-window.__ahymartSearch=q=>{query=q;renderGrid();}; /* search: inline searchInline() */
+window.__ahymartSearch=q=>{query=q;if(q.trim()){activeCat="সব";document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("active",c.dataset.cat==="সব"));}renderGrid();}; /* search: inline searchInline() */
 
 /* cart drawer */
 window.__ahymartRenderCart=renderCart;window.__ahymartOpenOverlay=openOverlay; /* cart: inline openCartInline() */
@@ -194,8 +200,8 @@ window.__ahymartRenderCart=renderCart;window.__ahymartOpenOverlay=openOverlay; /
 $("#areaSelect").addEventListener("change", () => renderCart());
 $("#drawerItems").addEventListener("click", e => {
   const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), rem = e.target.closest("[data-remove]");
-  if (inc) cart[inc.dataset.inc]++;
-  else if (dec) { const id = dec.dataset.dec; cart[id]--; if (cart[id] <= 0) delete cart[id]; }
+  if (inc) { const id = inc.dataset.inc; if (cart[id] >= MAX_QTY) { toast(`⚠️ এক পণ্য সর্বোচ্চ ${MAX_QTY}টি নেওয়া যাবে`); return; } cart[id]++; }
+  else if (dec) { const id = dec.dataset.dec; cart[id] = Math.max(1, cart[id] - 1); }
   else if (rem) delete cart[rem.dataset.remove];
   else return;
   renderCart();
