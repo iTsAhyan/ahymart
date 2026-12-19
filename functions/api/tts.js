@@ -5,7 +5,7 @@
    credential — no card/key/account needed).
    Fallback: Google Translate TTS (bn), chunked. Last resort is the
    browser's own speechSynthesis, handled on the frontend.
-   POST {text} or GET ?text=...  -> audio/mpeg. Text capped at 600 chars. */
+   POST {text} or GET ?text=...  -> audio/mpeg. Text capped at 600 chars. Prosody rate +28% (natural pitch) so replies do not drag. */
 
 const EDGE_TOKEN = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
 const EDGE_VERSION = "2-143.0.3650.75";
@@ -210,7 +210,7 @@ async function edgeTts(text) {
       );
       const ssml =
         `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='bn-BD'>` +
-        `<voice name='${VOICE}'><prosody pitch='+2Hz' rate='-2%' volume='+0%'>` +
+        `<voice name='${VOICE}'><prosody pitch='+0Hz' rate='+28%' volume='+0%'>` +
         `${xmlEscape(text)}</prosody></voice></speak>`;
       ws.send(
         `X-RequestId:${crypto.randomUUID().replace(/-/g, "")}\r\n` +
