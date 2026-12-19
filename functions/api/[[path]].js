@@ -1,3 +1,4 @@
+import { db, isBanned } from "./_db.js";
 const BASE="https://www.dropbazarbd.com/api/v1";
 export async function onRequest({request,env,params}){
   const path=(params.path||[]).join("/");
@@ -26,28 +27,29 @@ export async function onRequest({request,env,params}){
   }
   if(path==="log-order"&&request.method==="POST"){
     const body=await request.json().catch(()=>({}));
-    const SB="https://fungoqxjvmcpfqokqgaa.supabase.co", KEY="sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk";
-    if(body.type!=="chat"){try{const br=await fetch(SB+"/rest/v1/rpc/is_banned",{method:"POST",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY||KEY,Authorization:"Bearer "+(env.SUPABASE_SERVICE_ROLE_KEY||KEY),"Content-Type":"application/json"},body:JSON.stringify({p_mobile:String(body.shipping_phone||"").replace(/\D/g,""),p_email:body.user_email||""})});
-      if(br.ok&&await br.json()===true)return Response.json({success:false,error:"banned"},{status:403});}catch(e){}}
+    const KEY="sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk"; // Supabase fallback only
+    if(body.type!=="chat"&&await isBanned(env,body.shipping_phone,body.user_email,{key:KEY})===true)
+      return Response.json({success:false,error:"banned"},{status:403});
     const row=body.type==="chat"?{message:body.message,reply:body.reply,via:body.via}:{order_number:String(body.order_number||""),customer:body.shipping_name,mobile:body.shipping_phone,address:body.shipping_address,district_id:body.district_id,thana_id:body.thana_id,items:body.items,total:body.total,status:body.status||'pending',payment_method:body.payment_method||null,payment_reference:body.payment_reference||null,note:(body.reseller_note||"")+(body.user_email?" | account: "+body.user_email:"")};
-    await fetch(SB+"/rest/v1/"+(body.type==="chat"?"chat":"orders"),{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).catch(()=>{});
+    try{await db(env,"/"+(body.type==="chat"?"chat":"orders"),{method:"POST",body:JSON.stringify(row)},{key:KEY});}
+    catch(e){if(body.type!=="chat")return Response.json({success:false,error:"order store failed: "+e.message},{status:500});}
     if(env.ORDERS){await env.ORDERS.put((body.type||"order")+":"+Date.now()+":"+(body.order_number||""),JSON.stringify(body));}
     return Response.json({success:true,stored:!!env.ORDERS});
   }
   if(path==="track"){
     const order=(url.searchParams.get("order")||"").trim();
     const phone=(url.searchParams.get("phone")||"").replace(/\D/g,"");
-    if(!order||phone.length<11) return Response.json({success:false,message:"Order number ar mobile din"},{status:400});
+    if(!order||phone.length<11) return Response.json({success:false,message:"অর্ডার নম্বর ও মোবাইল নম্বর দিন"},{status:400});
     const r=await fetch(`${BASE}/orders?search=${encodeURIComponent(order)}`,{headers});
     const d=await r.json().catch(()=>({}));
     let items=d.data?.data||d.data||[];
     if(!Array.isArray(items)) items=[items];
     const found=items.find(o=>String(o.order_number)===order||String(o.id)===order||String(o.external_order_id)===order);
-    if(!found) return Response.json({success:false,message:"Order pawa jayni"},{status:404});
+    if(!found) return Response.json({success:false,message:"অর্ডার পাওয়া যায়নি। অর্ডার নম্বর ও মোবাইল নম্বর ঠিক আছে কিনা দেখুন।"},{status:404});
     const det=await (await fetch(`${BASE}/orders/${found.id}`,{headers})).json().catch(()=>({}));
     const o=det.data||found;
     const ophone=String(o.shipping_phone||o.phone||o.customer_phone||"").replace(/\D/g,"");
-    if(ophone && !ophone.endsWith(phone.slice(-11))) return Response.json({success:false,message:"Mobile number milche na"},{status:403});
+    if(ophone && !ophone.endsWith(phone.slice(-11))) return Response.json({success:false,message:"মোবাইল নম্বরটি এই অর্ডারের সঙ্গে মিলছে না"},{status:403});
     return Response.json({success:true,data:{order_number:o.order_number||o.id,status:o.status,order_process:o.order_process,payment_status:o.payment_status,cod_amount:o.cod_amount,created_at:o.created_at,items:o.items||o.cart_items||[],courier:o.courier||null}});
   }
 

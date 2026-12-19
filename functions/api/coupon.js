@@ -1,7 +1,7 @@
-// POST /api/coupon — validate/redeem discount coupon (server only, service role).
+// POST /api/coupon — validate/redeem discount coupon (server only).
+import { db, hasBackend } from "./_db.js";
 // Anon never reads coupons table (RLS admin-only); codes not enumerable here
 // beyond yes/no for a guessed code, rate-limited per IP.
-const SB = "https://fungoqxjvmcpfqokqgaa.supabase.co";
 const ALLOWED_HOSTS = ["ahymart.com", "www.ahymart.com"];
 const RATE = new Map();
 function hostOf(v) { try { return v ? new URL(v).hostname : ""; } catch { return ""; } }
@@ -20,18 +20,16 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ valid: false, error: "forbidden" }, { status: 403 });
   if (rateLimited(request))
     return Response.json({ valid: false, message: "একটু পরে আবার চেষ্টা করুন।" }, { status: 429 });
-  if (!env.SUPABASE_SERVICE_ROLE_KEY)
+  if (!hasBackend(env))
     return Response.json({ valid: false, error: "not configured" }, { status: 503 });
-  const key = env.SUPABASE_SERVICE_ROLE_KEY;
-  const H = { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" };
   let b; try { b = await request.json(); } catch { return Response.json({ valid: false }, { status: 400 }); }
   const action = b.action === "redeem" ? "redeem" : "validate";
   const code = String(b.code || "").trim().toUpperCase();
   if (!/^[A-Z0-9_-]{3,32}$/.test(code))
     return Response.json({ valid: false, message: "কুপন কোডটি সঠিক নয়।" }, { status: 400 });
-  const rows = await (await fetch(
-    `${SB}/rest/v1/coupons?code=eq.${encodeURIComponent(code)}&select=id,code,amount,active,expires_at,max_uses,used_count&limit=1`,
-    { headers: H })).json().catch(() => []);
+  const rows = await db(env,
+    `/coupons?code=eq.${encodeURIComponent(code)}&select=id,code,amount,active,expires_at,max_uses,used_count&limit=1`
+  ).catch(() => []);
   const c = Array.isArray(rows) ? rows[0] : null;
   const invalid = (message) => Response.json({ valid: false, message });
   if (!c || !c.active) return invalid("কুপনটি সঠিক নয় বা বন্ধ আছে।");
@@ -40,11 +38,9 @@ export async function onRequestPost({ request, env }) {
   if (action === "validate")
     return Response.json({ valid: true, code: c.code, amount: c.amount });
   // redeem: optimistic increment (only if used_count unchanged) to avoid race over-use
-  const r = await fetch(`${SB}/rest/v1/coupons?id=eq.${c.id}&used_count=eq.${c.used_count}`, {
-    method: "PATCH", headers: { ...H, Prefer: "return=representation" },
-    body: JSON.stringify({ used_count: c.used_count + 1 }) });
-  const updated = await r.json().catch(() => []);
-  if (!r.ok || !Array.isArray(updated) || !updated.length)
+  const updated = await db(env, `/coupons?id=eq.${c.id}&used_count=eq.${c.used_count}`, {
+    method: "PATCH", body: JSON.stringify({ used_count: c.used_count + 1 }) }).catch(() => []);
+  if (!Array.isArray(updated) || !updated.length)
     return invalid("কুপনটি এখন ব্যবহার করা যাচ্ছে না, আবার চেষ্টা করুন।");
   return Response.json({ valid: true, redeemed: true, code: c.code, amount: c.amount });
 }

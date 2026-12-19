@@ -1,7 +1,4 @@
-const SB="https://fungoqxjvmcpfqokqgaa.supabase.co";
-async function db(env,path,init={}){const k=env.SUPABASE_SERVICE_ROLE_KEY;if(!k)throw new Error("SUPABASE_SERVICE_ROLE_KEY secret nai");
- const r=await fetch(SB+"/rest/v1"+path,{...init,headers:{apikey:k,Authorization:"Bearer "+k,"Content-Type":"application/json",Prefer:"return=representation",...(init.headers||{})}});
- const d=await r.json().catch(()=>null);if(!r.ok)throw new Error((d&&d.message)||("DB "+r.status));return d}
+import { db } from "./_db.js";
 const TYPES=["Product Issues","Products Issues","Payment Issues","Suggestions","Complaint","Complain","Error or Bugs"];
 export async function onRequest({request,env}){
  try{

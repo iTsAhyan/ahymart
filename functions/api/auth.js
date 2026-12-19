@@ -1,4 +1,4 @@
-const SB="https://fungoqxjvmcpfqokqgaa.supabase.co";
+import { db } from "./_db.js";
 const enc=new TextEncoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 async function sha(s){return hex(await crypto.subtle.digest("SHA-256",enc.encode(s)))}
@@ -6,9 +6,6 @@ async function hashPw(pw,salt){salt=salt||hex(crypto.getRandomValues(new Uint8Ar
 async function checkPw(pw,stored){if(!stored||!stored.includes("$"))return false;return (await hashPw(pw,stored.split("$")[0]))===stored}
 function code(n){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const a=crypto.getRandomValues(new Uint8Array(n));return [...a].map(x=>c[x%c.length]).join("")}
 function normId(v,channel){v=String(v||"").trim();if(channel==="whatsapp"){v=v.replace(/\D/g,"").replace(/^880/,"0");if(!/^01[3-9]\d{8}$/.test(v))return null;return v}v=v.toLowerCase();return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?v:null}
-async function db(env,path,init={}){const k=env.SUPABASE_SERVICE_ROLE_KEY;if(!k)throw new Error("SUPABASE_SERVICE_ROLE_KEY secret nai");
- const r=await fetch(SB+"/rest/v1"+path,{...init,headers:{apikey:k,Authorization:"Bearer "+k,"Content-Type":"application/json",Prefer:"return=representation",...(init.headers||{})}});
- const d=await r.json().catch(()=>null);if(!r.ok)throw new Error((d&&d.message)||("DB "+r.status));return d}
 const J=(o,s=200)=>Response.json(o,{status:s});
 async function sendEmail(env,to,cd){
  const subject="AhyMart verification code: "+cd;

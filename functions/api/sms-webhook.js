@@ -1,10 +1,11 @@
 // AhyMart SMS payment webhook.
 // Phone SMS-forwarder app POSTs here with header: x-webhook-secret: <SMS_WEBHOOK_SECRET>
 // Body JSON: {sender, message, received_at?}  (also accepts {from, text/body})
-// Parses bKash/Nagad/Rocket transaction SMS, stores in Supabase sms_payments,
+// Parses bKash/Nagad/Rocket transaction SMS, stores in sms_payments (D1/Supabase),
 // matches payment_claims by amount + (reference or TrxID), marks claim matched.
-// Requires Cloudflare secrets: SMS_WEBHOOK_SECRET, SUPABASE_SERVICE_ROLE_KEY (server only).
-const SB = "https://fungoqxjvmcpfqokqgaa.supabase.co";
+// Requires Cloudflare secret SMS_WEBHOOK_SECRET + D1 binding DB (or CF_* /
+// SUPABASE_SERVICE_ROLE_KEY fallback), server only.
+import { dbResult as sb, hasBackend } from "./_db.js";
 
 export function parseSms(sender, message) {
   const msg = String(message || "");
@@ -38,18 +39,9 @@ export function parseSms(sender, message) {
   };
 }
 
-async function sb(env, path, init = {}) {
-  const key = env.SUPABASE_SERVICE_ROLE_KEY;
-  const r = await fetch(SB + "/rest/v1" + path, {
-    ...init,
-    headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "return=representation", ...(init.headers || {}) },
-  });
-  const data = await r.json().catch(() => null);
-  return { ok: r.ok, status: r.status, data };
-}
 
 export async function onRequestPost({ request, env }) {
-  if (!env.SMS_WEBHOOK_SECRET || !env.SUPABASE_SERVICE_ROLE_KEY)
+  if (!env.SMS_WEBHOOK_SECRET || !hasBackend(env))
     return Response.json({ success: false, error: "webhook not configured" }, { status: 503 });
   if (request.headers.get("x-webhook-secret") !== env.SMS_WEBHOOK_SECRET)
     return Response.json({ success: false, error: "unauthorized" }, { status: 401 });
@@ -70,7 +62,7 @@ export async function onRequestPost({ request, env }) {
   if (parsed.reference) conds.push(`reference.eq.${parsed.reference}`);
   if (parsed.trxid) conds.push(`trxid.eq.${parsed.trxid}`);
   if (conds.length) {
-    const q = `/payment_claims?status=eq.pending&amount=eq.${parsed.amount}&provider=eq.${parsed.provider}&or=(${conds.join(",")})&select=id,reference&limit=1`;
+    const q = `/payment_claims?status=eq.pending&amount=eq.${parsed.amount}&provider=eq.${parsed.provider}&or=(${conds.join(",")})&select=id,reference,whatsapp,sender_phone,amount&limit=1`;
     const found = await sb(env, q);
     if (found.ok && found.data && found.data.length) claim = found.data[0];
   }
