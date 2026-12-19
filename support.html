@@ -27,7 +27,7 @@ button{background:#ff7a00;color:#fff;border:0;border-radius:10px;padding:12px;fo
 var u=window.__ahymartCustomUser();
 if(u){name.value=u.name||'';number.value=u.phone||u.whatsapp||'';whatsapp.value=u.whatsapp||u.phone||''}
 f.onsubmit=async function(e){e.preventDefault();btn.disabled=true;btn.innerHTML='<span class="spin"></span> পাঠানো হচ্ছে...';
- var r=await window.__ahymartApi('/api/support',{name:name.value,number:number.value,whatsapp:whatsapp.value,type:type.value,message:message.value});
+ var r=await window.__ahymartApi('/api/support',{name:document.getElementById('name').value,number:number.value,whatsapp:whatsapp.value,type:document.getElementById('type').value,message:document.getElementById('message').value});
  if(r.data.success){f.hidden=true;done.hidden=false}
  else{msg.className='err';msg.textContent='⚠️ '+(r.data.message||'পাঠানো যায়নি');btn.disabled=false;btn.textContent='📩 Submit'}};
 </script></body></html>
