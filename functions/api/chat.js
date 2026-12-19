@@ -184,8 +184,16 @@ export async function onRequestPost({ request, env }) {
   const rawMessage = String(body?.message || "").trim();
   if (rawMessage.length > 500)
     return Response.json({ reply: "বার্তাটা অনেক বড় হয়ে গেছে 😅 ছোট করে পণ্যের নাম বা প্রশ্নটা লিখুন।" });
-  const message = rawMessage;
+  const img = (body?.image && typeof body.image.data === "string" && body.image.data.length < 6000000 && /^image\/(jpeg|png|webp)$/.test(body.image.mime || ""))
+    ? { mime: body.image.mime, data: body.image.data } : null;
+  const message = rawMessage || (img ? "Customer এই ছবি/screenshot পাঠিয়েছে। ছবিতে কোন product দেখা যাচ্ছে বুঝে, আমাদের catalog-এ মিললে সেই product-এর নাম, দাম আর order link বলো। না মিললে ভদ্রভাবে বলো এই product আমাদের কাছে নেই, কাছাকাছি product থাকলে সাজেস্ট করো।" : "");
   for (const [re, text] of GUARD) if (re.test(message)) return Response.json({ reply: text });
+  if (img) {
+    const contents = [{ role: "user", parts: [{ inlineData: { mimeType: img.mime, data: img.data } }, { text: message }] }];
+    let reply = await tryGemini(env, contents);
+    if (!reply) return Response.json({ reply: "ছবিটা পেয়েছি 😊 কিন্তু এখন ঠিক বুঝতে পারছি না। Product-এর নামটা লিখে পাঠাবেন?" });
+    return Response.json({ reply: reply.slice(0, 2500) });
+  }
   if (/যোগাযোগ|contact|মেসেঞ্জার|messenger|ফেসবুক|facebook|whatsapp|হোয়াটসঅ্যাপ|নম্বর|ফোন|কল/i.test(message) && !CATALOG_RE.test(message.toLowerCase()))
     return Response.json({ reply: "📞 যোগাযোগ:\n📘 ফেসবুক পেজ: https://www.facebook.com/profile.php?id=61597784124546\n💙 মেসেঞ্জার: https://m.me/61597784124546\n💚 WhatsApp: +8801865185165 (https://wa.me/8801865185165)\n✉️ ইমেইল: support@ahymart.com" });
   const catalog = catalogReply(message);
