@@ -396,14 +396,18 @@ const STATUS_BN={placed:"অর্ডার গৃহীত হয়েছে",
 /* track close: inline closeOverlayInline() */
 async function handleTrackSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__trackHandled)return;e.__trackHandled=true;}
-  const box=$("#trackResult"); box.innerHTML="⏳ খোঁজা হচ্ছে...";
+  const box=$("#trackResult");
+  const order=$("#trackOrder").value.trim(),phone=$("#trackPhone").value.replace(/\D/g,"");
+  if(!order){box.innerHTML="⚠️ অর্ডার নম্বরটি দিন।";$("#trackOrder").focus();return;}
+  if(phone.length<11){box.innerHTML="⚠️ অর্ডারের সময় দেওয়া ১১ ডিজিটের মোবাইল নম্বরটি দিন।";$("#trackPhone").focus();return;}
+  box.innerHTML="⏳ খোঁজা হচ্ছে...";
   try{
-    const r=await fetch(`/api/track?order=${encodeURIComponent($("#trackOrder").value.trim())}&phone=${encodeURIComponent($("#trackPhone").value.trim())}`);
-    const d=await r.json();
-    if(d.success){
+    const r=await fetch(`/api/track?order=${encodeURIComponent(order)}&phone=${encodeURIComponent(phone)}`);
+    const d=await r.json().catch(()=>({}));
+    if(d.success&&d.data){
       const o=d.data;
-      box.innerHTML=`<div class="co-summary"><div><span>অর্ডার নম্বর</span><span>${o.order_number}</span></div><div><span>অবস্থা</span><span>${STATUS_BN[o.status]||o.status}</span></div><div><span>পেমেন্ট</span><span>${o.payment_status||"-"}</span></div><div class="grand"><span>ডেলিভারিতে দিতে হবে</span><span>${fmt(o.cod_amount||0)}</span></div></div><p class="modal-note">সাধারণত ২–৫ দিনে ডেলিভারি হয়।</p>`;
-    }else box.innerHTML="⚠️ "+(d.message||"Order pawa jayni");
+      box.innerHTML=`<div class="co-summary"><div><span>অর্ডার নম্বর</span><span>${escHtml(o.order_number)}</span></div><div><span>অবস্থা</span><span>${escHtml(STATUS_BN[o.status]||o.status||"-")}</span></div><div><span>পেমেন্ট</span><span>${escHtml(o.payment_status||"-")}</span></div><div class="grand"><span>ডেলিভারিতে দিতে হবে</span><span>${fmt(o.cod_amount||0)}</span></div></div><p class="modal-note">সাধারণত ২–৫ দিনে ডেলিভারি হয়।</p>`;
+    }else box.innerHTML="⚠️ "+escHtml(d.message||"অর্ডার পাওয়া যায়নি। অর্ডার নম্বর ও মোবাইল নম্বর ঠিক আছে কিনা দেখুন।");
   }catch(err){box.innerHTML="⚠️ নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।";}
 }
 window.__ahymartTrackSubmit=handleTrackSubmit;
@@ -420,8 +424,23 @@ const openMenu=o=>{if(window.setMenuInline)window.setMenuInline(o);else{$("#menu
 let chatOpened=false;
 function openChat(){if(window.openChatInline){window.openChatInline();return;}$("#chatBox").hidden=false;if(!chatOpened&&!$("#chatBox").dataset.greeted){chatOpened=true;$("#chatBox").dataset.greeted=1;botSay("আসসালামু আলাইকুম! আমি আইরা, AhyMart-এর সেলসওম্যান 😊\nকোন পণ্যের দাম জানতে চান? লিখুন অথবা 🎤 চেপে মুখে বলুন।")}}
 /* chat close/send/quick/voice: inline handlers in index.html */
-function addMsg(t,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=t;$("#chatMsgs").appendChild(d);$("#chatMsgs").scrollTop=1e9}
-function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/[🤖🛍️❄️✅💰🚚🛒🎤💬]/g,""));u.lang="bn-BD";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* Bot replies may contain markdown (**bold** etc. from the AI chat).
+   Render a safe subset: escape HTML first, then bold/italic/code/links,
+   so literal ** never shows and reply text can never inject markup. */
+function chatMd(t){
+  let h=String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  h=h.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  h=h.replace(/(^|[^"'>])(https?:\/\/[^\s<]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  h=h.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  h=h.replace(/__([^_]+)__/g,"<strong>$1</strong>");
+  h=h.replace(/(^|[^*])\*([^\n*]+)\*/g,"$1<em>$2</em>");
+  h=h.replace(/`([^`]+)`/g,"<code>$1</code>");
+  h=h.replace(/^#{1,6}\s+/gm,"").replace(/\*\*/g,"");
+  return h;
+}
+window.__ahymartChatMd=chatMd;
+function addMsg(t,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");if(me)d.textContent=t;else d.innerHTML=chatMd(t);$("#chatMsgs").appendChild(d);$("#chatMsgs").scrollTop=1e9}
+function speak(t){try{const clean=String(t).replace(/\*\*([^*]+)\*\*/g,"$1").replace(/__([^_]+)__/g,"$1").replace(/`([^`]+)`/g,"$1").replace(/[🤖🛍️❄️✅💰🚚🛒🎤💬]/g,"");const u=new SpeechSynthesisUtterance(clean);u.lang="bn-BD";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function botSay(t,voice){addMsg(t,false);if(voice)speak(t)}
 /* Catalog/about intents — "ki ki pawa jay" is a shop question, never refuse. */
 const CATALOG_RE=new RegExp([
@@ -667,12 +686,36 @@ function metaName(user){
   const m=(user&&user.user_metadata)||{};
   return String(m.full_name||m.name||"").trim();
 }
+function customLoginUser(){
+  try{const u=window.__ahymartCustomUser&&window.__ahymartCustomUser();
+  return (u&&window.__ahymartToken&&window.__ahymartToken())?u:null;}catch(e){return null;}
+}
 function setAccountLabel(name){
-  const n=String(name||"").trim();
+  /* Header follows the custom login (account/notifications gate on it);
+     a legacy profile name must never overwrite it. */
+  const cu=customLoginUser();
+  const n=String((cu&&cu.name)||name||"").trim();
   $("#accountLabel").textContent=n?n.split(/\s+/)[0]:"অ্যাকাউন্ট";
 }
 let lastAuthUserId="__unset__";
 function renderAuth(user,force){
+  const cu=customLoginUser();
+  if(user&&!cu&&!force){
+    /* Legacy Supabase session only (no custom login): account and
+       notifications would bounce to login.html, so do not paint a
+       logged-in header/review name from it. Explicit legacy login
+       passes force=true and still paints. */
+    user=null;
+  }
+  if(user&&force)window.__ahymartLegacyJustLoggedIn=true;
+  if(!user&&cu){
+    /* Custom login present but no legacy session: keep the custom
+       header/profile instead of repainting as logged out. */
+    lastAuthUserId=cu.id;
+    if(window.__ahymartSetCustom)window.__ahymartSetCustom(null,cu);
+    if(window.renderReviewGate)renderReviewGate();
+    return;
+  }
   const uid=user?user.id:null;
   const sameUser=uid===lastAuthUserId;
   lastAuthUserId=uid;
@@ -726,7 +769,7 @@ try{
     if(e.key!==SB_STORAGE_KEY&&e.key!==SB_BACKUP_KEY)return;
     try{
       const s2=storedSession();
-      renderAuth(s2?s2.user:null,!!s2);
+      renderAuth(s2?s2.user:null);
     }catch(err){}
   });
 }catch(e){/* inline fallback in index.html restores the session */}

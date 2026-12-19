@@ -17,6 +17,8 @@ button:disabled{opacity:.5}.ghost{background:#eef1f6;color:#14213d}.wa{backgroun
 <h1>👤 AhyMart অ্যাকাউন্ট</h1>
 <p class="note" id="topMsg">অ্যাকাউন্ট তৈরি করলে পাবেন <strong>২০ থেকে ৫০ টাকা পর্যন্ত প্রতিটি অর্ডারে বিশেষ ছাড়</strong> 🎁</p>
 <div class="tabs" id="tabs"><button id="tabLogin" onclick="setMode('login')">লগইন</button><button id="tabReg" class="off" onclick="setMode('register')">নতুন অ্যাকাউন্ট</button></div>
+<h2 id="forgotHead" hidden style="font-size:1.1rem;margin:14px 0 0">🔑 পাসওয়ার্ড ভুলে গেছেন?</h2>
+<p id="forgotStep" hidden style="line-height:1.7;margin:6px 0 0">ধাপ ১: আপনার ইমেইল / WhatsApp নম্বর দিন — verification কোড পাঠানো হবে। কোড পাওয়ার পর নতুন পাসওয়ার্ড দিতে পারবেন।</p>
 <label id="channelLabel">মাধ্যম</label>
 <select id="channel" onchange="chan()"><option value="email">📧 Email &amp; Password</option><option value="whatsapp">💚 WhatsApp Number &amp; Password</option></select>
 <div id="nameWrap" hidden><label>আপনার নাম *</label><input id="fullName" placeholder="যেমন: মোঃ আব্দুল্লাহ" autocomplete="name"></div>
@@ -25,6 +27,7 @@ button:disabled{opacity:.5}.ghost{background:#eef1f6;color:#14213d}.wa{backgroun
 <div id="captchaWrap" hidden><label>Captcha: <span id="capQ"></span> = ?</label><input id="captcha" inputmode="numeric" placeholder="উত্তর লিখুন"></div>
 <button id="mainBtn" onclick="submitMain()">লগইন করুন</button>
 <button class="ghost" id="forgotBtn" onclick="setMode('forgot')">পাসওয়ার্ড ভুলে গেছেন?</button>
+<button class="ghost" id="backBtn" hidden onclick="setMode('login')">← লগইনে ফিরুন</button>
 <div id="verifyBox" hidden>
  <p id="verifyNote"></p>
  <div class="code" id="waCode" hidden></div>
@@ -37,17 +40,27 @@ button:disabled{opacity:.5}.ghost{background:#eef1f6;color:#14213d}.wa{backgroun
 <p id="msg"></p>
 <p><small>সমস্যা হলে: <a href="support.html">Support</a> • support@ahymart.com • WhatsApp +8801865185165</small></p>
 </div>
-<script src="account.js?v=1"></script>
+<script src="account.js?v=2"></script>
 <script>
 var mode='login',capAns=0,resendTimer=null,purpose='register';
 var q=new URLSearchParams(location.search);if(q.get('msg'))topMsg.textContent=q.get('msg');
 function say(t,cls){msg.className=cls||'';msg.innerHTML=t}
 function setFormVisible(v){['tabs','channelLabel','channel','nameWrap','idLabel','identifier','pwLabel','pwWrap','captchaWrap','mainBtn','forgotBtn','topMsg'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display=v?'':'none'});if(v)nameWrap.hidden=mode!=='register'}
+var defaultTopMsg=topMsg.innerHTML;
 function setMode(m){mode=m;purpose=(m==='forgot')?'reset':'register';clearInterval(pollT);clearInterval(resendTimer);verifyBox.hidden=true;setFormVisible(true);
  tabLogin.className=m==='login'?'':'off';tabReg.className=m==='register'?'':'off';
- nameWrap.hidden=m!=='register';forgotBtn.hidden=m==='forgot';
+ nameWrap.hidden=m!=='register';
+ /* Forgot is its own flow, not a tab: hide tabs, show heading + back,
+    and do NOT ask for a new password before the code is sent. */
+ tabs.style.display=m==='forgot'?'none':'';
+ forgotHead.hidden=m!=='forgot';forgotStep.hidden=m!=='forgot';backBtn.hidden=m!=='forgot';
+ forgotBtn.hidden=m!=='login';
+ if(m==='forgot'){topMsg.textContent='পাসওয়ার্ড reset করতে প্রথমে কোড পাঠানো হবে।';password.value=''}
+ else topMsg.innerHTML=defaultTopMsg;
+ pwLabel.style.display=m==='forgot'?'none':'';pwWrap.style.display=m==='forgot'?'none':'';
+ password.autocomplete=m==='register'?'new-password':'current-password';
  mainBtn.textContent=m==='login'?'লগইন করুন':m==='register'?'অ্যাকাউন্ট তৈরি করুন':'Reset Code পাঠান';
- pwLabel.textContent=m==='forgot'?'নতুন পাসওয়ার্ড *':'পাসওয়ার্ড *';say('')}
+ pwLabel.textContent='পাসওয়ার্ড *';say('')}
 function togglePw(){var show=password.type==='password';password.type=show?'text':'password';pwToggle.textContent=show?'🙈 লুকান':'👁 দেখান';pwToggle.setAttribute('aria-pressed',String(show));password.focus()}
 function chan(){var wa=channel.value==='whatsapp';idLabel.textContent=wa?'WhatsApp নম্বর *':'ইমেইল *';
  identifier.type=wa?'tel':'email';identifier.placeholder=wa?'01XXXXXXXXX':'you@example.com'}
@@ -59,6 +72,10 @@ function startTimer(){var s=600;resendBtn.disabled=true;resendBtn.textContent='�
  tick();resendTimer=setInterval(function(){s--;tick();if(s<=0){clearInterval(resendTimer);clearInterval(pollT);resendBtn.disabled=false}},1000)}
 function showVerify(d){
  setFormVisible(false);verifyBox.hidden=false;startTimer();
+ backBtn.hidden=purpose!=='reset';
+ if(purpose==='reset'){forgotHead.hidden=false;forgotStep.hidden=false;
+  forgotStep.textContent='ধাপ ২: কোডটি ব্যবহার করুন, তারপর নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) দিয়ে সেট করুন।';
+  pwLabel.textContent='নতুন পাসওয়ার্ড *';pwLabel.style.display='';pwWrap.style.display='';password.autocomplete='new-password'}
  if(purpose==='reset'&&channel.value==='whatsapp'){mainBtn.style.display='';mainBtn.textContent='WhatsApp পাঠিয়েছি — নতুন পাসওয়ার্ড সেট করুন'}
  if(channel.value==='whatsapp'&&d.code){waCode.hidden=false;waLink.hidden=false;emailCodeWrap.hidden=true;
   waCode.textContent=d.code;
@@ -87,9 +104,13 @@ async function submitMain(){
    else if(r.data.success){say('✅ '+(r.data.message||''),'ok');showVerify(r.data)}
    else say('⚠️ '+(r.data.message||'হয়নি'),'err')}
   else{ /* forgot */
+   var idv=identifier.value.trim();
+   if(channel.value==='email'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(idv)){say('⚠️ সঠিক ইমেইল দিন','err');mainBtn.disabled=false;mainBtn.textContent='Reset Code পাঠান';return}
+   if(channel.value==='whatsapp'&&!/^01[3-9]\d{8}$/.test(idv.replace(/[\s-]/g,''))){say('⚠️ সঠিক WhatsApp নম্বর দিন (01 দিয়ে শুরু, ১১ ডিজিট)','err');mainBtn.disabled=false;mainBtn.textContent='Reset Code পাঠান';return}
+   if(!verifyBox.hidden&&password.value.length<6){say('⚠️ নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন','err');mainBtn.disabled=false;mainBtn.textContent=channel.value==='whatsapp'?'WhatsApp পাঠিয়েছি — নতুন পাসওয়ার্ড সেট করুন':'Reset Code পাঠান';password.focus();return}
    if(channel.value==='whatsapp'&&!verifyBox.hidden){var r=await api('reset');
-    say(r.data.success?'✅ '+r.data.message:'⚠️ '+r.data.message,r.data.success?'ok':'err');
-    if(r.data.success)setMode('login')}
+    if(r.data.success){setMode('login');say('✅ '+r.data.message,'ok')}
+    else say('⚠️ '+r.data.message,'err')}
    else{var r=await api('forgot');
     if(r.data.captcha){showCaptcha();say('⚠️ Captcha পূরণ করুন','err')}
     else if(r.data.success){say('✅ '+(r.data.message||''),'ok');showVerify(r.data);
@@ -98,7 +119,10 @@ async function submitMain(){
  }catch(e){say('⚠️ নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন','err')}
  mainBtn.disabled=false;if(!(mode==='forgot'&&channel.value==='whatsapp'&&!verifyBox.hidden))mainBtn.textContent=mode==='login'?'লগইন করুন':mode==='register'?'অ্যাকাউন্ট তৈরি করুন':'Reset Code পাঠান'}
 async function verifyEmail(){
- if(purpose==='reset'){var r=await api('reset',{code:vcode.value.trim()});
+ if(purpose==='reset'){
+  if(vcode.value.trim().length<5){say('⚠️ ৫ অক্ষরের কোডটি দিন','err');vcode.focus();return}
+  if(password.value.length<6){say('⚠️ নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন','err');password.focus();return}
+  var r=await api('reset',{code:vcode.value.trim()});
   if(r.data.success){setMode('login');say('✅ '+r.data.message,'ok')}else say('⚠️ '+r.data.message,'err');return}
  var r=await api('verify-email',{code:vcode.value.trim()});
  if(r.data.success){setMode('login');say('✅ Account Creation Successful! প্রথমবার login করে নিন, তারপর হোমে যাবেন।','ok')}else say('⚠️ '+r.data.message,'err')}
