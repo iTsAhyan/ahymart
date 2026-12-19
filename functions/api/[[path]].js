@@ -37,9 +37,33 @@ export async function onRequest({request,env,params}){
     return Response.json({success:true,stored:!!env.ORDERS});
   }
   if(path==="track"){
-    const order=(url.searchParams.get("order")||"").trim();
+    const order=(url.searchParams.get("order")||"").trim().replace(/\s+/g,"");
     const phone=(url.searchParams.get("phone")||"").replace(/\D/g,"");
     if(!order||phone.length<11) return Response.json({success:false,message:"অর্ডার নম্বর ও মোবাইল নম্বর দিন"},{status:400});
+    // AhyMart's own orders live in D1 (order_number AHYMART-… / payment
+    // reference AHY-…); the supplier lookup below only knows supplier ids,
+    // so check D1 first or every real AhyMart order reads "not found".
+    try{
+      const KEY="sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk";
+      const upper=order.toUpperCase();
+      let rows=await db(env,"/orders?select=*&order_number=eq."+encodeURIComponent(upper)+"&limit=1",{},{key:KEY});
+      if(!rows.length) rows=await db(env,"/orders?select=*&payment_reference=eq."+encodeURIComponent(upper)+"&limit=1",{},{key:KEY});
+      if(!rows.length&&/^\d+$/.test(order)) rows=await db(env,"/orders?select=*&id=eq."+order+"&limit=1",{},{key:KEY});
+      const o=rows&&rows[0];
+      if(o){
+        const ophone=String(o.mobile||"").replace(/\D/g,"");
+        if(ophone&&!ophone.endsWith(phone.slice(-11))) return Response.json({success:false,message:"মোবাইল নম্বরটি এই অর্ডারের সঙ্গে মিলছে না"},{status:403});
+        let payment_status=o.payment_method==="advance"?"full advance":"delivery charge advance";
+        try{
+          const claims=o.payment_reference?await db(env,"/payment_claims?select=*&reference=eq."+encodeURIComponent(o.payment_reference)+"&limit=1",{},{key:KEY}):[];
+          const c=claims&&claims[0];
+          if(c) payment_status=c.status==="matched"||c.status==="approved"?"verified":c.status==="cancelled"?"cancelled":c.trxid?"verification pending":"payment due";
+        }catch(e){}
+        const items=Array.isArray(o.items)?o.items:[];
+        const paidFull=o.payment_method==="advance"&&payment_status==="verified";
+        return Response.json({success:true,data:{order_number:o.order_number||o.id,status:o.status||"pending",order_process:o.status||"pending",payment_status,cod_amount:paidFull?0:(o.total||0),total:o.total||0,created_at:o.created_at,items,courier:null,payment_reference:o.payment_reference||null}});
+      }
+    }catch(e){/* fall through to supplier lookup */}
     const r=await fetch(`${BASE}/orders?search=${encodeURIComponent(order)}`,{headers});
     const d=await r.json().catch(()=>({}));
     let items=d.data?.data||d.data||[];
