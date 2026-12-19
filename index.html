@@ -1082,7 +1082,7 @@ window.openAccountInline=function(e){if(e)e.preventDefault();window.closeMenu&&c
   document.getElementById('myMessages').innerHTML=(d.messages||[]).length?d.messages.map(function(m){
     return '<div class="review-item"><strong>'+esc(m.type)+'</strong><p>'+esc(m.message)+'</p>'+(m.reply?'<p>💬 Admin Reply: '+esc(m.reply)+'</p>':'<small>⏳ Reply অপেক্ষমাণ</small>')+'</div>'}).join(''):'<p class="history-empty">কোনো support মেসেজ নেই</p>';
   var oh=document.getElementById('orderHistory');
-  oh.innerHTML=(d.orders||[]).length?d.orders.map(function(o){return '<div class="review-item"><strong>'+esc(o.order_number)+'</strong> — '+esc(o.status)+'<p>৳'+esc(o.total)+' • '+esc(o.payment_reference||'')+'</p><small>'+new Date(o.created_at).toLocaleString()+'</small></div>'}).join(''):'<p class="history-empty">এখনো কোনো অর্ডার নেই</p>';
+  oh.innerHTML=(d.orders||[]).length?d.orders.map(function(o){var confirmed=(d.claims||[]).some(function(c){return c.reference===o.payment_reference});var label=o.status==='pending'?(confirmed?'⏳ Payment Verification চলছে':'💳 Payment বাকি — Confirm Payment করলে verification শুরু হবে'):esc(o.status);return '<div class="review-item"><strong>'+esc(o.order_number)+'</strong> — '+label+'<p>৳'+esc(o.total)+' • '+esc(o.payment_reference||'')+'</p><small>'+new Date(o.created_at).toLocaleString()+'</small></div>'}).join(''):'<p class="history-empty">এখনো কোনো অর্ডার নেই</p>';
  });};
 window.openNotifInline=function(e){if(e)e.preventDefault();
  if(!(window.__ahymartCustomUser&&window.__ahymartCustomUser())){location.href='login.html';return}
