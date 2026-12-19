@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env }) {
       return Response.json({ success: true, status: cur[0].status });
     const r = await fetch(`${SB}/rest/v1/payment_claims?reference=eq.${ref}`, {
       method: "PATCH", headers: { ...H, Prefer: "return=minimal" },
-      body: JSON.stringify({ provider, trxid, sender_phone: sender, whatsapp: b.whatsapp||sender }) });
+      body: JSON.stringify({ provider, trxid, sender_phone: sender, whatsapp: b.whatsapp||sender, created_at: new Date().toISOString() }) });
     if(r.ok&&b.whatsapp){try{await fetch("https://ahymart-whatsapp-bot.onrender.com/receipt",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({whatsapp:b.whatsapp,reference:ref,amount,verified:false})})}catch(e){}}
     return Response.json({ success: r.ok, status: "pending" }, { status: r.ok ? 200 : 500 });
   }
