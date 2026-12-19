@@ -428,7 +428,7 @@ renderGrid();
 renderCart();
 
 /* order tracking */
-const STATUS_BN={placed:"অর্ডার গৃহীত হয়েছে",processing:"প্যাক করা হচ্ছে",shipped:"কুরিয়ারে পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন ✅",returned:"ফেরত এসেছে",cancelled:"বাতিল হয়েছে",refunded:"টাকা ফেরত দেওয়া হয়েছে"};
+const STATUS_BN={pending:"অর্ডার গৃহীত হয়েছে — পেমেন্ট/প্রসেসিং চলছে",approved:"অর্ডার অনুমোদিত হয়েছে",placed:"অর্ডার গৃহীত হয়েছে",processing:"প্যাক করা হচ্ছে",shipped:"কুরিয়ারে পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন ✅",returned:"ফেরত এসেছে",cancelled:"বাতিল হয়েছে",refunded:"টাকা ফেরত দেওয়া হয়েছে"};
 /* track link: inline openTrackInline() */
 /* track close: inline closeOverlayInline() */
 async function handleTrackSubmit(e){

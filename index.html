@@ -31,7 +31,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261219call1">
+<link rel="stylesheet" href="style.css?v=20261219fix1">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery (delivery charge in advance), bKash, Nagad, Rocket","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546","https://www.youtube.com/@AhyMartBD"],"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"BD","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":7,"returnMethod":"https://schema.org/ReturnByMail","description":"Damaged or wrong product can be returned within 7 days of delivery. Contact AhyMart support to arrange the return."}}
 </script>
@@ -308,7 +308,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
     <h3>📦 অর্ডার ট্র্যাক করুন</h3>
     <form id="trackForm" novalidate onsubmit="event.preventDefault();return submitTrackInline(event)">
       <p class="modal-note">অর্ডার করার পর পাওয়া অর্ডার নম্বর আর অর্ডারের সময় দেওয়া মোবাইল নম্বর দিন।</p>
-      <label>অর্ডার নম্বর *<input id="trackOrder" type="text" inputmode="numeric" autocomplete="off" placeholder="যেমন: 10278123" required></label>
+      <label>অর্ডার নম্বর *<input id="trackOrder" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="যেমন: AHYMART-… বা AHY-…" required></label>
       <label>মোবাইল নম্বর *<input id="trackPhone" type="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required></label>
       <button type="submit" class="btn btn-primary btn-block">ট্র্যাক করুন</button>
       <div id="trackResult" style="margin-top:14px"></div>
@@ -1088,7 +1088,7 @@ window.endCallInline=function(e){window.__ahymartStop(e);window.__ahymartEndCall
 }catch(e){}})();
 </script>
 <script src="account.js?v=20261219d1phase2"></script>
-<script src="app.js?v=20261219d1phase2"></script>
+<script src="app.js?v=20261219fix1"></script>
 <script>
 /* Independent custom-account sync + review loader fallback.
    Runs AFTER account.js/app.js and does not depend on them: the custom

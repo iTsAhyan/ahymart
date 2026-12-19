@@ -21,10 +21,10 @@ table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{padding:7px;bor
 small{color:#778}.search{width:100%;max-width:420px}
 </style></head><body>
 <header><h2>🛍️ AhyMart Admin</h2><span id="who"></span>
-<button class="ghost" onclick="loadAll()">↻ Refresh</button><button class="ghost" onclick="logout()">Logout</button></header>
+<button class="ghost" id="refreshBtn" onclick="loadAll()" hidden>↻ Refresh</button><button class="ghost" id="logoutBtn" onclick="logout()" hidden>Logout</button></header>
 <main>
 <div class="card" id="loginBox"><h3>🔐 Admin Login</h3><p><small>Sudhu admin email diye login hobe.</small></p>
-<input id="email" type="email" value="ahyanarfinofficial@gmail.com" autocomplete="email" style="width:100%">
+<input id="email" type="email" value="ahyancreationsltd@gmail.com" autocomplete="email" style="width:100%">
 <input id="pass" type="password" placeholder="Password" autocomplete="current-password" style="width:100%">
 <button onclick="login()">Login</button> <span id="loginMsg"></span></div>
 
@@ -86,7 +86,8 @@ async function login(){var mail=email.value.trim().toLowerCase();
   if(ADMINS.indexOf(userMail)<0){loginMsg.textContent='⛔ Ei email admin na.';return}
   tok=d.token;localStorage.setItem('ahymart_admin_token',tok);show(userMail)}catch(e){loginMsg.textContent='⚠️ '+e.message}}
 function logout(){tok='';adminEmail='';localStorage.removeItem('ahymart_admin_token');localStorage.removeItem('ahymart_admin_email');location.reload()}
-function show(mail){adminEmail=mail;localStorage.setItem('ahymart_admin_email',mail);loginBox.hidden=true;panel.hidden=false;who.textContent=mail;loadAll()}
+function setAuthUI(on){refreshBtn.hidden=!on;logoutBtn.hidden=!on}
+function show(mail){adminEmail=mail;localStorage.setItem('ahymart_admin_email',mail);loginBox.hidden=true;panel.hidden=false;who.textContent=mail;setAuthUI(true);loadAll()}
 function payMethod(o){if(o.payment_method)return o.payment_method;var n=(o.note||'').toLowerCase();return n.indexOf('payment: advance')>=0?'advance':'cod'}
 function oStatus(o){return o.status||'pending'}
 function custKey(o){return (o.mobile||'').replace(/\D/g,'')||((o.note||'').match(/account: ([^ |]+)/)||[])[1]||o.customer||'?'}
@@ -98,7 +99,7 @@ async function loadAll(){
   renderAll();
  }catch(e){
   if(e.status===401||e.status===403){tok='';adminEmail='';localStorage.removeItem('ahymart_admin_token');localStorage.removeItem('ahymart_admin_email');
-   panel.hidden=true;loginBox.hidden=false;who.textContent='';loginMsg.textContent='⚠️ Session shesh, abar login koro.'}
+   panel.hidden=true;loginBox.hidden=false;who.textContent='';setAuthUI(false);loginMsg.textContent='⚠️ Session shesh, abar login koro.'}
   else who.textContent='⚠️ '+e.message;
  }
 }
@@ -198,5 +199,5 @@ async function broadcast(){if(!ntTitle.value.trim()){ntMsg.textContent='Title da
  try{await adminPost({action:'notify',title:ntTitle.value.trim(),body:ntBody.value.trim()});
  ntMsg.textContent='✅ Sob user-ke notification geche';ntTitle.value='';ntBody.value=''}catch(e){ntMsg.textContent='⚠️ '+e.message}}
 if(tok&&ADMINS.indexOf(adminEmail)>=0)show(adminEmail);
-else if(tok){loginBox.hidden=true;panel.hidden=false;who.textContent='Admin';loadAll()}
+else if(tok){loginBox.hidden=true;panel.hidden=false;who.textContent='Admin';setAuthUI(true);loadAll()}
 </script></body></html>
