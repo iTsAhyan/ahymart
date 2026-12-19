@@ -19,12 +19,26 @@ function resetLoggedOutUI(){
  if(window.renderReviewGate)try{renderReviewGate()}catch(e){}
 }
 window.__ahymartResetLoggedOutUI=resetLoggedOutUI;
-window.__ahymartSetCustom=function(token,user){try{if(token)localStorage.setItem(KEY,token);if(user)localStorage.setItem(UKEY,JSON.stringify(user))}catch(e){}
+window.__ahymartSetCustom=function(token,user,opts){
+ /* Thana may exist only in this device's cache (server column pending):
+    a /me response with thana:"" must not wipe the locally saved thana,
+    or checkout autofills the district but leaves thana unselected.
+    opts.thanaAuthoritative (explicit profile save) skips the rescue. */
+ if(user&&!user.thana&&!(opts&&opts.thanaAuthoritative)){
+  var savedThana="";
+  var prev=window.__ahymartCustomUser();
+  if(prev&&prev.id===user.id&&prev.thana&&(!user.district||!prev.district||prev.district===user.district))savedThana=prev.thana;
+  if(!savedThana){try{var raw=JSON.parse(localStorage.getItem("ahymart_profile_cache")||"null"),lp=raw&&raw.profile;
+   if(lp&&lp.thana&&user.district&&lp.district===user.district&&((lp.phone&&(lp.phone===user.phone||lp.phone===user.whatsapp))||(lp.name&&lp.name===user.name)))savedThana=lp.thana;}catch(e){}}
+  if(savedThana)user=Object.assign({},user,{thana:savedThana});
+ }
+ try{if(token)localStorage.setItem(KEY,token);if(user)localStorage.setItem(UKEY,JSON.stringify(user))}catch(e){}
  if(user){window.__ahymartUser={id:user.id,email:user.email||user.whatsapp||"",name:user.name};window.__ahymartProfile={id:user.id,name:user.name,phone:user.phone||user.whatsapp||"",district:user.district||"",thana:user.thana||"",address:user.address||"",email:user.email||"",whatsapp:user.whatsapp||""};
   const l=document.getElementById("accountLabel");if(l)l.textContent=(user.name||"প্রোফাইল").split(" ")[0];
   const g=document.getElementById("authGuest"),ub=document.getElementById("authUser");
   if(g)g.hidden=true;if(ub)ub.hidden=false;
-  if(window.renderReviewGate)try{renderReviewGate()}catch(e){}if(window.applyProfileToForm)try{applyProfileToForm()}catch(e){}if(window.applyProfileToCheckout)try{applyProfileToCheckout()}catch(e){}}};
+  if(window.renderReviewGate)try{renderReviewGate()}catch(e){}if(window.applyProfileToForm)try{applyProfileToForm()}catch(e){}if(window.applyProfileToCheckout)try{applyProfileToCheckout()}catch(e){}}
+ return user;};
 window.__ahymartClearCustom=function(){try{localStorage.removeItem(KEY);localStorage.removeItem(UKEY)}catch(e){}resetLoggedOutUI()};
 window.__ahymartApi=async function(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.__ahymartToken()},body:JSON.stringify(body||{})});
  const d=await r.json().catch(()=>({}));return{ok:r.ok,status:r.status,data:d}};

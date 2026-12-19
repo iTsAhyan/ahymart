@@ -62,7 +62,7 @@ a{color:#006aff}</style></head><body>
 <button type="button" class="btn-outline" id="logoutBtn">লগআউট করুন</button>
 </div>
 
-<script src="account.js?v=3"></script>
+<script src="account.js?v=4"></script>
 <script>
 (function(){
 "use strict";
@@ -158,7 +158,10 @@ $("editForm").addEventListener("submit",function(e){
   if(r.data&&r.data.success&&r.data.user){
    user=r.data.user;
    if(!user.thana&&payload.thana)user.thana=payload.thana;
-   window.__ahymartSetCustom(null,user);
+   /* Authoritative only when the user actually saw thana options, so an
+      intentional clear sticks but a not-yet-loaded select cannot wipe it. */
+   window.__ahymartSetCustom(null,user,{thanaAuthoritative:!!payload.thana||(districtsLoaded&&tsel.options.length>1)});
+   user=window.__ahymartCustomUser()||user;
    paintView(user);
    $("editForm").hidden=true;$("view").hidden=false;
    showMsg("✅ প্রোফাইল সেভ হয়েছে! অর্ডারের সময় তথ্য অটো বসে যাবে।",true);
@@ -207,7 +210,10 @@ fetch("/api/auth?action=me",{headers:{Authorization:"Bearer "+window.__ahymartTo
  .then(function(r){return r.json().catch(function(){return{}}).then(function(d){return{status:r.status,data:d}})})
  .then(function(res){
   if(res.data&&res.data.success&&res.data.user){
-   user=res.data.user;window.__ahymartSetCustom(null,user);
+   /* SetCustom rescues a locally saved thana the server does not have
+      yet; paint from the merged cache, not the raw /me response. */
+   window.__ahymartSetCustom(null,res.data.user);
+   user=window.__ahymartCustomUser()||res.data.user;
    paintView(user);if($("editForm").hidden)fillForm(user);
   }else if(res.status===401||res.status===403){
    window.__ahymartClearCustom();location.href="login.html";

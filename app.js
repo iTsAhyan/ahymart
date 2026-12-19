@@ -325,8 +325,13 @@ if($("#copyBtn"))$("#copyBtn").onclick = async () => {
   toast(await copyOrder() ? "📋 অর্ডার মেসেজ কপি হয়েছে!" : "কপি করা যায়নি, আবার চেষ্টা করুন");
 };
 const thanaCache={};
+function normPlace(s){return String(s==null?"":s).replace(/[\u200c\u200d]/g,"").replace(/\s+/g," ").trim().toLowerCase();}
 async function loadThanas(districtId,sel,selectedThana){
   if(!sel)return;
+  /* Latest call wins: autofill can fire several times (page load, /me,
+     checkout open); a slower earlier load must not reset the selection
+     or append duplicate options after a later one. */
+  const seq=(sel._thanaSeq=(sel._thanaSeq||0)+1);
   sel.innerHTML='<option value="">'+(districtId?'থানা / উপজেলা বেছে নিন':'আগে জেলা বেছে নিন')+'</option>';
   if(!districtId)return;
   try{
@@ -335,10 +340,11 @@ async function loadThanas(districtId,sel,selectedThana){
       const r=await fetch("/api/thanas/"+districtId); const d=await r.json();
       list=thanaCache[districtId]=d.data||[];
     }
-    list.forEach(x=>{const o=document.createElement("option");o.value=x.id;o.dataset.name=x.name||"";o.textContent=x.bn_name||x.name;sel.appendChild(o);});
+    if(seq!==sel._thanaSeq)return;
+    list.forEach(x=>{const o=document.createElement("option");o.value=x.id;o.dataset.name=x.name||"";o.dataset.bn=x.bn_name||"";o.textContent=x.bn_name||x.name;sel.appendChild(o);});
     if(selectedThana){
-      const want=String(selectedThana).trim();
-      const opt=[...sel.options].find(o=>o.value===want||o.textContent.trim()===want||o.dataset.name===want);
+      const want=String(selectedThana).trim(),nw=normPlace(want);
+      const opt=[...sel.options].find(o=>o.value===want||normPlace(o.textContent)===nw||normPlace(o.dataset.name)===nw||normPlace(o.dataset.bn)===nw);
       if(opt)sel.value=opt.value;
     }
   }catch(err){}
@@ -855,14 +861,28 @@ function applyProfileToCheckout(){
   if(p.name)$("#coName").value=p.name;
   if(p.phone)$("#coMobile").value=p.phone;
   if(p.address)$("#coAddress").value=p.address;
-  if(p.district){
-    const sel=$("#coDistrict");
-    const opt=[...sel.options].find(o=>o.textContent.trim()===String(p.district).trim()||o.dataset.name===String(p.district).trim());
+  /* Saved thana can live in the custom-account cache or the legacy
+     profile cache even when this profile copy has thana:"" (server
+     column pending) — check every local source for the same district. */
+  const cu=window.__ahymartCustomUser?window.__ahymartCustomUser():null;
+  const district=p.district||(cu&&cu.district)||"";
+  let savedThana=p.thana||"";
+  if(!savedThana&&cu&&cu.thana&&(!cu.district||normPlace(cu.district)===normPlace(district)))savedThana=cu.thana;
+  if(!savedThana){try{const raw=JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY)||"null"),lp=raw&&raw.profile;
+    if(lp&&lp.thana&&district&&normPlace(lp.district)===normPlace(district))savedThana=lp.thana;}catch(e){}}
+  if(district){
+    const sel=$("#coDistrict"),tsel=$("#coThana");
+    const nd=normPlace(district);
+    const opt=[...sel.options].find(o=>o.value===String(district).trim()||normPlace(o.textContent)===nd||normPlace(o.dataset.name)===nd);
     if(opt){
+      /* Re-applying autofill must not clear a thana already selected
+         for this same district. */
+      if(!savedThana&&sel.value===opt.value&&tsel.selectedIndex>0&&tsel.options[tsel.selectedIndex].value)
+        savedThana=tsel.options[tsel.selectedIndex].textContent.trim();
       sel.value=opt.value;
       /* Thana options load async for this district; select the saved
          thana once they arrive so order autofill is complete. */
-      loadThanas(opt.value,$("#coThana"),p.thana||"");
+      loadThanas(opt.value,tsel,savedThana);
     }
   }
 }
