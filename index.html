@@ -1114,7 +1114,7 @@ window.openAccountInline=function(e){if(e)e.preventDefault();window.closeMenu&&c
  });};
 window.openNotifInline=function(e){if(e)e.preventDefault();
  if(!(window.__ahymartCustomUser&&window.__ahymartCustomUser())){location.href='login.html';return}
- window.openAccountInline();window.__ahymartApi('/api/auth?action=notify-read');
+ window.openAccountInline();setTimeout(function(){var n=document.getElementById('notifList');if(n)n.scrollIntoView({behavior:'smooth'})},300);window.__ahymartApi('/api/auth?action=notify-read');
  var b=document.getElementById('notifCount');if(b)b.hidden=true;};
 document.addEventListener('DOMContentLoaded',function(){
  var lo=document.getElementById('authLogout');if(lo)lo.addEventListener('click',function(){
