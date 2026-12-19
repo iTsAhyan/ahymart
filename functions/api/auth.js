@@ -108,17 +108,49 @@ export async function onRequest({request,env}){
     catch(e){if(!/thana/i.test(e.message||""))throw e;thanaSaved=false;const row2={...row};delete row2.thana;r=await db(env,"/ahymart_users?id=eq."+u.id,{method:"PATCH",body:JSON.stringify(row2)})}
     const saved=pub(r&&r[0]);if(saved&&!thanaSaved)saved.thana=row.thana;
     return J({success:true,user:saved,thana_saved:thanaSaved})}
-  if(action==="dashboard"){
+  if(action==="dashboard"||action==="cancel-order"){
     const u=await sessionUser(env,request);if(!u)return J({success:false},401);
     const ident=[u.email,u.whatsapp,u.phone].filter(Boolean);
-    let orders=[];try{orders=await db(env,"/orders?select=*&order=created_at.desc&limit=500")}catch(e){}
-    orders=(orders||[]).filter(o=>{const n=(o.note||"");return ident.some(x=>x&&(o.mobile===x||n.includes("account: "+x)))});
+    let allOrders=[];try{allOrders=await db(env,"/orders?select=*&order=created_at.desc&limit=500")}catch(e){}
+    const orders=(allOrders||[]).filter(o=>{const n=(o.note||"");return ident.some(x=>x&&(o.mobile===x||n.includes("account: "+x)))});
+    if(action==="cancel-order"){
+      /* Only own, still-pending orders. Cancelling also cancels the pending
+         payment claim so the verification block clears and a late SMS can
+         no longer match it. A matched/approved claim is never touched. */
+      const wantNum=String(b.order_number||""),wantId=b.id!=null?String(b.id):"";
+      const o=orders.find(x=>(wantNum&&String(x.order_number)===wantNum)||(wantId&&String(x.id)===wantId));
+      if(!o)return J({success:false,message:"অর্ডারটি পাওয়া যায়নি"},404);
+      if(!["pending","pending_payment"].includes(o.status))
+        return J({success:false,message:"এই অর্ডারটি আর বাতিল করা যাবে না (অবস্থা: "+o.status+")"},409);
+      if(o.payment_reference){
+        const cs=await db(env,"/payment_claims?reference=eq."+encodeURIComponent(o.payment_reference)+"&select=status&limit=1").catch(()=>[]);
+        if(cs&&cs[0]&&(cs[0].status==="matched"||cs[0].status==="approved"))
+          return J({success:false,message:"পেমেন্ট ইতিমধ্যে verified হয়েছে, এই অর্ডার বাতিল করা যাবে না। সমস্যা হলে Support-এ যোগাযোগ করুন।"},409);
+      }
+      await db(env,"/orders?id=eq."+o.id,{method:"PATCH",body:JSON.stringify({status:"cancelled"})});
+      if(o.payment_reference)
+        await db(env,"/payment_claims?reference=eq."+encodeURIComponent(o.payment_reference)+"&status=eq.pending",
+          {method:"PATCH",body:JSON.stringify({status:"cancelled"})}).catch(()=>{});
+      return J({success:true,message:"অর্ডারটি বাতিল হয়েছে। এখন নতুন অর্ডার করতে পারবেন।",order_number:o.order_number})}
     let claims=[];try{claims=await db(env,"/payment_claims?select=*&order=created_at.desc&limit=200")}catch(e){}
     const refs=new Set(orders.map(o=>o.payment_reference).filter(Boolean));
+    /* trxid filter: verification starts only after Confirm Payment, so a
+       pending claim without TrxID is "payment বাকি", not verification. */
     claims=(claims||[]).filter(c=>(refs.has(c.reference)||ident.includes(c.mobile)||ident.includes(c.whatsapp))&&c.trxid);
+    /* Server-side pending verification: survives logout/login and blocks a
+       new order until matched/approved or the order is cancelled. */
+    const byRef={};orders.forEach(o=>{if(o.payment_reference)byRef[o.payment_reference]=o});
+    const pendClaim=claims.find(c=>c.status==="pending"&&!(byRef[c.reference]&&byRef[c.reference].status==="cancelled"));
+    let pendingVerification=null;
+    if(pendClaim){const o=byRef[pendClaim.reference]||{};
+      const items=Array.isArray(o.items)?o.items:[];
+      const first=items[0]&&items[0].name?String(items[0].name):"";
+      pendingVerification={reference:pendClaim.reference,order_number:o.order_number||pendClaim.order_number||"",
+        product_name:first?(items.length>1?first+" সহ আরও "+(items.length-1)+"টি পণ্য":first):"পূর্বের অর্ডার",
+        amount:pendClaim.amount,since:pendClaim.created_at}}
     let notifs=[];try{notifs=await db(env,`/notifications?or=(user_id.eq.${u.id},user_id.is.null)&order=created_at.desc&limit=50`)}catch(e){}
     let msgs=[];try{msgs=await db(env,"/support_messages?user_id=eq."+u.id+"&order=created_at.desc&limit=50")}catch(e){}
-    return J({success:true,user:pub(u),orders,claims,notifications:notifs||[],messages:msgs||[],
+    return J({success:true,user:pub(u),orders,claims,pending_verification:pendingVerification,notifications:notifs||[],messages:msgs||[],
       stats:{total:orders.length,cancelled:orders.filter(o=>o.status==="cancelled").length,received:orders.filter(o=>o.status==="delivered").length}})}
   if(action==="notify-read"){const u=await sessionUser(env,request);if(!u)return J({success:false},401);
     await db(env,"/notifications?user_id=eq."+u.id,{method:"PATCH",body:JSON.stringify({is_read:true})}).catch(()=>{});return J({success:true})}
