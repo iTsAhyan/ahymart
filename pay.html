@@ -1,19 +1,39 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AhyMart Payment — epay.ahymart.com</title>
-<style>body{font-family:system-ui,sans-serif;background:#0a1f44;color:#14213d;margin:0;padding:18px}
-.card{background:#fff;border-radius:18px;padding:22px;max-width:480px;margin:24px auto;box-shadow:0 10px 30px #0005}
-h1{color:#0a1f44;font-size:1.4rem}.num{font-size:1.5rem;font-weight:800;letter-spacing:1px}
-button{background:#ff7a00;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;width:100%;margin:8px 0}
-button.ghost{background:#eef1f6;color:#14213d;width:auto;padding:5px 12px}
-input,select{padding:11px;border:1px solid #ccd;border-radius:10px;width:100%;box-sizing:border-box;margin:6px 0}
-.ref{background:#fff4e8;border:1.5px dashed #ff7a00;border-radius:12px;padding:12px;text-align:center;font-size:1.2rem;font-weight:800}
-small{color:#555;line-height:1.6}body{font-size:17px;line-height:1.6}.card{border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}button{border-radius:12px}</style></head>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(900px 500px at 50% -10%,#1d4e9e,#0a1f44 60%);color:#14213d;margin:0;padding:16px;font-size:17px;line-height:1.65}
+.card{background:#fff;border-radius:24px;padding:24px 20px;max-width:500px;margin:18px auto;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+h1{color:#0a1f44;font-size:1.55rem;margin:0 0 4px;text-align:center}
+.sub{text-align:center;color:#445;margin:0 0 16px;font-size:1rem}
+@keyframes shine{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,122,0,.45)}50%{box-shadow:0 0 0 10px rgba(255,122,0,0)}}
+.numbox{background:linear-gradient(120deg,#ff7a00,#ffb347,#ff5e62,#ff7a00);background-size:300% 300%;animation:shine 6s ease infinite,glow 2.4s ease-in-out infinite;border-radius:18px;padding:16px 14px;text-align:center;color:#fff;margin:14px 0}
+.numbox .lbl{font-size:.95rem;font-weight:700;opacity:.95}
+.num{font-size:2rem;font-weight:900;letter-spacing:2px;margin:4px 0 10px;text-shadow:0 2px 8px rgba(0,0,0,.25);word-break:break-all}
+.copybtn{background:#fff;color:#e65100;border:0;border-radius:999px;padding:10px 26px;font-size:1.05rem;font-weight:800;cursor:pointer;width:auto;margin:0;box-shadow:0 4px 14px rgba(0,0,0,.2);transition:transform .15s}
+.copybtn:active{transform:scale(.95)}
+.ref{background:#fff4e8;border:2px dashed #ff7a00;border-radius:16px;padding:14px;text-align:center;font-size:1.25rem;font-weight:800;margin:14px 0}
+.ref .warn{display:block;font-size:.92rem;color:#b35400;font-weight:700;margin-bottom:4px}
+.ref .copybtn{background:#ff7a00;color:#fff;margin-top:10px}
+.video{border-radius:16px;overflow:hidden;margin:16px 0;background:#000;aspect-ratio:16/9;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.video iframe{width:100%;height:100%;border:0;display:block}
+.videolbl{font-weight:800;color:#0a1f44;margin:18px 0 6px;font-size:1.05rem}
+button{background:#ff7a00;color:#fff;border:0;border-radius:12px;padding:13px 16px;font-weight:800;font-size:1.05rem;cursor:pointer;width:100%;margin:8px 0}
+button.ghost{background:#eef1f6;color:#14213d}
+input,select{padding:12px;border:1.5px solid #ccd;border-radius:12px;width:100%;margin:6px 0 12px;font-size:1rem}
+label{font-weight:700;color:#223}
+#amountText{font-size:1.2rem;text-align:center}#typeText{background:#eef4ff;border-radius:12px;padding:10px 12px}
+small{color:#555;line-height:1.6}
+@media(max-width:420px){.num{font-size:1.65rem;letter-spacing:1px}.card{padding:20px 14px}}
+</style></head>
 <body><div class="card">
 <h1>🛍️ AhyMart Payment</h1>
-<p>বিকাশ / নগদ / রকেট — তিনটাতেই একই নম্বর:</p>
-<p class="num">01821530064 <button class="ghost" onclick="copy('01821530064')">কপি</button></p>
-<div class="ref">রেফারেন্স: <span id="refText">—</span> <button class="ghost" onclick="copy(ref)">কপি</button></div>
+<p class="sub">বিকাশ / নগদ / রকেট — তিনটাতেই একই নম্বরে Send Money করুন</p>
+<div class="numbox"><div class="lbl">📱 পেমেন্ট নম্বর (গুরুত্বপূর্ণ)</div><div class="num">01821530064</div><button class="copybtn" onclick="copy('01821530064',this)">📋 নম্বর কপি করুন</button></div>
+<div class="ref"><span class="warn">⚠️ Send Money-র রেফারেন্সে এই কোডটাই বসাবেন</span>রেফারেন্স: <span id="refText">—</span><br><button class="copybtn" onclick="copy(ref,this)">📋 রেফারেন্স কপি করুন</button></div>
+<!-- VIDEO: set data-video-id to the YouTube video ID; modestbranding/rel hide YouTube branding as far as YouTube allows -->
+<div id="videoWrap" style="display:none"><p class="videolbl">🎬 কিভাবে পেমেন্ট করবেন — ভিডিও গাইড</p><div class="video"><iframe id="ytFrame" data-video-id="" title="AhyMart payment guide" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>
 <p id="amountText"></p>
 <p id="typeText"></p>
 <small>Send Money করার সময় রেফারেন্সে উপরের কোডটি বসাবেন। টাকা পাঠানোর পর সব ঘর পূরণ করে TrxID বসিয়ে জমা দিন।</small>
@@ -37,7 +57,8 @@ refInput.value=ref; amountInput.value=amount; refText.textContent=ref||'—';
 if(amount)amountText.innerHTML='অগ্রিম দিতে হবে: <strong>৳'+amount+'</strong>';
 typeText.innerHTML=type==='full'?'📱 <strong>ফুল অগ্রিম:</strong> পুরো টাকা (পণ্যের দাম + ডেলিভারি চার্জ)। ডেলিভারির সময় আর টাকা দিতে হবে না।':'🚚 <strong>ক্যাশ অন ডেলিভারি:</strong> শুধু ডেলিভারি চার্জ অগ্রিম। পণ্যের দাম ডেলিভারির সময় দেবেন।';
 amountType.onchange=function(){type=amountType.value;typeText.innerHTML=type==='full'?'📱 <strong>ফুল অগ্রিম:</strong> পুরো টাকা (পণ্যের দাম + ডেলিভারি চার্জ)।':'🚚 <strong>ক্যাশ অন ডেলিভারি:</strong> শুধু ডেলিভারি চার্জ অগ্রিম, পণ্যের দাম ডেলিভারির সময়।'};
-function copy(t){navigator.clipboard&&navigator.clipboard.writeText(t);msg.textContent='📋 কপি হয়েছে: '+t}
+function copy(t,btn){if(!t)return;if(navigator.clipboard)navigator.clipboard.writeText(t);msg.textContent='✅ কপি হয়েছে: '+t;if(btn){var o=btn.textContent;btn.textContent='✅ কপি হয়েছে';setTimeout(function(){btn.textContent=o},1800)}}
+(function(){var f=document.getElementById('ytFrame'),id=f&&f.dataset.videoId;if(id){f.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0&modestbranding=1&playsinline=1';document.getElementById('videoWrap').style.display='block'}})();
 function bad(el,t){msg.textContent='⚠️ '+t;el.style.borderColor='#d00';el.focus();return false}
 [refInput,amountInput,amountType,provider,trxid,sender].forEach(function(el){el.addEventListener('input',function(){el.style.borderColor=''})});
 async function submitClaim(){
