@@ -1,51 +1,40 @@
-// GET /api/admin-guard — verifies caller is the AhyMart admin.
-// Only from ahyan.ahymart.com (Origin/Referer) with a valid Supabase JWT
-// whose email is allowlisted. Admin data itself is protected by Supabase
-// RLS; this is a second gate the admin page can check before loading data.
-import { db, hasD1 } from "./_db.js";
-const SB = "https://fungoqxjvmcpfqokqgaa.supabase.co"; // legacy Supabase Auth fallback
-const ADMIN_EMAILS = ["ahyanarfinofficial@gmail.com", "ahyancreationsltd@gmail.com"];
+// Admin auth: custom-auth session token (ahymart_sessions in D1) whose
+// ahymart_users email is allowlisted. Used by /api/admin and the
+// GET /api/admin-guard check. No Supabase Auth anymore.
+import { db } from "./_db.js";
+export const ADMIN_EMAILS = ["ahyanarfinofficial@gmail.com", "ahyancreationsltd@gmail.com"];
+const ADMIN_HOSTS = ["ahyan.ahymart.com", "ahymart.com", "www.ahymart.com"];
 function hostOf(value) {
   try { return value ? new URL(value).hostname : ""; } catch { return ""; }
 }
-export async function onRequestGet({ request, env }) {
+export async function requireAdmin(request, env) {
   const originHost = hostOf(request.headers.get("Origin"));
   const refererHost = hostOf(request.headers.get("Referer") || request.headers.get("Referrer"));
-  const pageHost = new URL(request.url).hostname;
-  if (pageHost !== "ahyan.ahymart.com" ||
-      (originHost && originHost !== "ahyan.ahymart.com") ||
-      (refererHost && refererHost !== "ahyan.ahymart.com")) {
-    return Response.json({ success: false, error: "forbidden" }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  }
+  if ((originHost && !ADMIN_HOSTS.includes(originHost)) ||
+      (refererHost && !ADMIN_HOSTS.includes(refererHost)))
+    return { ok: false, status: 403, error: "forbidden" };
   const auth = request.headers.get("Authorization") || "";
-  if (!auth.startsWith("Bearer ")) {
-    return Response.json({ success: false, error: "unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
+  if (!auth.startsWith("Bearer ")) return { ok: false, status: 401, error: "unauthorized" };
+  try {
+    const token = auth.slice(7).trim();
+    const sess = await db(env, "/ahymart_sessions?token=eq." + encodeURIComponent(token) + "&limit=1");
+    if (!sess || !sess[0] || new Date(sess[0].expires_at) < new Date())
+      return { ok: false, status: 401, error: "unauthorized" };
+    const users = await db(env, "/ahymart_users?id=eq." + encodeURIComponent(sess[0].user_id) + "&limit=1");
+    const email = users && users[0] && (users[0].email || "").toLowerCase();
+    if (!email) return { ok: false, status: 401, error: "unauthorized" };
+    if (!ADMIN_EMAILS.includes(email)) return { ok: false, status: 403, error: "forbidden" };
+    return { ok: true, email, user: users[0] };
+  } catch (e) {
+    return { ok: false, status: 500, error: e.message };
   }
-  // D1 path: custom-auth session token (ahymart_sessions) for an admin email.
-  if (hasD1(env)) {
-    try {
-      const token = auth.slice(7).trim();
-      const sess = await db(env, "/ahymart_sessions?token=eq." + encodeURIComponent(token) + "&limit=1");
-      if (sess && sess[0] && new Date(sess[0].expires_at) > new Date()) {
-        const users = await db(env, "/ahymart_users?id=eq." + encodeURIComponent(sess[0].user_id) + "&limit=1");
-        const email = users && users[0] && (users[0].email || "").toLowerCase();
-        if (email && ADMIN_EMAILS.includes(email))
-          return Response.json({ success: true, email }, { headers: { "Cache-Control": "no-store" } });
-        if (email)
-          return Response.json({ success: false, error: "forbidden" }, { status: 403, headers: { "Cache-Control": "no-store" } });
-      }
-    } catch { /* fall through to Supabase JWT check */ }
-  }
-  if (!env.SUPABASE_SERVICE_ROLE_KEY) {
-    return Response.json({ success: false, error: "unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
-  }
-  const r = await fetch(`${SB}/auth/v1/user`, {
-    headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: auth },
-  });
-  if (!r.ok) return Response.json({ success: false, error: "unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
-  const user = await r.json().catch(() => ({}));
-  if (!ADMIN_EMAILS.includes((user.email || "").toLowerCase())) {
+}
+export async function onRequestGet({ request, env }) {
+  const pageHost = new URL(request.url).hostname;
+  if (pageHost !== "ahyan.ahymart.com" && !ADMIN_HOSTS.includes(pageHost))
     return Response.json({ success: false, error: "forbidden" }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  }
-  return Response.json({ success: true, email: user.email }, { headers: { "Cache-Control": "no-store" } });
+  const admin = await requireAdmin(request, env);
+  if (!admin.ok)
+    return Response.json({ success: false, error: admin.error }, { status: admin.status, headers: { "Cache-Control": "no-store" } });
+  return Response.json({ success: true, email: admin.email }, { headers: { "Cache-Control": "no-store" } });
 }
