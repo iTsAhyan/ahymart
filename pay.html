@@ -8,7 +8,7 @@ button{background:#ff7a00;color:#fff;border:0;border-radius:10px;padding:11px 16
 button.ghost{background:#eef1f6;color:#14213d;width:auto;padding:5px 12px}
 input,select{padding:11px;border:1px solid #ccd;border-radius:10px;width:100%;box-sizing:border-box;margin:6px 0}
 .ref{background:#fff4e8;border:1.5px dashed #ff7a00;border-radius:12px;padding:12px;text-align:center;font-size:1.2rem;font-weight:800}
-small{color:#555;line-height:1.6}</style></head>
+small{color:#555;line-height:1.6}body{font-size:17px;line-height:1.6}.card{border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}button{border-radius:12px}</style></head>
 <body><div class="card">
 <h1>🛍️ AhyMart Payment</h1>
 <p>বিকাশ / নগদ / রকেট — তিনটাতেই একই নম্বর:</p>
@@ -57,7 +57,7 @@ async function submitClaim(){
  var wa=whatsapp.value.replace(/[\s-]/g,'').replace(/^\+?880/,'0');if(!/^01[3-9]\d{8}$/.test(wa))return bad(whatsapp,'সঠিক WhatsApp নম্বর দিন');localStorage.setItem('ahymart_whatsapp',wa);var row={reference:ref,provider:provider.value,amount:+amountInput.value,amount_type:amountType.value,trxid:tx,sender_phone:sn,whatsapp:wa};
  var r=await fetch('/api/payment-claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(row)});
  var d=await r.json().catch(function(){return{}});
- if(d.success){document.querySelector('.card').innerHTML='<div style="text-align:center;padding:26px 6px"><div style="width:84px;height:84px;margin:10px auto;border-radius:50%;border:8px solid #ffe3c7;border-top-color:#ff7a00;animation:sp 1s linear infinite"></div><style>@keyframes sp{to{transform:rotate(360deg)}}</style><h1>✅ আপনার order submit হয়েছে</h1><p>পেমেন্ট চেক করা হচ্ছে...</p></div>';
+ if(d.success){document.querySelector('.card').innerHTML='<div style="text-align:center;padding:26px 6px"><div style="width:84px;height:84px;margin:10px auto;border-radius:50%;border:8px solid #ffe3c7;border-top-color:#ff7a00;animation:sp 1s linear infinite"></div><style>@keyframes sp{to{transform:rotate(360deg)}}body{font-size:17px;line-height:1.6}.card{border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}button{border-radius:12px}</style><h1>✅ আপনার order submit হয়েছে</h1><p>পেমেন্ট চেক করা হচ্ছে...</p></div>';
   setTimeout(function(){location.href='https://ahymart.com/payment-verify.html?ref='+encodeURIComponent(ref)},2200);return}
  msg.textContent='⚠️ '+(d.message||'জমা হয়নি — সব ঘর ঠিকমতো পূরণ করে আবার দেখুন।');
 }
