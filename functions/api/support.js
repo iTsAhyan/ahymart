@@ -5,6 +5,9 @@ async function db(env,path,init={}){const k=env.SUPABASE_SERVICE_ROLE_KEY;if(!k)
 const TYPES=["Products Issues","Payment Issues","Suggestions","Complain","Error or Bugs"];
 export async function onRequest({request,env}){
  try{
+  const t0=(request.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
+  let uid=null;if(t0){const s=await db(env,"/ahymart_sessions?token=eq."+encodeURIComponent(t0)+"&limit=1");if(s&&s[0])uid=s[0].user_id}
+  if(request.method==="GET"){if(!uid)return Response.json({success:false},{status:401});const rows=await db(env,"/support_messages?user_id=eq."+uid+"&order=created_at.desc");return Response.json({success:true,messages:rows})}
   if(request.method!=="POST")return Response.json({success:false},{status:405});
   const b=await request.json().catch(()=>({}));
   if(!b.name||!b.number||!b.whatsapp||!TYPES.includes(b.type)||!b.message||String(b.message).trim().length<3)
