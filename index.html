@@ -1095,7 +1095,8 @@ setTimeout(loadFromHash,400);
 <script>setInterval(function(){fetch('https://ahymart-whatsapp-bot.onrender.com/',{mode:'no-cors'}).catch(function(){})},10000);</script>
 <script id="hashProductOpener">function hp(){if(location.hash==='#track'){if(window.openTrackInline)window.openTrackInline();return;}var m=location.hash.match(/^#product-(\d+)$/);if(m&&window.openProduct)window.openProduct(+m[1])}window.addEventListener("load",function(){setTimeout(hp,300);setTimeout(hp,1200)});window.addEventListener("hashchange",hp);</script><script>
 window.openAccountInline=function(e){if(e)e.preventDefault();window.closeMenu&&closeMenu();
- if(!(window.__ahymartCustomUser&&window.__ahymartCustomUser())){location.href='login.html';return}
+ if(!(window.__ahymartCustomUser&&window.__ahymartCustomUser()&&window.__ahymartToken&&window.__ahymartToken())){location.href='login.html';return}
+ location.href='profile.html';return;
  document.querySelectorAll('.overlay').forEach(function(o){o.hidden=true});
  var g=document.getElementById('authGuest'),u=document.getElementById('authUser');if(g)g.hidden=true;if(u)u.hidden=false;
  var o=document.getElementById('authOverlay');o.hidden=false;document.body.style.overflow='hidden';

@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>আমার প্রোফাইল — AhyMart</title><link rel="icon" href="assets/logo.jpg">
+<meta name="robots" content="noindex">
+<style>body{font-family:system-ui,'Hind Siliguri',sans-serif;background:#0a1f44;color:#14213d;margin:0;padding:16px}
+.card{background:#fff;border-radius:18px;padding:22px;max-width:560px;margin:20px auto;box-shadow:0 10px 30px #0005}
+h1{color:#0a1f44;margin:6px 0}h2{color:#0a1f44;font-size:1.1rem;margin:22px 0 8px}
+label{display:block;margin:12px 0 4px;font-weight:600}
+input,select,textarea{padding:11px;border:1px solid #ccd;border-radius:10px;width:100%;box-sizing:border-box;font:inherit;background:#fff}
+input[readonly]{background:#f2f4f8;color:#555}
+button{background:#ff7a00;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;width:100%;margin:12px 0;font:inherit}
+button:disabled{opacity:.6;cursor:wait}
+.btn-outline{background:#fff;color:#ff7a00;border:2px solid #ff7a00}
+.view{text-align:center;padding:6px}.avatar{font-size:54px;line-height:1.2}
+.info{white-space:pre-line;line-height:1.8;margin:6px 0 12px}
+.msg{line-height:1.6;border-radius:10px;padding:10px 12px;display:none}
+.msg.ok{display:block;background:#e8f8ee;color:#137333}
+.msg.err{display:block;background:#fdecea;color:#d92d20}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid #ffd9b3;border-top-color:#ff7a00;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}@keyframes s{to{transform:rotate(360deg)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:#f2f6ff;border-radius:12px;padding:10px 4px}
+.stats b{display:block;font-size:1.25rem;color:#0a1f44}
+.order{border:1px solid #e3e8f2;border-radius:12px;padding:12px;margin:10px 0;line-height:1.6}
+.order small{color:#667}
+.empty{color:#667;text-align:center;padding:14px}
+a{color:#006aff}</style></head><body>
+<div class="card">
+<p><a href="index.html">← AhyMart হোম</a></p>
+<h1>👤 আমার প্রোফাইল</h1>
+<p id="msg" class="msg" role="status"></p>
+
+<div id="view" class="view">
+ <div class="avatar">👤</div>
+ <h2 id="pvName" style="margin:4px 0"></h2>
+ <p id="pvInfo" class="info">লোড হচ্ছে…</p>
+ <button type="button" id="editBtn">✏️ Edit Profile</button>
+</div>
+
+<form id="editForm" hidden novalidate>
+ <label>নাম *<input id="fName" type="text" placeholder="আপনার নাম" autocomplete="name"></label>
+ <label id="idLabel">ইমেইল<input id="fId" type="text" readonly></label>
+ <label>মোবাইল নম্বর<input id="fPhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel"></label>
+ <label>জেলা<select id="fDistrict"><option value="">জেলা বেছে নিন</option></select></label>
+ <label>থানা / উপজেলা<select id="fThana"><option value="">আগে জেলা বেছে নিন</option></select></label>
+ <label>সম্পূর্ণ ঠিকানা<textarea id="fAddress" rows="2" placeholder="বাসা/হোল্ডিং, রোড, এলাকা" autocomplete="street-address"></textarea></label>
+ <button type="submit" id="saveBtn">💾 প্রোফাইল সেভ করুন</button>
+ <button type="button" class="btn-outline" id="cancelBtn">বাতিল</button>
+</form>
+
+<h2>📊 আমার হিসাব</h2>
+<div class="stats">
+ <div><b id="stTotal">–</b>মোট অর্ডার</div>
+ <div><b id="stReceived">–</b>ডেলিভারি পেয়েছেন</div>
+ <div><b id="stCancelled">–</b>বাতিল</div>
+</div>
+<p id="payState" class="info" style="text-align:center"></p>
+
+<h2>📦 আমার অর্ডার হিস্ট্রি</h2>
+<div id="orders"><p class="empty">লোড হচ্ছে…</p></div>
+
+<button type="button" class="btn-outline" onclick="location.href='index.html#track'">📦 অর্ডার ট্র্যাক করুন</button>
+<button type="button" class="btn-outline" onclick="location.href='support.html'">🛟 Support</button>
+<button type="button" class="btn-outline" id="logoutBtn">লগআউট করুন</button>
+</div>
+
+<script src="account.js?v=3"></script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var msg=$("msg");
+function showMsg(text,ok){msg.textContent=text;msg.className="msg "+(ok?"ok":"err");msg.scrollIntoView({behavior:"smooth",block:"center"})}
+function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+if(!window.__ahymartToken()||!window.__ahymartCustomUser()){location.href="login.html";return}
+var user=window.__ahymartCustomUser();
+
+function paintView(u){
+ $("pvName").textContent=u.name||"";
+ var lines=[];
+ if(u.email)lines.push("✉️ "+u.email);
+ if(u.whatsapp)lines.push("💬 WhatsApp: "+u.whatsapp);
+ if(u.phone&&u.phone!==u.whatsapp)lines.push("📱 "+u.phone);
+ var addr=[u.address,u.thana,u.district].filter(Boolean).join(", ");
+ lines.push(addr?"🏠 "+addr:"🏠 ঠিকানা এখনো দেওয়া হয়নি — Edit Profile থেকে যোগ করুন");
+ $("pvInfo").textContent=lines.join("\n");
+}
+function fillForm(u){
+ $("fName").value=u.name||"";
+ $("idLabel").firstChild.textContent=u.email?"ইমেইল":"WhatsApp নম্বর";
+ $("fId").value=u.email||u.whatsapp||"";
+ $("fPhone").value=u.phone||u.whatsapp||"";
+ $("fAddress").value=u.address||"";
+ selectDistrict(u.district||"",u.thana||"");
+}
+var districtsLoaded=false;
+function selectDistrict(districtName,thanaName){
+ var sel=$("fDistrict");
+ for(var i=0;i<sel.options.length;i++){
+  var o=sel.options[i];
+  if(o.value===districtName||o.dataset.name===districtName){sel.selectedIndex=i;break}
+ }
+ loadThanas(thanaName);
+}
+function loadDistricts(){
+ return fetch("/api/districts").then(function(r){return r.json()}).then(function(d){
+  var sel=$("fDistrict");
+  (d.data||[]).forEach(function(x){
+   var o=document.createElement("option");
+   o.value=x.bn_name||x.name;o.dataset.id=x.id;o.dataset.name=x.name||"";
+   o.textContent=x.bn_name||x.name;sel.appendChild(o);
+  });
+  districtsLoaded=true;
+  selectDistrict(user.district||"",user.thana||"");
+ }).catch(function(){/* district list na eleo baki save hobe */});
+}
+function loadThanas(selectedThana){
+ var dsel=$("fDistrict"),tsel=$("fThana");
+ var opt=dsel.selectedIndex>=0?dsel.options[dsel.selectedIndex]:null;
+ var districtId=opt&&opt.dataset?opt.dataset.id:"";
+ tsel.innerHTML='<option value="">'+(districtId?"থানা / উপজেলা বেছে নিন":"আগে জেলা বেছে নিন")+"</option>";
+ if(!districtId)return Promise.resolve();
+ return fetch("/api/thanas/"+districtId).then(function(r){return r.json()}).then(function(d){
+  (d.data||[]).forEach(function(x){
+   var o=document.createElement("option");
+   o.value=x.bn_name||x.name;o.dataset.name=x.name||"";
+   o.textContent=x.bn_name||x.name;tsel.appendChild(o);
+  });
+  if(selectedThana){
+   for(var i=0;i<tsel.options.length;i++){
+    if(tsel.options[i].value===selectedThana||tsel.options[i].dataset.name===selectedThana){tsel.selectedIndex=i;break}
+   }
+  }
+ }).catch(function(){});
+}
+$("fDistrict").addEventListener("change",function(){loadThanas("")});
+$("editBtn").addEventListener("click",function(){
+ fillForm(user);$("view").hidden=true;$("editForm").hidden=false;
+});
+$("cancelBtn").addEventListener("click",function(){
+ $("editForm").hidden=true;$("view").hidden=false;paintView(user);
+});
+$("editForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ var name=$("fName").value.trim();
+ var phone=$("fPhone").value.replace(/[\s-]/g,"");
+ if(name.length<3){showMsg("⚠️ আপনার নাম লিখুন (কমপক্ষে ৩ অক্ষর)।",false);$("fName").focus();return}
+ if(phone&&!/^01[3-9]\d{8}$/.test(phone)){showMsg("⚠️ সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।",false);$("fPhone").focus();return}
+ var dsel=$("fDistrict"),tsel=$("fThana");
+ var payload={
+  name:name,phone:phone,
+  /* District options load na hole select "" dekhay — saved district muche felbo na. */
+  district:dsel.value||(!districtsLoaded?user.district||"":""),
+  thana:tsel.value||(!districtsLoaded?user.thana||"":""),
+  address:$("fAddress").value.trim()
+ };
+ var btn=$("saveBtn");btn.disabled=true;btn.innerHTML='<span class="spin"></span> সেভ হচ্ছে...';
+ window.__ahymartApi("/api/auth?action=profile",payload).then(function(r){
+  btn.disabled=false;btn.textContent="💾 প্রোফাইল সেভ করুন";
+  if(r.data&&r.data.success&&r.data.user){
+   user=r.data.user;
+   if(!user.thana&&payload.thana)user.thana=payload.thana;
+   window.__ahymartSetCustom(null,user);
+   paintView(user);
+   $("editForm").hidden=true;$("view").hidden=false;
+   showMsg("✅ প্রোফাইল সেভ হয়েছে! অর্ডারের সময় তথ্য অটো বসে যাবে।",true);
+  }else if(r.status===401||r.status===403){
+   window.__ahymartClearCustom();
+   showMsg("⚠️ সেশন শেষ হয়ে গেছে, আবার লগইন করুন।",false);
+   setTimeout(function(){location.href="login.html"},1200);
+  }else{
+   showMsg("⚠️ প্রোফাইল সেভ হয়নি: "+((r.data&&r.data.message)||("সার্ভার এরর "+r.status))+" — আবার চেষ্টা করুন।",false);
+  }
+ }).catch(function(){
+  btn.disabled=false;btn.textContent="💾 প্রোফাইল সেভ করুন";
+  showMsg("⚠️ ইন্টারনেট সংযোগে সমস্যা, প্রোফাইল সেভ হয়নি — আবার চেষ্টা করুন।",false);
+ });
+});
+$("logoutBtn").addEventListener("click",function(){
+ window.__ahymartApi("/api/auth?action=logout").catch(function(){});
+ window.__ahymartClearCustom();
+ location.href="index.html";
+});
+function loadOrders(){
+ window.__ahymartApi("/api/auth?action=dashboard").then(function(r){
+  var d=r.data;
+  if(!d||!d.success){$("orders").innerHTML='<p class="empty">অর্ডার হিস্ট্রি লোড করা যায়নি।</p>';return}
+  var st=d.stats||{};
+  $("stTotal").textContent=st.total!=null?st.total:0;
+  $("stReceived").textContent=st.received!=null?st.received:0;
+  $("stCancelled").textContent=st.cancelled!=null?st.cancelled:0;
+  var pend=(d.claims||[]).filter(function(c){return c.status==="pending"});
+  $("payState").textContent=pend.length
+   ?"⏳ Payment Verification চলছে ("+pend[0].reference+")"
+   :((d.claims||[]).some(function(c){return c.status==="matched"||c.status==="approved"})?"✅ Payment Verified":"💳 Payment Verification চলমান নেই");
+  var statusBn={pending:"অপেক্ষমাণ",pending_payment:"পেমেন্ট বাকি",approved:"নিশ্চিত হয়েছে",placed:"অর্ডার গৃহীত হয়েছে",processing:"প্যাক করা হচ্ছে",shipped:"কুরিয়ারে পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন ✅",returned:"ফেরত এসেছে",cancelled:"বাতিল হয়েছে",refunded:"টাকা ফেরত দেওয়া হয়েছে"};
+  $("orders").innerHTML=(d.orders||[]).length?d.orders.map(function(o){
+   var confirmed=(d.claims||[]).some(function(c){return c.reference===o.payment_reference});
+   var label=o.status==="pending"?(confirmed?"⏳ Payment Verification চলছে":"💳 Payment বাকি — Confirm Payment করলে verification শুরু হবে"):(statusBn[o.status]||o.status||"");
+   return '<div class="order"><strong>'+esc(o.order_number)+"</strong> — "+esc(label)+
+    "<br>৳"+esc(o.total)+(o.payment_reference?" • "+esc(o.payment_reference):"")+
+    "<br><small>"+esc(new Date(o.created_at).toLocaleString())+"</small></div>";
+  }).join(""):'<p class="empty">এখনো কোনো অর্ডার নেই</p>';
+ }).catch(function(){$("orders").innerHTML='<p class="empty">অর্ডার হিস্ট্রি লোড করা যায়নি।</p>'});
+}
+/* Cached user diye age paint, tarpor server theke fresh me. */
+paintView(user);fillForm(user);loadDistricts();loadOrders();
+fetch("/api/auth?action=me",{headers:{Authorization:"Bearer "+window.__ahymartToken()}})
+ .then(function(r){return r.json().catch(function(){return{}}).then(function(d){return{status:r.status,data:d}})})
+ .then(function(res){
+  if(res.data&&res.data.success&&res.data.user){
+   user=res.data.user;window.__ahymartSetCustom(null,user);
+   paintView(user);if($("editForm").hidden)fillForm(user);
+  }else if(res.status===401||res.status===403){
+   window.__ahymartClearCustom();location.href="login.html";
+  }
+ }).catch(function(){/* offline: cached profile-i thakuk */});
+})();
+</script>
+</body></html>
