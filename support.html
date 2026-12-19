@@ -15,8 +15,8 @@ button{background:#ff7a00;color:#fff;border:0;border-radius:10px;padding:12px;fo
 <label>Number *</label><input id="number" required type="tel" placeholder="01XXXXXXXXX">
 <label>WhatsApp *</label><input id="whatsapp" required type="tel" placeholder="01XXXXXXXXX">
 <label>Message Type *</label><select id="type" required>
-<option value="">— বেছে নিন —</option><option>Products Issues</option><option>Payment Issues</option>
-<option>Suggestions</option><option>Complain</option><option>Error or Bugs</option></select>
+<option value="">— বেছে নিন —</option><option>Product Issues</option><option>Payment Issues</option>
+<option>Suggestions</option><option>Complaint</option><option>Error or Bugs</option></select>
 <label>Your Message *</label><textarea id="message" rows="5" required placeholder="আপনার মেসেজ লিখুন..."></textarea>
 <button id="btn" type="submit">📩 Submit</button><p id="msg"></p></form><div id="thread"></div><script>if(window.__ahymartCustomUser()){fetch("/api/support",{headers:{Authorization:"Bearer "+window.__ahymartToken()}}).then(function(r){return r.json()}).then(function(d){return{data:d}}).then(function(r){document.getElementById("thread").innerHTML=(r.data.messages||[]).map(function(m){return "<div><b>"+m.type+"</b><p>"+m.message+"</p>"+(m.reply?"<p>Admin: "+m.reply+"</p>":"<p>Reply অপেক্ষমাণ</p>")+"</div>"}).join("")})}</script>
 <div id="done" class="success" hidden><div class="check">✅</div>
