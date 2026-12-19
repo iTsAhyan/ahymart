@@ -166,7 +166,7 @@ function openModal(id){
   $("#qtyVal").textContent = modalQty;
   if(location.hash!=="#product-"+id)history.replaceState(null,"","#product-"+id);
   openOverlay("#modalOverlay");
-  try{loadReviews(id);}catch(e){if(window.__ahymartInlineLoadReviews)window.__ahymartInlineLoadReviews(id);}
+  try{loadReviews(id);}catch(e){}
 }
 function closeModal(){closeOverlay("#modalOverlay");if(/^#product-\d+$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search);}
 window.openProduct=openModal;
@@ -255,10 +255,8 @@ window.__ahymartPayUI=function(){
   if(!$("#checkoutOverlay").hidden)renderCheckoutSummary();
 };
 async function submitPaymentClaim(ref,orderNumber){
-  const SB="https://fungoqxjvmcpfqokqgaa.supabase.co",KEY="sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk";
   const row={reference:ref,order_number:String(orderNumber||""),customer_name:$("#coName").value.trim(),mobile:$("#coMobile").value.replace(/[\s-]/g,""),provider:"bkash",amount:payAmount(),amount_type:payAmountType(),trxid:null,sender_phone:null,status:"pending"};
-  const r=await fetch(SB+"/rest/v1/payment_claims",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)});
-  return r.ok;
+  try{await shopApi("claim",{body:row});return true;}catch(e){return false;}
 }
 async function checkPaymentStatus(ref){
   try{const r=await fetch("/api/payment-status?reference="+encodeURIComponent(ref));const d=await r.json();
@@ -387,8 +385,8 @@ async function handleCheckoutSubmit(e){
   if(window.requireLogin&&!window.requireLogin())return;
   if (!validate()) return;
   if(await pendingVerificationBlock())return;
-  try{const br=await fetch("https://fungoqxjvmcpfqokqgaa.supabase.co/rest/v1/rpc/is_banned",{method:"POST",headers:{apikey:"sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk",Authorization:"Bearer sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk","Content-Type":"application/json"},body:JSON.stringify({p_mobile:$("#coMobile").value.replace(/\D/g,""),p_email:(window.__ahymartUser&&window.__ahymartUser.email)||""})});
-    if(br.ok&&await br.json()===true){toast("⛔ দুঃখিত, এই নম্বর থেকে অর্ডার করা যাবে না। যোগাযোগ: support@ahymart.com");return;}}catch(e){}
+  try{const bd=await shopApi("is-banned",{body:{mobile:$("#coMobile").value.replace(/\D/g,""),email:(window.__ahymartUser&&window.__ahymartUser.email)||""}});
+    if(bd&&bd.banned===true){toast("⛔ দুঃখিত, এই নম্বর থেকে অর্ডার করা যাবে না। যোগাযোগ: support@ahymart.com");return;}}catch(e){}
   const btn=$("#coSubmit"); btn.disabled=true; btn.textContent="⏳ অর্ডার পাঠানো হচ্ছে...";
   const payload={
     external_order_id:"AHYMART-"+Date.now(),
@@ -571,88 +569,69 @@ fetch("products.json").then(r=>r.ok?r.json():null).then(j=>{
 /* outside-click close + toggleMenu/closeMenu/toggleChat: single inline
    implementation in index.html; app.js must not overwrite or duplicate. */
 
-/* ===== Supabase Auth (user accounts) ===== */
-const SUPABASE_URL="https://fungoqxjvmcpfqokqgaa.supabase.co";
-const SUPABASE_KEY="sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk";
+/* ===== Custom account + /api/shop =====
+   Login is the custom account system only (login.html + account.js:
+   token in localStorage "ahymart_custom_token", user in
+   "ahymart_custom_user", exposed as window.__ahymartToken() /
+   window.__ahymartCustomUser()). Any legacy session left in this
+   browser is ignored and cleared below: those users are simply
+   logged out and sent to the custom login page. All shop data
+   (claims, ban check, reviews, profile, own orders) goes through
+   the same-origin /api/shop endpoints — no direct third-party
+   database calls from the browser. */
+const PROFILE_CACHE_KEY="ahymart_profile_cache";
 let authMode="login";
 let profileVersion=0;
-/* Direct REST layer — no supabase-js client. Its auth lock / auto-refresh
-   could hang getSession() and every query behind it (logout-on-reload,
-   blank profile, reviews loading forever). All calls below are plain
-   fetch() with a hard 8s abort, and the session is restored manually
-   from localStorage. */
-const SB_STORAGE_KEY="sb-fungoqxjvmcpfqokqgaa-auth-token";
-/* Auto-login redundancy: the session is kept in THREE places so a reload
-   (or one storage being cleared/evicted) never logs the user out —
-   main localStorage key, a backup localStorage key, and a 30-day cookie.
-   Only explicit logout or a refresh-token 400/401 clears them. */
-const SB_BACKUP_KEY="ahymart_session_backup";
-const SB_COOKIE="ahymart_session";
-const PROFILE_CACHE_KEY="ahymart_profile_cache";
 function fetchTimeout(url,opts,ms){
   const ctl=("AbortController" in window)?new AbortController():null;
   const t=ctl?setTimeout(()=>ctl.abort(),ms||8000):null;
   return fetch(url,{...(opts||{}),...(ctl?{signal:ctl.signal}:{})})
     .finally(()=>{if(t)clearTimeout(t);});
 }
-function parseSession(raw){
+function customToken(){
   try{
-    if(!raw)return null;
-    const obj=typeof raw==="string"?JSON.parse(raw):raw;
-    if(!obj)return null;
-    const sess=obj.access_token?obj:(obj.currentSession||obj.session||null);
-    return (sess&&sess.access_token&&sess.user)?sess:null;
+    if(window.__ahymartToken)return window.__ahymartToken()||"";
+    return localStorage.getItem("ahymart_custom_token")||"";
+  }catch(e){return "";}
+}
+function customLoginUser(){
+  try{
+    let u=null;
+    if(window.__ahymartCustomUser)u=window.__ahymartCustomUser();
+    else u=JSON.parse(localStorage.getItem("ahymart_custom_user")||"null");
+    return (u&&customToken())?u:null;
   }catch(e){return null;}
 }
-function cookieSession(){
-  try{
-    const m=document.cookie.split(";").map(c=>c.trim()).find(c=>c.startsWith(SB_COOKIE+"="));
-    return m?parseSession(decodeURIComponent(m.slice(SB_COOKIE.length+1))):null;
-  }catch(e){return null;}
+/* One helper for every /api/shop call. Attaches the custom session
+   token as a Bearer header when available (review/profile-save/
+   my-orders need it; public actions ignore it). Throws on HTTP
+   error / success:false / timeout. */
+async function shopApi(action,opts){
+  opts=opts||{};
+  const headers={...(opts.headers||{})};
+  const token=customToken();
+  if(token)headers["Authorization"]="Bearer "+token;
+  let body;
+  if(opts.body!==undefined){headers["Content-Type"]="application/json";body=JSON.stringify(opts.body);}
+  const url="/api/shop?action="+encodeURIComponent(action)+(opts.query?"&"+opts.query:"");
+  const r=await fetchTimeout(url,{method:opts.method||(opts.body!==undefined?"POST":"GET"),headers,body},opts.timeoutMs||8000);
+  const data=await r.json().catch(()=>null);
+  if(!r.ok||(data&&data.success===false))
+    throw new Error((data&&(data.message||data.error))||("HTTP "+r.status));
+  return data||{};
 }
-function writeSessionStores(sess){
-  const json=JSON.stringify(sess);
-  try{localStorage.setItem(SB_STORAGE_KEY,json);}catch(e){}
-  try{localStorage.setItem(SB_BACKUP_KEY,json);}catch(e){}
-  try{
-    // Cookie copy is trimmed (tokens + minimal user) to stay under the
-    // ~4KB cookie limit; full session lives in localStorage.
-    const u=sess.user||{},meta=u.user_metadata||{};
-    const slim={access_token:sess.access_token,refresh_token:sess.refresh_token,expires_at:sess.expires_at,expires_in:sess.expires_in,token_type:sess.token_type,
-      user:{id:u.id,email:u.email,user_metadata:{full_name:meta.full_name||"",name:meta.name||""}}};
-    const secure=location.protocol==="https:"?"; Secure":"";
-    document.cookie=SB_COOKIE+"="+encodeURIComponent(JSON.stringify(slim))+"; Max-Age="+(30*24*60*60)+"; Path=/; SameSite=Lax"+secure;
-  }catch(e){}
-}
-function storedSession(){
-  let main=null,backup=null;
-  try{main=parseSession(localStorage.getItem(SB_STORAGE_KEY));}catch(e){}
-  try{backup=parseSession(localStorage.getItem(SB_BACKUP_KEY));}catch(e){}
-  const cookie=cookieSession();
-  const candidates=[main,backup,cookie].filter(Boolean);
-  if(!candidates.length)return null;
-  // Newest (latest expiry) wins; ties keep main > backup > cookie order.
-  candidates.sort((a,b)=>(+b.expires_at||0)-(+a.expires_at||0));
-  const sess=candidates[0];
-  // Heal any missing/stale store from the surviving copy (auto-login).
-  if(!main||main.access_token!==sess.access_token||!backup||backup.access_token!==sess.access_token||!cookie||cookie.access_token!==sess.access_token)
-    writeSessionStores(sess);
-  return sess;
-}
-function saveSession(sess){
-  if(!sess||!sess.access_token)return null;
-  if(!sess.expires_at&&sess.expires_in)sess.expires_at=Math.floor(Date.now()/1000)+(+sess.expires_in);
-  window.__ahymartSession=sess;
-  writeSessionStores(sess);
-  return sess;
-}
-function clearSession(){
-  // Only explicit logout / refresh 400-401 reach here.
+function clearLegacySession(){
+  /* Drop any pre-custom-account session stores so a legacy login can
+     never paint a logged-in header or be picked up again. The local
+     profile cache is kept: account.js uses it for thana rescue. */
   window.__ahymartSession=null;
-  try{localStorage.removeItem(SB_STORAGE_KEY);}catch(e){}
-  try{localStorage.removeItem(SB_BACKUP_KEY);}catch(e){}
-  try{localStorage.removeItem(PROFILE_CACHE_KEY);}catch(e){}
-  try{document.cookie=SB_COOKIE+"=; Max-Age=0; Path=/; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");}catch(e){}
+  window.__ahymartLegacyJustLoggedIn=false;
+  try{
+    Object.keys(localStorage).forEach(k=>{
+      if(/^sb-.*-auth-token$/.test(k)||k==="ahymart_session_backup")localStorage.removeItem(k);
+    });
+  }catch(e){}
+  try{document.cookie="ahymart_session=; Max-Age=0; Path=/; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");}catch(e){}
 }
 function cacheProfile(profile,userId){
   if(!profile||!userId)return;
@@ -665,235 +644,105 @@ function cachedProfile(user){
     return (raw&&raw.user_id===user.id&&raw.profile)?raw.profile:null;
   }catch(e){return null;}
 }
-let refreshPromise=null;
-async function refreshSession(){
-  const sess=storedSession();
-  if(!sess||!sess.refresh_token)return null;
-  if(refreshPromise)return refreshPromise;
-  refreshPromise=(async()=>{
-    try{
-      const r=await fetchTimeout(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{
-        method:"POST",
-        headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
-        body:JSON.stringify({refresh_token:sess.refresh_token})
-      },8000);
-      const d=await r.json().catch(()=>null);
-      if(r.ok&&d&&d.access_token)return saveSession(d);
-      // Refresh token definitively rejected -> session is gone. Network
-      // errors / 5xx keep the stored session so a flaky connection does
-      // not log the user out on reload.
-      if(r.status===400||r.status===401){clearSession();renderAuth(null);}
-      return null;
-    }catch(e){return null;}
-    finally{refreshPromise=null;}
-  })();
-  return refreshPromise;
-}
-async function ensureSession(){
-  let sess=storedSession();
-  if(!sess)return null;
-  const exp=sess.expires_at?+sess.expires_at:0;
-  if(exp&&exp*1000<Date.now()+60000){
-    const fresh=await refreshSession();
-    if(fresh)sess=fresh;
-  }
-  window.__ahymartSession=sess;
-  return sess;
-}
-/* REST call to PostgREST. auth=true attaches the user access token
-   (refreshing first if expired, retrying once after a 401 refresh);
-   auth=false is anon (apikey only). Throws on HTTP error / timeout. */
-async function restFetch(path,opts,auth){
-  opts=opts||{};
-  const run=async(token)=>{
-    const headers={"apikey":SUPABASE_KEY,...(opts.headers||{})};
-    if(token)headers["Authorization"]="Bearer "+token;
-    const r=await fetchTimeout(SUPABASE_URL+"/rest/v1"+path,{...opts,headers},opts.timeoutMs||8000);
-    const text=await r.text().catch(()=>"");
-    let data=null; try{data=text?JSON.parse(text):null;}catch(e){}
-    return {r,data};
-  };
-  let token=null;
-  if(auth){const sess=await ensureSession();token=sess?sess.access_token:null;}
-  let {r,data}=await run(token);
-  if(auth&&r.status===401){
-    const fresh=await refreshSession();
-    if(fresh&&fresh.access_token!==token){({r,data}=await run(fresh.access_token));}
-  }
-  if(!r.ok)throw new Error((data&&(data.message||data.msg||data.hint))||("HTTP "+r.status));
-  return data;
-}
-async function authFetch(path,body,token){
-  const headers={"apikey":SUPABASE_KEY,"Content-Type":"application/json"};
-  if(token)headers["Authorization"]="Bearer "+token;
-  const r=await fetchTimeout(SUPABASE_URL+"/auth/v1"+path,{method:"POST",headers,body:JSON.stringify(body||{})},8000);
-  const d=await r.json().catch(()=>null);
-  if(!r.ok)throw new Error((d&&(d.msg||d.message||d.error_description||d.error))||("HTTP "+r.status));
-  return d;
-}
-function authErrBn(m){
-  m=(m||"").toLowerCase();
-  if(m.includes("invalid login"))return "ইমেইল বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।";
-  if(m.includes("already registered")||m.includes("already exists"))return "এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন।";
-  if(m.includes("password"))return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
-  if(m.includes("email not confirmed")||m.includes("not confirmed"))return "ইমেইল নিশ্চিত করা হয়নি। ইনবক্সে পাঠানো লিংকে ক্লিক করুন।";
-  if(m.includes("valid email")||m.includes("invalid email"))return "সঠিক ইমেইল দিন।";
-  if(m.includes("rate")||m.includes("too many"))return "অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।";
-  if(m.includes("fetch")||m.includes("network"))return "নেটওয়ার্ক সমস্যা, ইন্টারনেট চেক করে আবার চেষ্টা করুন।";
-  return "সমস্যা হয়েছে, আবার চেষ্টা করুন।";
-}
 function setAuthMode(mode){
-  authMode=mode;
-  const _ov=$("#authOverlay"); if(_ov)_ov.dataset.mode=mode;
-  $("#tabLogin").classList.toggle("active",mode==="login");
-  $("#tabSignup").classList.toggle("active",mode==="signup");
-  $("#authNameWrap").hidden=mode!=="signup";
-  $("#authSubmit").textContent=mode==="signup"?"অ্যাকাউন্ট তৈরি করুন":"লগইন করুন";
-  $("#authPassword").autocomplete=mode==="signup"?"new-password":"current-password";
-  $("#authError").hidden=true; $("#authOk").hidden=true;
-}
-function metaName(user){
-  const m=(user&&user.user_metadata)||{};
-  return String(m.full_name||m.name||"").trim();
-}
-function customLoginUser(){
-  try{const u=window.__ahymartCustomUser&&window.__ahymartCustomUser();
-  return (u&&window.__ahymartToken&&window.__ahymartToken())?u:null;}catch(e){return null;}
+  authMode=mode==="signup"?"signup":"login";
+  const ov=$("#authOverlay"); if(ov)ov.dataset.mode=authMode;
+  const tl=$("#tabLogin"),ts=$("#tabSignup");
+  if(tl)tl.classList.toggle("active",authMode==="login");
+  if(ts)ts.classList.toggle("active",authMode==="signup");
+  const nw=$("#authNameWrap"); if(nw)nw.hidden=authMode!=="signup";
+  const sub=$("#authSubmit"); if(sub)sub.textContent=authMode==="signup"?"অ্যাকাউন্ট তৈরি করুন":"লগইন করুন";
+  const pw=$("#authPassword"); if(pw)pw.autocomplete=authMode==="signup"?"new-password":"current-password";
+  const err=$("#authError"),ok=$("#authOk");
+  if(err)err.hidden=true; if(ok)ok.hidden=true;
 }
 function setAccountLabel(name){
-  /* Header follows the custom login (account/notifications gate on it);
-     a legacy profile name must never overwrite it. */
   const cu=customLoginUser();
   const n=String((cu&&cu.name)||name||"").trim();
-  $("#accountLabel").textContent=n?n.split(/\s+/)[0]:"অ্যাকাউন্ট";
+  const label=$("#accountLabel");
+  if(label)label.textContent=n?n.split(/\s+/)[0]:"অ্যাকাউন্ট";
 }
-let lastAuthUserId="__unset__";
-function renderAuth(user,force){
-  const cu=customLoginUser();
-  if(user&&!cu&&!force){
-    /* Legacy Supabase session only (no custom login): account and
-       notifications would bounce to login.html, so do not paint a
-       logged-in header/review name from it. Explicit legacy login
-       passes force=true and still paints. */
-    user=null;
-  }
-  if(user&&force)window.__ahymartLegacyJustLoggedIn=true;
-  if(!user&&cu){
-    /* Custom login present but no legacy session: keep the custom
-       header/profile instead of repainting as logged out. */
-    lastAuthUserId=cu.id;
-    if(window.__ahymartSetCustom)window.__ahymartSetCustom(null,cu);
-    if(window.renderReviewGate)renderReviewGate();
-    return;
-  }
-  const uid=user?user.id:null;
-  const sameUser=uid===lastAuthUserId;
-  lastAuthUserId=uid;
-  window.__ahymartUser=user||null;
-  const name=metaName(user);
-  const profileName=(window.__ahymartProfile&&window.__ahymartProfile.name)||"";
-  if(user)setAccountLabel(profileName||name); else $("#accountLabel").textContent="লগইন";
-  $("#authGuest").hidden=!!user;
-  $("#authUser").hidden=!user;
+function renderAuth(){
+  /* Source of truth is the custom login only. A legacy-only session
+     renders exactly like logged out, whatever painted the header
+     before app.js ran. */
+  const user=customLoginUser();
+  const guest=$("#authGuest"),userBox=$("#authUser"),label=$("#accountLabel");
   if(user){
-    // Cached profile renders instantly (district/address included) while
-    // loadProfile() refreshes from REST in the background.
-    const cached=cachedProfile(user);
-    if(cached&&(!window.__ahymartProfile||window.__ahymartProfile.id!==user.id)){
-      window.__ahymartProfile={...cached,id:user.id};
-      if(cached.name)setAccountLabel(cached.name);
-      try{applyProfileToForm();applyProfileToCheckout();}catch(e){}
-    }
-    $("#profileEmail").value=user.email||"";
-    const shown=(window.__ahymartProfile&&window.__ahymartProfile.name)||profileName||name;
-    if(shown&&!$("#profileName").value.trim())$("#profileName").value=shown;
-    if(shown&&!$("#coName").value)$("#coName").value=shown;
-    // getSession + INITIAL_SESSION + SIGNED_IN all fire for one login; loading
-    // the profile repeatedly can overwrite edits the user just typed/saved.
-    if(force||!sameUser)loadProfile();
+    window.__ahymartUser={id:user.id,email:user.email||user.whatsapp||"",name:user.name||""};
+    const prev=window.__ahymartProfile;
+    const prevSame=(prev&&prev.id===user.id)?prev:null;
+    window.__ahymartProfile={
+      id:user.id,
+      name:user.name||(prevSame&&prevSame.name)||"",
+      phone:user.phone||user.whatsapp||"",
+      district:user.district||"",
+      thana:user.thana||(prevSame&&prevSame.thana)||"",
+      address:user.address||"",
+      email:user.email||"",whatsapp:user.whatsapp||""
+    };
+    setAccountLabel(window.__ahymartProfile.name);
+    if(guest)guest.hidden=true;
+    if(userBox)userBox.hidden=false;
+    const pe=$("#profileEmail"); if(pe)pe.value=user.email||user.whatsapp||"";
+    const shown=window.__ahymartProfile.name;
+    const pn=$("#profileName"); if(shown&&pn&&!pn.value.trim())pn.value=shown;
+    const cn=$("#coName"); if(shown&&cn&&!cn.value)cn.value=shown;
+    try{applyProfileToForm();applyProfileToCheckout();}catch(e){}
   }else{
+    window.__ahymartUser=null;
     window.__ahymartProfile=null;
-    $("#profileName").value="";$("#profilePhone").value="";$("#profileAddress").value="";$("#profileDistrict").value="";if($("#profileThana"))$("#profileThana").innerHTML='<option value="">আগে জেলা বেছে নিন</option>';
+    if(label)label.textContent="লগইন";
+    if(guest)guest.hidden=false;
+    if(userBox)userBox.hidden=true;
+    ["#profileName","#profilePhone","#profileAddress","#profileDistrict"].forEach(sel=>{
+      const el=$(sel); if(el)el.value="";
+    });
+    const pt=$("#profileThana");
+    if(pt)pt.innerHTML='<option value="">আগে জেলা বেছে নিন</option>';
   }
   if(window.renderReviewGate)renderReviewGate();
   try{if(!$('#checkoutOverlay').hidden)renderCheckoutSummary();}catch(e){}
 }
-function openAuth(){ openOverlay("#authOverlay"); if(window.__ahymartUser){if(!window.__ahymartProfile)loadProfile();loadHistory();} }
+function openAuth(){
+  if(!customLoginUser()){location.href="login.html";return;}
+  openOverlay("#authOverlay");
+  loadProfile();loadHistory();
+}
 window.openAuth=openAuth; window.setAuthMode=setAuthMode;
-/* Restore session synchronously from localStorage so the header/profile/
-   review form are correct on first paint, then refresh in background if
-   the access token is expired. No getSession()/auth-lock involved.
-   Runs early (right after renderAuth) and fully guarded: a failure here
-   or in later init must never leave a logged-in user looking logged out.
-   The independent inline script in index.html re-asserts this as well. */
+/* Paint the real (custom) login state on load and drop any legacy
+   session stores. Fully guarded: a failure here must never break
+   the shop page. */
 try{
-  const sess=storedSession();
-  renderAuth(sess?sess.user:null);
-  if(sess){
-    window.__ahymartSession=sess;
-    ensureSession().then(fresh=>{
-      if(fresh&&window.__ahymartUser&&fresh.user&&fresh.user.id===window.__ahymartUser.id)loadProfile();
-    }).catch(()=>{});
-  }
+  clearLegacySession();
+  renderAuth();
   window.addEventListener("storage",e=>{
-    if(e.key!==SB_STORAGE_KEY&&e.key!==SB_BACKUP_KEY)return;
-    try{
-      const s2=storedSession();
-      renderAuth(s2?s2.user:null);
-    }catch(err){}
+    if(e.key!=="ahymart_custom_token"&&e.key!=="ahymart_custom_user")return;
+    try{renderAuth();}catch(err){}
   });
-}catch(e){/* inline fallback in index.html restores the session */}
+}catch(e){}
 /* account button: inline openAuthInline() */
-$("#authClose").addEventListener("click",()=>closeOverlay("#authOverlay"));
-$("#tabLogin").addEventListener("click",()=>setAuthMode("login"));
-$("#tabSignup").addEventListener("click",()=>setAuthMode("signup"));
+if($("#authClose"))$("#authClose").addEventListener("click",()=>closeOverlay("#authOverlay"));
+if($("#tabLogin"))$("#tabLogin").addEventListener("click",()=>setAuthMode("login"));
+if($("#tabSignup"))$("#tabSignup").addEventListener("click",()=>setAuthMode("signup"));
 /* menu account: inline openAuthInline() */
-async function handleAuthSubmit(e){
+function handleAuthSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__authHandled)return;e.__authHandled=true;}
-  // Mode from DOM (inline tab switcher) so a stale authMode can never flip login/signup.
-  const _ov=$("#authOverlay");
-  authMode=(_ov&&_ov.dataset.mode==="signup")||!$("#authNameWrap").hidden?"signup":"login";
-  const err=$("#authError"),ok=$("#authOk"),btn=$("#authSubmit");
-  err.hidden=true; ok.hidden=true;
-  const email=$("#authEmail").value.trim(),password=$("#authPassword").value,name=$("#authName").value.trim();
-  if(authMode==="signup"&&name.length<3){err.textContent="আপনার নাম লিখুন।";err.hidden=false;return;}
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent="সঠিক ইমেইল দিন।";err.hidden=false;return;}
-  if(password.length<6){err.textContent="পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";err.hidden=false;return;}
-  btn.disabled=true; btn.textContent="⏳ অপেক্ষা করুন...";
-  try{
-    if(authMode==="signup"){
-      const data=await authFetch("/signup?redirect_to="+encodeURIComponent(location.origin),{email,password,data:{full_name:name}});
-      const user=data&&(data.user||(data.id?data:null));
-      if(user&&user.identities&&user.identities.length===0)throw new Error("already registered");
-      if(data&&data.access_token){saveSession(data);renderAuth(data.user||user,true);toast("✅ অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম "+name.split(" ")[0]);closeOverlay("#authOverlay");}
-      else{ok.textContent="✅ অ্যাকাউন্ট তৈরি হয়েছে! ইমেইলে নিশ্চিতকরণ লিংক পাঠানো হয়েছে — ইনবক্স চেক করে লিংকে ক্লিক করুন, তারপর লগইন করুন।";ok.hidden=false;setAuthMode("login");}
-    }else{
-      const data=await authFetch("/token?grant_type=password",{email,password});
-      if(data&&data.access_token){saveSession(data);renderAuth(data.user,true);}
-      toast("✅ লগইন হয়েছে! স্বাগতম।");
-      closeOverlay("#authOverlay");
-    }
-  }catch(ex){err.textContent=authErrBn(ex&&ex.message);err.hidden=false;}
-  btn.disabled=false; btn.textContent=authMode==="signup"?"অ্যাকাউন্ট তৈরি করুন":"লগইন করুন";
+  /* The old in-page email/password form no longer signs anyone in:
+     login and signup both live on the custom login page. */
+  location.href="login.html";
 }
 window.__ahymartAuthSubmit=handleAuthSubmit;
-$("#authForm").addEventListener("submit",handleAuthSubmit);
-$("#authForgot").addEventListener("click",async()=>{
-  const email=$("#authEmail").value.trim(),err=$("#authError"),ok=$("#authOk");
-  err.hidden=true;ok.hidden=true;
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent="আগে উপরে আপনার ইমেইল লিখুন।";err.hidden=false;return;}
-  try{
-    await authFetch("/recover?redirect_to="+encodeURIComponent(location.origin),{email});
-    ok.textContent="📧 পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে। ইনবক্স চেক করুন।";ok.hidden=false;
-  }catch(ex){err.textContent=authErrBn(ex&&ex.message);err.hidden=false;}
+if($("#authForm"))$("#authForm").addEventListener("submit",handleAuthSubmit);
+if($("#authForgot"))$("#authForgot").addEventListener("click",()=>{location.href="login.html";});
+if($("#authLogout"))$("#authLogout").addEventListener("click",()=>{
+  clearLegacySession();
+  try{localStorage.removeItem(PROFILE_CACHE_KEY);}catch(e){}
+  if(window.__ahymartClearCustom)window.__ahymartClearCustom();
+  else{try{localStorage.removeItem("ahymart_custom_token");localStorage.removeItem("ahymart_custom_user");}catch(e){}}
+  renderAuth(); closeOverlay("#authOverlay"); toast("লগআউট হয়েছে। আবার আসবেন! 👋");
 });
-$("#authLogout").addEventListener("click",()=>{
-  const sess=storedSession();
-  clearSession();
-  renderAuth(null); closeOverlay("#authOverlay"); toast("লগআউট হয়েছে। আবার আসবেন! 👋");
-  if(sess)authFetch("/logout",{},sess.access_token).catch(()=>{});
-});
-$("#authTrack").addEventListener("click",()=>openOverlay("#trackOverlay"));
+if($("#authTrack"))$("#authTrack").addEventListener("click",()=>openOverlay("#trackOverlay"));
 
 /* ===== User profile + order history ===== */
 function escHtml(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -902,9 +751,9 @@ function applyProfileToCheckout(){
   if(p.name)$("#coName").value=p.name;
   if(p.phone)$("#coMobile").value=p.phone;
   if(p.address)$("#coAddress").value=p.address;
-  /* Saved thana can live in the custom-account cache or the legacy
-     profile cache even when this profile copy has thana:"" (server
-     column pending) — check every local source for the same district. */
+  /* Saved thana can live in the custom-account cache or the local
+     profile cache even when this profile copy has thana:"" — check
+     every local source for the same district. */
   const cu=window.__ahymartCustomUser?window.__ahymartCustomUser():null;
   const district=p.district||(cu&&cu.district)||"";
   let savedThana=p.thana||"";
@@ -946,62 +795,42 @@ function applyProfileToForm(){
   }
 }
 window.applyProfileToForm=applyProfileToForm;
-async function loadProfile(){
-  const user=window.__ahymartUser; if(!user)return;
-  const versionAtStart=profileVersion;
-  const fallback=metaName(user);
+function loadProfile(){
+  /* Profile fields travel with the custom account (account.js keeps
+     them fresh from /api/auth?action=me); there is no separate
+     profile fetch. Rescue a locally cached thana if needed. */
+  const user=customLoginUser(); if(!user)return;
   const cached=cachedProfile(user);
-  if(cached){
-    window.__ahymartProfile={...cached,id:user.id};
-    if(cached.name)setAccountLabel(cached.name);
-    applyProfileToForm();applyProfileToCheckout();
-    if(window.renderReviewGate)renderReviewGate();
+  const profile={
+    id:user.id,
+    name:user.name||(cached&&cached.name)||"",
+    phone:user.phone||user.whatsapp||(cached&&cached.phone)||"",
+    address:user.address||(cached&&cached.address)||"",
+    district:user.district||(cached&&cached.district)||"",
+    thana:user.thana||"",
+    email:user.email||"",whatsapp:user.whatsapp||""
+  };
+  if(!profile.thana&&cached&&cached.thana&&normPlace(cached.district)===normPlace(profile.district))
+    profile.thana=cached.thana;
+  window.__ahymartProfile=profile;
+  cacheProfile(profile,user.id);
+  if(profile.name)setAccountLabel(profile.name);
+  const pe=$("#profileEmail"); if(pe)pe.value=user.email||user.whatsapp||"";
+  applyProfileToForm();
+  applyProfileToCheckout();
+  if(window.renderReviewGate)renderReviewGate();
   try{if(!$('#checkoutOverlay').hidden)renderCheckoutSummary();}catch(e){}
-  }
-  try{
-    let rows;
-    try{rows=await restFetch("/profiles?select=name,phone,address,district,thana&id=eq."+encodeURIComponent(user.id),{},true);}
-    catch(e){if(!/thana/i.test(e.message||""))throw e;rows=await restFetch("/profiles?select=name,phone,address,district&id=eq."+encodeURIComponent(user.id),{},true);}
-    let profile=(rows&&rows[0])||{name:"",phone:"",address:"",district:"",thana:""};
-    if(profile.thana==null)profile.thana=(cached&&cached.thana)||"";
-    // Profile row missing or name empty: fall back to signup metadata (full_name)
-    // and persist it so the name survives everywhere (header, profile, reviews).
-    if(!String(profile.name||"").trim()&&fallback){
-      profile={...profile,name:fallback};
-      try{
-        await restFetch("/profiles?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},body:JSON.stringify({id:user.id,name:fallback,updated_at:new Date().toISOString()})},true);
-      }catch(e){/* keep local fallback even if upsert is blocked */}
-    }
-    if(window.__ahymartUser!==user)return; // logged out / switched meanwhile
-    if(profileVersion!==versionAtStart)return; // user saved meanwhile — don't clobber with stale fetch
-    window.__ahymartProfile=profile;
-    cacheProfile(profile,user.id);
-    if(profile.name)setAccountLabel(profile.name);
-    applyProfileToForm();
-    applyProfileToCheckout();
-    if(window.renderReviewGate)renderReviewGate();
-  try{if(!$('#checkoutOverlay').hidden)renderCheckoutSummary();}catch(e){}
-  }catch(e){
-    // Profiles table/policy not ready: still show metadata name in UI.
-    if(fallback&&window.__ahymartUser===user){
-      window.__ahymartProfile={phone:"",address:"",district:"",thana:"",...(window.__ahymartProfile||{}),name:(window.__ahymartProfile&&window.__ahymartProfile.name)||fallback};
-      if(!$("#profileName").value.trim())$("#profileName").value=window.__ahymartProfile.name;
-      setAccountLabel(fallback);
-      if(window.renderReviewGate)renderReviewGate();
-  try{if(!$('#checkoutOverlay').hidden)renderCheckoutSummary();}catch(e){}
-    }
-  }
 }
 async function loadHistory(){
-  const user=window.__ahymartUser,box=$("#orderHistory");
+  const user=customLoginUser(),box=$("#orderHistory");
   if(!box)return;
   if(!user){box.innerHTML='<p class="history-empty">লগইন করলে অর্ডার হিস্ট্রি দেখতে পাবেন।</p>';return;}
   box.innerHTML='<p class="history-empty">⏳ লোড হচ্ছে…</p>';
   try{
-    const q=new URLSearchParams({select:"order_number,items,total,created_at,address",note:"ilike.*account: "+user.email+"*",order:"created_at.desc",limit:"20"});
-    const data=await Promise.race([restFetch("/orders?"+q.toString(),{timeoutMs:6000},true),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),9000))]);
-    if(!data||!data.length){box.innerHTML='<p class="history-empty">এখনো কোনো অর্ডার নেই। কেনাকাটা শুরু করুন! 🛍️</p>';return;}
-    box.innerHTML=data.map(o=>{
+    const data=await shopApi("my-orders",{timeoutMs:8000});
+    const orders=(Array.isArray(data.orders)?data.orders:[]).slice(0,20);
+    if(!orders.length){box.innerHTML='<p class="history-empty">এখনো কোনো অর্ডার নেই। কেনাকাটা শুরু করুন! 🛍️</p>';return;}
+    box.innerHTML=orders.map(o=>{
       let items=o.items;
       if(typeof items==="string"){try{items=JSON.parse(items);}catch(e){items=null;}}
       const itemText=Array.isArray(items)?items.map(i=>escHtml(i.name||"পণ্য")+" × "+escHtml(i.qty||1)).join(", "):"";
@@ -1012,16 +841,19 @@ async function loadHistory(){
     box.innerHTML='<p class="history-empty">হিস্ট্রি লোড করা যায়নি। <button type="button" class="btn btn-outline" onclick="window.__ahymartLoadHistory()">আবার চেষ্টা করুন</button></p>';
   }
 }
-window.__ahymartLoadHistory=()=>window.__ahymartInlineLoadHistory?window.__ahymartInlineLoadHistory():loadHistory();
+window.__ahymartLoadHistory=loadHistory;
 async function handleProfileSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__profileHandled)return;e.__profileHandled=true;}
-  const user=window.__ahymartUser,err=$("#profileError"),ok=$("#profileOk"),btn=$("#profileSave");
+  const user=customLoginUser(),err=$("#profileError"),ok=$("#profileOk"),btn=$("#profileSave");
   err.hidden=true;ok.hidden=true;
-  if(!user){err.textContent="আগে লগইন করুন।";err.hidden=false;return;}
+  if(!user){
+    err.textContent="আগে লগইন করুন।";err.hidden=false;
+    setTimeout(()=>{location.href="login.html";},600);
+    return;
+  }
   const districtSel=$("#profileDistrict"),thanaSel=$("#profileThana");
   const thanaOpt=thanaSel&&thanaSel.selectedIndex>=0?thanaSel.options[thanaSel.selectedIndex]:null;
   const profile={
-    id:user.id,
     name:$("#profileName").value.trim(),
     phone:$("#profilePhone").value.replace(/[\s-]/g,""),
     address:$("#profileAddress").value.trim(),
@@ -1029,34 +861,28 @@ async function handleProfileSubmit(e){
     // previously saved district instead of erasing it.
     district:districtSel.value||(districtSel.options.length<=1&&window.__ahymartProfile?window.__ahymartProfile.district||"":""),
     // Same guard for thana: options not loaded yet -> keep saved value.
-    thana:(thanaOpt&&thanaOpt.value)?thanaOpt.textContent.trim():((!thanaSel||thanaSel.options.length<=1)&&window.__ahymartProfile?window.__ahymartProfile.thana||"":""),
-    updated_at:new Date().toISOString()
+    thana:(thanaOpt&&thanaOpt.value)?thanaOpt.textContent.trim():((!thanaSel||thanaSel.options.length<=1)&&window.__ahymartProfile?window.__ahymartProfile.thana||"":"")
   };
   if(profile.name.length<3){err.textContent="আপনার নাম লিখুন।";err.hidden=false;return;}
   if(profile.phone&&!/^01[3-9]\d{8}$/.test(profile.phone)){err.textContent="সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।";err.hidden=false;return;}
   btn.disabled=true;btn.textContent="⏳ সেভ হচ্ছে...";
   try{
-    try{
-      await restFetch("/profiles?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},body:JSON.stringify(profile)},true);
-    }catch(e){
-      if(!/thana/i.test(e.message||""))throw e;
-      const row={...profile};delete row.thana;
-      await restFetch("/profiles?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},body:JSON.stringify(row)},true);
-    }
+    const data=await shopApi("profile-save",{body:profile});
     profileVersion++;
-    window.__ahymartProfile=profile;
-    try{ // verify what actually persisted (district/address included)
-      let rows;
-      try{rows=await restFetch("/profiles?select=name,phone,address,district,thana&id=eq."+encodeURIComponent(user.id),{},true);}
-      catch(e){rows=await restFetch("/profiles?select=name,phone,address,district&id=eq."+encodeURIComponent(user.id),{},true);}
-      if(rows&&rows[0])window.__ahymartProfile={...profile,...rows[0],thana:(rows[0].thana!=null?rows[0].thana:profile.thana)};
-    }catch(e){/* save succeeded; keep local copy */}
+    const saved=(data&&data.user)||null;
+    if(saved&&window.__ahymartSetCustom){
+      window.__ahymartSetCustom(null,saved,{thanaAuthoritative:true});
+      if(!saved.thana&&profile.thana&&window.__ahymartProfile)
+        window.__ahymartProfile={...window.__ahymartProfile,thana:profile.thana};
+    }else{
+      window.__ahymartProfile={...profile,id:user.id,email:user.email||"",whatsapp:user.whatsapp||""};
+    }
     cacheProfile(window.__ahymartProfile,user.id);
     applyProfileToForm();
     setAccountLabel(profile.name);
     applyProfileToCheckout();
     if(window.renderReviewGate)renderReviewGate();
-  try{if(!$('#checkoutOverlay').hidden)renderCheckoutSummary();}catch(e){}
+    try{if(!$('#checkoutOverlay').hidden)renderCheckoutSummary();}catch(e){}
     ok.textContent="✅ প্রোফাইল সেভ হয়েছে! অর্ডারের সময় তথ্য অটো বসে যাবে।";ok.hidden=false;
     toast("✅ প্রোফাইল সেভ হয়েছে!");
   }catch(ex){
@@ -1065,9 +891,9 @@ async function handleProfileSubmit(e){
   btn.disabled=false;btn.textContent="💾 প্রোফাইল সেভ করুন";
 }
 window.__ahymartProfileSubmit=handleProfileSubmit;
-$("#profileForm").addEventListener("submit",handleProfileSubmit);
+if($("#profileForm"))$("#profileForm").addEventListener("submit",handleProfileSubmit);
 
-/* ===== Product reviews (Supabase) ===== */
+/* ===== Product reviews (/api/shop) ===== */
 const stars=n=>"★★★★★".slice(0,Math.round(n))+"☆☆☆☆☆".slice(0,5-Math.round(n));
 /* reviewStats declared near top (TDZ fix) */
 function paintCardRatings(){
@@ -1078,22 +904,32 @@ function paintCardRatings(){
 }
 window.paintCardRatings=paintCardRatings;
 async function loadReviewStats(){
-  try{
-    const data=await restFetch("/reviews?select=product_id,rating&limit=1000",{},false);
-    reviewStats={};
-    (data||[]).forEach(r=>{const s=reviewStats[r.product_id]||(reviewStats[r.product_id]={sum:0,count:0});s.sum+=+r.rating;s.count++;});
-    Object.values(reviewStats).forEach(s=>s.avg=s.sum/s.count);
-    paintCardRatings();
-  }catch(e){/* keep last known stats; list load still works */}
+  /* No all-reviews endpoint: one reviews call per product, in
+     parallel. A failed product keeps its last known stats. */
+  const results=await Promise.allSettled(PRODUCTS.map(async p=>{
+    const data=await shopApi("reviews",{query:"product_id="+encodeURIComponent(p.id),timeoutMs:3000});
+    return {id:p.id,reviews:Array.isArray(data.reviews)?data.reviews:[]};
+  }));
+  let changed=false;
+  results.forEach(res=>{
+    if(res.status!=="fulfilled")return;
+    const {id,reviews}=res.value;
+    if(reviews.length){
+      reviewStats[id]={sum:reviews.reduce((sum,r)=>sum+ +r.rating,0),count:reviews.length};
+      reviewStats[id].avg=reviewStats[id].sum/reviews.length;
+    }else delete reviewStats[id];
+    changed=true;
+  });
+  if(changed)paintCardRatings();
 }
 window.loadReviewStats=loadReviewStats;
 
 function reviewDisplayName(){
-  const user=window.__ahymartUser,p=window.__ahymartProfile;
-  return (p&&p.name)||(user&&user.user_metadata&&user.user_metadata.full_name)||(user&&user.email?user.email.split("@")[0]:"")||"";
+  const user=customLoginUser(),p=window.__ahymartProfile;
+  return (p&&p.name)||(user&&user.name)||(user&&user.email?user.email.split("@")[0]:"")||"";
 }
 function renderReviewGate(){
-  const user=window.__ahymartUser,form=$("#reviewForm"),gate=$("#reviewLoginGate");
+  const user=customLoginUser(),form=$("#reviewForm"),gate=$("#reviewLoginGate");
   if(!form||!gate)return;
   form.hidden=!user; gate.hidden=!!user;
   if(user)$("#reviewName").value=reviewDisplayName();
@@ -1101,10 +937,7 @@ function renderReviewGate(){
 window.renderReviewGate=renderReviewGate;
 function openReviewLogin(e){
   if(e){e.preventDefault();e.stopPropagation();}
-  const auth=$("#authOverlay");
-  if(auth&&!auth.hidden)return; /* inline handler already opened it */
-  closeModal(); openAuth();
-  if(!window.__ahymartUser&&typeof window.setAuthTabInline==="function")window.setAuthTabInline("login");
+  location.href="login.html";
 }
 window.openReviewLoginInline=openReviewLogin;
 const reviewLoginBtn=$("#reviewLoginBtn");
@@ -1136,8 +969,8 @@ function cacheReviews(productId,data){
 }
 async function fetchReviews(productId){
   // 3s cap: cached/empty list shows fast instead of "loading" forever.
-  const data=await restFetch("/reviews?select=id,name,rating,comment,created_at&product_id=eq."+encodeURIComponent(productId)+"&order=created_at.desc&limit=50",{timeoutMs:3000},false);
-  return data||[];
+  const data=await shopApi("reviews",{query:"product_id="+encodeURIComponent(productId),timeoutMs:3000});
+  return Array.isArray(data.reviews)?data.reviews:[];
 }
 let reviewInFlight=null; // {productId,promise} — one load per product open
 function loadReviews(productId,opts){
@@ -1168,9 +1001,8 @@ function loadReviews(productId,opts){
       paintCardRatings();
     }catch(e){
       if(seq!==reviewLoadSeq||modalId!==productId)return;
-      // Slow/failed fetch: keep inline-loaded/cached list, or empty state.
-      const inlineData=(window.__ahymartInlineReviewData&&window.__ahymartInlineReviewData[productId])||null;
-      const fallback=(cached&&cached.length)?cached:(inlineData&&inlineData.length?inlineData:(cached||inlineData||[]));
+      // Slow/failed fetch: keep the cached list, or empty state.
+      const fallback=cached||[];
       renderReviewList(fallback);
       if(!fallback.length)box.innerHTML+='<p class="history-empty"><button type="button" class="btn btn-outline" onclick="retryReviews()">আবার চেষ্টা করুন</button></p>';
     }finally{
@@ -1205,7 +1037,7 @@ async function handleReviewSubmit(e){
   // within 30s of publishing — re-assert success, never an error.
   if(Date.now()-lastOk<30000&&(!commentNow||commentNow===window.__ahymartLastReviewComment)){showReviewSuccess();return;}
   err.hidden=true;ok.hidden=true;
-  if(!window.__ahymartUser){renderReviewGate();err.textContent="রিভিউ দিতে আগে লগইন করুন।";err.hidden=false;return;}
+  if(!customLoginUser()){renderReviewGate();err.textContent="রিভিউ দিতে আগে লগইন করুন।";err.hidden=false;return;}
   const name=reviewDisplayName().trim(),rating=+$("#reviewRating").value,comment=commentNow;
   $("#reviewName").value=name;
   if(!modalId)return;
@@ -1217,9 +1049,9 @@ async function handleReviewSubmit(e){
   const productId=modalId;
   let published=false;
   try{
-    await restFetch("/reviews",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({product_id:productId,name,rating,comment})},true);
+    const data=await shopApi("review",{body:{product_id:productId,name,rating,comment}});
     published=true;window.__ahymartLastReviewComment=comment;
-    const inserted={name,rating,comment,created_at:new Date().toISOString()};
+    const inserted=(data&&data.review&&data.review.comment)?data.review:{name,rating,comment,created_at:new Date().toISOString()};
     const prior=(cachedReviews(productId)||[]).filter(r=>!(r.name===name&&r.comment===comment&&+r.rating===rating));
     const optimistic=[inserted,...prior];
     cacheReviews(productId,optimistic);
@@ -1230,11 +1062,9 @@ async function handleReviewSubmit(e){
     try{toast("⭐ রিভিউ দেওয়ার জন্য ধন্যবাদ!");}catch(e){}
     // Optimistic render in the SAME dialog immediately.
     if(modalId===productId)renderReviewList(optimistic);
-    // Force fresh loads bypassing every cache (app + inline), then re-assert
-    // success state and the optimistic item if a stale fetch raced back.
-    const jobs=[loadReviews(productId,{preserveOk:true,force:true})];
-    if(typeof window.__ahymartInlineLoadReviews==="function")jobs.push(window.__ahymartInlineLoadReviews(productId,true));
-    await Promise.allSettled(jobs);
+    // Force a fresh load bypassing the cache, then re-assert success
+    // state and the optimistic item if a stale fetch raced back.
+    await loadReviews(productId,{preserveOk:true,force:true});
     if(modalId===productId){
       const box=$("#reviewList");
       if(box&&box.textContent.indexOf(comment)===-1)renderReviewList(optimistic);
@@ -1254,10 +1084,10 @@ async function handleReviewSubmit(e){
   btn.disabled=false;btn.textContent="⭐ রিভিউ পাঠান";
 }
 window.__ahymartReviewSubmit=handleReviewSubmit;
-$("#reviewForm").addEventListener("submit",handleReviewSubmit);
+if($("#reviewForm"))$("#reviewForm").addEventListener("submit",handleReviewSubmit);
 try{renderReviewGate();}catch(e){}
 try{loadReviewStats();}catch(e){}
-function openFromHash(){try{const m=location.hash.match(/^#product-(\d+)$/);if(m&&byId(+m[1]))openModal(+m[1]);}catch(e){const m=location.hash.match(/^#product-(\d+)$/);if(m&&window.__ahymartInlineLoadReviews)window.__ahymartInlineLoadReviews(+m[1]);}}
+function openFromHash(){try{const m=location.hash.match(/^#product-(\d+)$/);if(m&&byId(+m[1]))openModal(+m[1]);}catch(e){}}
 window.addEventListener("hashchange",openFromHash);openFromHash();setTimeout(openFromHash,500);
 try{openFromHash();}catch(e){}
 

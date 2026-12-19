@@ -67,38 +67,40 @@ small{color:#778}.search{width:100%;max-width:420px}
 <div class="card"><h3>👤 Recent Customers (account)</h3><div class="wrap"><table id="profiles"><thead><tr><th>Name</th><th>Phone</th><th>District</th><th>Address</th></tr></thead><tbody></tbody></table></div></div>
 </div></main>
 <script>
-var SB='https://fungoqxjvmcpfqokqgaa.supabase.co',KEY='sb_publishable_US9-otWBC2mc6ws6xF7LNw_t9XbVruk';
 var ADMINS=['ahyanarfinofficial@gmail.com','ahyancreationsltd@gmail.com'];
 var tok=localStorage.getItem('ahymart_admin_token')||'';
-var D={orders:[],claims:[],sms:[],views:[],profiles:[],banned:[],coupons:[],support:[],vcodes:[],users:[]};
+var adminEmail=localStorage.getItem('ahymart_admin_email')||'';
+var D={orders:[],claims:[],sms:[],views:[],profiles:[],banned:[],coupons:[],support:[],vcodes:[],users:[],notifications:[]};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(n){return '৳'+Number(n||0).toLocaleString('en-IN')}
 function dt(s){return s?new Date(s).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):''}
-async function api(path,init){init=init||{};var r=await fetch(SB+path,{...init,headers:{apikey:KEY,Authorization:'Bearer '+(tok||KEY),'Content-Type':'application/json',...(init.headers||{})}});var d=await r.json().catch(function(){return null});if(!r.ok)throw new Error((d&&(d.message||d.msg))||r.status);return d}
-async function login(){try{var d=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email.value.trim(),password:pass.value})});
- if(!d.user||ADMINS.indexOf(d.user.email)<0){loginMsg.textContent='⛔ Ei email admin na.';return}
- tok=d.access_token;localStorage.setItem('ahymart_admin_token',tok);show(d.user.email)}catch(e){loginMsg.textContent='⚠️ '+e.message}}
-function logout(){tok='';localStorage.removeItem('ahymart_admin_token');location.reload()}
-function show(mail){loginBox.hidden=true;panel.hidden=false;who.textContent=mail;loadAll()}
+async function api(path,init){init=init||{};var headers={'Content-Type':'application/json',...(init.headers||{})};if(tok)headers.Authorization='Bearer '+tok;
+ var r=await fetch(path,{...init,headers:headers});var d=await r.json().catch(function(){return null});
+ if(!r.ok||(d&&d.success===false)){var err=new Error((d&&(d.error||d.message||d.msg))||('HTTP '+r.status));err.status=r.status;throw err}return d}
+function adminPost(body){return api('/api/admin',{method:'POST',body:JSON.stringify(body)})}
+async function login(){var mail=email.value.trim().toLowerCase();
+ if(ADMINS.indexOf(mail)<0){loginMsg.textContent='⛔ Ei email admin na.';return}
+ try{var d=await api('/api/auth?action=login',{method:'POST',body:JSON.stringify({channel:'email',identifier:mail,password:pass.value})});
+  var userMail=((d&&d.user&&(d.user.email||d.user.identifier))||mail).toLowerCase();
+  if(!d||!d.success||!d.token)throw new Error((d&&(d.error||d.message))||'Login hoyni');
+  if(ADMINS.indexOf(userMail)<0){loginMsg.textContent='⛔ Ei email admin na.';return}
+  tok=d.token;localStorage.setItem('ahymart_admin_token',tok);show(userMail)}catch(e){loginMsg.textContent='⚠️ '+e.message}}
+function logout(){tok='';adminEmail='';localStorage.removeItem('ahymart_admin_token');localStorage.removeItem('ahymart_admin_email');location.reload()}
+function show(mail){adminEmail=mail;localStorage.setItem('ahymart_admin_email',mail);loginBox.hidden=true;panel.hidden=false;who.textContent=mail;loadAll()}
 function payMethod(o){if(o.payment_method)return o.payment_method;var n=(o.note||'').toLowerCase();return n.indexOf('payment: advance')>=0?'advance':'cod'}
 function oStatus(o){return o.status||'pending'}
 function custKey(o){return (o.mobile||'').replace(/\D/g,'')||((o.note||'').match(/account: ([^ |]+)/)||[])[1]||o.customer||'?'}
 async function loadAll(){
+ if(!tok)return;
  try{
-  var r=await Promise.all([
-   api('/rest/v1/orders?select=*&order=id.desc&limit=1000'),
-   api('/rest/v1/payment_claims?select=*&order=created_at.desc&limit=500').catch(function(){return[]}),
-   api('/rest/v1/sms_payments?select=*&order=created_at.desc&limit=200').catch(function(){return[]}),
-   api('/rest/v1/page_views?select=visitor_id,session_id,page,referrer,created_at&order=created_at.desc&limit=10000').catch(function(){return[]}),
-   api('/rest/v1/profiles?select=*&limit=1000').catch(function(){return[]}),
-   api('/rest/v1/banned_users?select=*&order=created_at.desc').catch(function(){return[]}),
-   api('/rest/v1/coupons?select=*&order=created_at.desc').catch(function(){return[]}),
-   api('/rest/v1/support_messages?select=*&order=created_at.desc&limit=200').catch(function(){return[]}),
-   api('/rest/v1/verification_codes?select=*&order=created_at.desc&limit=50').catch(function(){return[]}),
-   api('/rest/v1/ahymart_users?select=id,name,email,whatsapp,verified,phone&order=created_at.desc&limit=500').catch(function(){return[]})
-  ]);
-  D={orders:r[0],claims:r[1],sms:r[2],views:r[3],profiles:r[4],banned:r[5],coupons:r[6]||[],support:r[7]||[],vcodes:r[8]||[],users:r[9]||[]};renderAll();
- }catch(e){who.textContent='⚠️ '+e.message+' (supabase-admin.sql run korecho to?)'}
+  var r=await api('/api/admin?action=data');
+  D={orders:r.orders||[],claims:r.payment_claims||[],sms:r.sms_payments||[],views:r.page_views||[],profiles:r.profiles||[],banned:r.banned_users||[],coupons:r.coupons||[],support:r.support_messages||[],vcodes:r.verification_codes||[],users:r.ahymart_users||[],notifications:r.notifications||[]};
+  renderAll();
+ }catch(e){
+  if(e.status===401||e.status===403){tok='';adminEmail='';localStorage.removeItem('ahymart_admin_token');localStorage.removeItem('ahymart_admin_email');
+   panel.hidden=true;loginBox.hidden=false;who.textContent='';loginMsg.textContent='⚠️ Session shesh, abar login koro.'}
+  else who.textContent='⚠️ '+e.message;
+ }
 }
 function customers(){
  var m={};
@@ -163,7 +165,7 @@ function renderAll(){
  document.querySelector('#banned tbody').innerHTML=D.banned.map(function(b){return '<tr><td>'+esc(b.mobile||'')+'<br><small>'+esc(b.email||'')+'</small></td><td>'+esc(b.reason||'-')+'</td><td><small>'+dt(b.created_at)+'</small></td><td>'+(b.active?'<button class="green small" onclick="unban('+b.id+')">Unban</button>':'<span class="badge">unbanned</span>')+'</td></tr>'}).join('')||'<tr><td colspan=4>Keu banned na</td></tr>';
  document.querySelector('#sms tbody').innerHTML=D.sms.slice(0,50).map(function(s){return '<tr><td>'+esc(s.provider)+'</td><td>'+fmt(s.amount)+'</td><td>'+esc(s.trxid||'-')+'</td><td>'+esc(s.reference||'-')+'</td><td><span class="badge '+(s.status==='matched'?'green':'')+'">'+esc(s.status)+'</span></td><td><small>'+dt(s.created_at)+'</small></td></tr>'}).join('')||'<tr><td colspan=6>SMS nai</td></tr>';
  document.querySelector('#coupons tbody').innerHTML=(D.coupons||[]).map(function(c){var exp=c.expires_at&&new Date(c.expires_at)<new Date();
-  return '<tr><td><b>'+esc(c.code)+'</b></td><td>'+fmt(c.amount)+'</td><td>'+c.used_count+' / '+(c.max_uses==null?'∞':c.max_uses)+'</td><td><small>'+(c.expires_at?dt(c.expires_at):'-')+'</small></td><td><span class="badge '+(c.active&&!exp?'green':'red')+'">'+(exp?'expired':c.active?'active':'off')+'</span></td><td>'+(c.active?'<button class="red small" onclick="setCoupon('+c.id+',false)">Deactivate</button>':'<button class="green small" onclick="setCoupon('+c.id+',true)">Activate</button>')+'</td></tr>'}).join('')||'<tr><td colspan=6>Coupon nai (supabase-coupons.sql run?)</td></tr>';
+  return '<tr><td><b>'+esc(c.code)+'</b></td><td>'+fmt(c.amount)+'</td><td>'+c.used_count+' / '+(c.max_uses==null?'∞':c.max_uses)+'</td><td><small>'+(c.expires_at?dt(c.expires_at):'-')+'</small></td><td><span class="badge '+(c.active&&!exp?'green':'red')+'">'+(exp?'expired':c.active?'active':'off')+'</span></td><td>'+(c.active?'<button class="red small" onclick="setCoupon('+c.id+',false)">Deactivate</button>':'<button class="green small" onclick="setCoupon('+c.id+',true)">Activate</button>')+'</td></tr>'}).join('')||'<tr><td colspan=6>Coupon nai</td></tr>';
  document.querySelector('#supportMsgs tbody').innerHTML=(D.support||[]).map(function(m){
   return '<tr><td>'+esc(m.name)+'<br><small>'+esc(m.number)+' / WA '+esc(m.whatsapp)+'</small><br><small>'+dt(m.created_at)+'</small></td><td><span class="badge blue">'+esc(m.type)+'</span></td><td>'+esc(m.message)+'</td><td>'+(m.reply?esc(m.reply):'<input id="reply-'+m.id+'" placeholder="Reply likho" style="width:160px">')+'</td><td>'+(m.reply?'':'<button class="green small" onclick="replySupport('+m.id+')">Reply</button> ')+'<button class="red small" onclick="deleteSupport('+m.id+')">Delete</button></td></tr>'}).join('')||'<tr><td colspan=5>Support message nai</td></tr>';
  document.querySelector('#vcodes tbody').innerHTML=(D.vcodes||[]).map(function(v){
@@ -174,27 +176,27 @@ function renderAll(){
   .map(function(p){return '<tr><td>'+esc(p.name||'-')+'</td><td>'+esc(p.phone||'-')+'</td><td>'+esc([p.thana,p.district].filter(Boolean).join(', ')||'-')+'</td><td><small>'+esc(p.address||'')+'</small></td></tr>'}).join('')||'<tr><td colspan=4>Account nai</td></tr>';
 }
 async function createCoupon(){var code=cpCode.value.trim().toUpperCase();if(!/^[A-Z0-9_-]{3,32}$/.test(code)){cpMsg.textContent='⚠️ Code thik dao (A-Z,0-9)';return}
- try{await api('/rest/v1/coupons',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({code:code,amount:+cpAmount.value,active:true,expires_at:cpExpiry.value?new Date(cpExpiry.value+'T23:59:59').toISOString():null,max_uses:cpMax.value?+cpMax.value:null})});
+ try{await adminPost({action:'coupon-create',code:code,amount:+cpAmount.value,expires_at:cpExpiry.value?new Date(cpExpiry.value+'T23:59:59').toISOString():null,max_uses:cpMax.value?+cpMax.value:null});
  cpMsg.textContent='✅ Coupon ready: '+code;cpCode.value='';loadAll()}catch(e){cpMsg.textContent='⚠️ '+e.message}}
-async function setCoupon(id,active){await api('/rest/v1/coupons?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:active})});loadAll()}
-async function setClaim(id,status){await api('/rest/v1/payment_claims?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:status})});loadAll()}
-async function setOrderStatus(id,status){try{await api('/rest/v1/orders?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:status})});var o=D.orders.find(function(x){return x.id===id});if(o)o.status=status;renderAll()}catch(e){alert('Status update hoyni: '+e.message+' (supabase-admin.sql run?)')}}
-async function deleteOrder(id){var o=D.orders.find(function(x){return x.id===id});if(!o)return;
+async function setCoupon(id,active){try{await adminPost({action:'coupon-set',id:id,active:active});loadAll()}catch(e){alert('Coupon update hoyni: '+e.message)}}
+async function setClaim(id,status){try{await adminPost({action:'claim-set',id:id,status:status});loadAll()}catch(e){alert('Claim update hoyni: '+e.message)}}
+async function setOrderStatus(id,status){try{await adminPost({action:'order-status',id:id,status:status});var o=D.orders.find(function(x){return String(x.id)===String(id)});if(o)o.status=status;renderAll()}catch(e){alert('Status update hoyni: '+e.message);loadAll()}}
+async function deleteOrder(id){var o=D.orders.find(function(x){return String(x.id)===String(id)});if(!o)return;
  if(oStatus(o)!=='cancelled'&&!confirm('Order '+o.order_number+' permanently delete korbe? Eta ferot ana jabe na.'))return;
- try{if(o.payment_reference)await api('/rest/v1/payment_claims?reference=eq.'+encodeURIComponent(o.payment_reference),{method:'DELETE',headers:{Prefer:'return=minimal'}}).catch(function(){});
-  await api('/rest/v1/orders?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}});loadAll()}
+ try{await adminPost({action:'order-delete',id:id});loadAll()}
  catch(e){alert('Delete hoyni: '+e.message)}}
 async function banCustomer(mobile){if(!mobile)return;if(!confirm(mobile+' ke ban korbe?'))return;
- await api('/rest/v1/banned_users',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({mobile:mobile.replace(/\D/g,''),reason:'admin ban',active:true})});loadAll()}
+ try{await adminPost({action:'ban',mobile:mobile.replace(/\D/g,''),email:null,reason:'admin ban'});loadAll()}catch(e){alert('Ban hoyni: '+e.message)}}
 async function banUser(){var m=banMobile.value.replace(/\D/g,''),e=banEmail.value.trim();if(!m&&!e){alert('Mobile ba email dao');return}
- await api('/rest/v1/banned_users',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({mobile:m||null,email:e||null,reason:banReason.value.trim()||null,active:true})});loadAll()}
-async function unban(id){await api('/rest/v1/banned_users?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:false})});loadAll()}
+ try{await adminPost({action:'ban',mobile:m||null,email:e||null,reason:banReason.value.trim()||null});loadAll()}catch(err){alert('Ban hoyni: '+err.message)}}
+async function unban(id){try{await adminPost({action:'unban',id:id});loadAll()}catch(e){alert('Unban hoyni: '+e.message)}}
 async function replySupport(id){var inp=document.getElementById('reply-'+id);if(!inp||!inp.value.trim())return;
- await api('/rest/v1/support_messages?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({reply:inp.value.trim(),status:'replied',replied_at:new Date().toISOString()})});loadAll()}
+ try{await adminPost({action:'support-reply',id:id,reply:inp.value.trim()});loadAll()}catch(e){alert('Reply hoyni: '+e.message)}}
 async function deleteSupport(id){if(!confirm('Message delete korbe?'))return;
- await api('/rest/v1/support_messages?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}});loadAll()}
+ try{await adminPost({action:'support-delete',id:id});loadAll()}catch(e){alert('Delete hoyni: '+e.message)}}
 async function broadcast(){if(!ntTitle.value.trim()){ntMsg.textContent='Title dao';return}
- try{await api('/rest/v1/notifications',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:null,title:ntTitle.value.trim(),body:ntBody.value.trim()})});
+ try{await adminPost({action:'notify',title:ntTitle.value.trim(),body:ntBody.value.trim()});
  ntMsg.textContent='✅ Sob user-ke notification geche';ntTitle.value='';ntBody.value=''}catch(e){ntMsg.textContent='⚠️ '+e.message}}
-if(tok){api('/auth/v1/user').then(function(u){if(ADMINS.indexOf(u.email)>=0)show(u.email)}).catch(function(){})}
+if(tok&&ADMINS.indexOf(adminEmail)>=0)show(adminEmail);
+else if(tok){loginBox.hidden=true;panel.hidden=false;who.textContent='Admin';loadAll()}
 </script></body></html>
