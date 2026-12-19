@@ -465,3 +465,17 @@ section{scroll-margin-top:120px}
 #trackOverlay .modal{background:#fff;color:var(--ink,#14213d);box-shadow:0 18px 50px rgba(0,0,0,.35)}
 #trackOverlay label{display:block;font-weight:600;margin:12px 0}
 #trackOverlay input{width:100%;margin-top:6px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font-family:inherit;box-sizing:border-box}
+
+/* Call state (2026-12-19 fix): compact call bar, hide quick chips so chat stays visible */
+.chat-box:has(.call-panel:not([hidden])){height:min(560px,calc(100dvh - 96px))}
+.chat-box:has(.call-panel:not([hidden])) .chat-quick{display:none}
+.chat-box:has(.call-panel:not([hidden])) .chat-msgs{flex:1 1 auto;min-height:120px}
+.chat-box:has(.call-panel:not([hidden])) .call-panel{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;text-align:left}
+.chat-box:has(.call-panel:not([hidden])) .call-avatar,.chat-box:has(.call-panel:not([hidden])) .call-avatar svg{width:40px;height:40px;flex:0 0 40px}
+.chat-box:has(.call-panel:not([hidden])) .call-meta{flex:1;min-width:0}
+.chat-box:has(.call-panel:not([hidden])) .call-meta strong{font-size:14px}
+.chat-box:has(.call-panel:not([hidden])) .call-wave{display:none}
+.chat-box:has(.call-panel:not([hidden])) .call-transcript{display:none}
+.chat-box:has(.call-panel:not([hidden])) .call-btns{gap:14px;margin:0}
+.chat-box:has(.call-panel:not([hidden])) .call-btns button span{width:42px;height:42px;font-size:19px}
+@media(max-width:700px){.chat-box:has(.call-panel:not([hidden])){height:min(520px,calc(100dvh - 92px))}}
