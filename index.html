@@ -31,7 +31,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261219media3">
+<link rel="stylesheet" href="style.css?v=20261219banner1">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery (delivery charge in advance), bKash, Nagad, Rocket","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546","https://www.youtube.com/@AhyMartBD"],"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"BD","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":7,"returnMethod":"https://schema.org/ReturnByMail","description":"Damaged or wrong product can be returned within 7 days of delivery. Contact AhyMart support to arrange the return."}}
 </script>
@@ -63,25 +63,150 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
   </div>
 </header>
 
-<section class="hero">
-  <div class="wrap hero-in">
-    <div class="hero-copy">
-      <span class="hero-badge">🎧 গ্যাজেট ও হোম কালেকশন • ৳590 থেকে শুরু</span>
-      <h1>সবকিছু <span>এক জায়গায়</span></h1>
-      <p>ইয়ারবাডস, নেকব্যান্ড, ক্যামেরা আর স্মার্ট হোম গ্যাজেট — সেরা দামে, সারাদেশে ক্যাশ অন ডেলিভারিতে। ডেলিভারি চার্জ অগ্রিম, পণ্যের দাম পণ্য হাতে পেয়ে পরিশোধ করুন।</p>
-      <div class="hero-cta">
-        <a href="#products" class="btn btn-primary">এখনই কেনাকাটা করুন</a>
-        <a href="https://m.me/61597784124546" target="_blank" rel="noopener" class="btn btn-ghost">💬 মেসেঞ্জারে অর্ডার</a>
-      </div>
-      <div class="hero-stats">
-        <div><strong>১০+</strong><small>প্রিমিয়াম পণ্য</small></div>
-        <div><strong>৬৪ জেলা</strong><small>ডেলিভারি</small></div>
-        <div><strong>৭ দিন</strong><small>সহজ রিটার্ন</small></div>
-      </div>
+<section class="hero banner-slider" id="bannerSlider" aria-roledescription="carousel" aria-label="AhyMart অফার ব্যানার">
+  <div class="banner-viewport">
+    <div class="banner-track" id="bannerTrack">
+
+      <!-- Slide 1: New Year discount -->
+      <article class="banner-slide slide-newyear" aria-roledescription="slide" aria-label="1 of 3">
+        <div class="wrap hero-in">
+          <div class="hero-copy">
+            <span class="hero-badge">🎉 New Year Special Offer</span>
+            <h1>New Year উপলক্ষে <span>বিশাল ডিসকাউন্ট!</span></h1>
+            <p><strong>23 December 2026 থেকে 5 January 2027</strong> পর্যন্ত AhyMart-এর <strong>সকল প্রোডাক্টে</strong> বিশাল ডিসকাউন্ট। পছন্দের পণ্যটি এখনই অর্ডার করুন!</p>
+            <div class="banner-pills">
+              <span>💵 Cash On Delivery</span>
+              <span>✅ Full Payment</span>
+              <span>🚚 ঢাকায় ডেলিভারি চার্জ ৳70</span>
+              <span>🚚 ঢাকার বাইরে ডেলিভারি চার্জ ৳120</span>
+            </div>
+            <div class="hero-cta">
+              <a href="#products" class="btn btn-primary">এখনই কেনাকাটা করুন</a>
+              <a href="https://m.me/61597784124546" target="_blank" rel="noopener" class="btn btn-ghost">💬 মেসেঞ্জারে অর্ডার</a>
+            </div>
+            <div class="hero-stats">
+              <div><strong>১০+</strong><small>প্রিমিয়াম পণ্য</small></div>
+              <div><strong>৬৪ জেলা</strong><small>ডেলিভারি</small></div>
+              <div><strong>৭ দিন</strong><small>সহজ রিটার্ন</small></div>
+            </div>
+          </div>
+          <div class="hero-img banner-visual">
+            <img src="assets/cover.jpg" alt="AhyMart New Year অফার — সবকিছু এক জায়গায়, সারাদেশে ক্যাশ অন ডেলিভারি">
+            <span class="banner-float-badge">🎆 23 Dec – 5 Jan</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Slide 2: Account discount -->
+      <article class="banner-slide slide-account" aria-roledescription="slide" aria-label="2 of 3">
+        <div class="wrap hero-in">
+          <div class="hero-copy">
+            <span class="hero-badge">👤 AhyMart অ্যাকাউন্ট অফার</span>
+            <h2 class="banner-title">অ্যাকাউন্ট তৈরি করলেই <span>প্রতিটি অর্ডারে ডিসকাউন্ট!</span></h2>
+            <p><strong>AhyMart.com</strong>-এ অ্যাকাউন্ট তৈরি করে লগইন করে অর্ডার করলেই প্রতিটি অর্ডারে ডিসকাউন্ট পাবেন — অর্ডারের পরিমাণ অনুযায়ী ছাড় বাড়বে।</p>
+            <div class="discount-cards" aria-label="অ্যাকাউন্ট ডিসকাউন্টের পরিমাণ">
+              <div><strong>৳20</strong><small>ডিসকাউন্ট</small></div>
+              <div><strong>৳30</strong><small>ডিসকাউন্ট</small></div>
+              <div><strong>৳50</strong><small>ডিসকাউন্ট</small></div>
+            </div>
+            <div class="hero-cta">
+              <a href="login.html" class="btn btn-primary">অ্যাকাউন্ট তৈরি করুন</a>
+              <a href="#products" class="btn btn-ghost">পণ্য দেখুন</a>
+            </div>
+          </div>
+          <div class="hero-img banner-visual">
+            <img src="assets/products/earbuds-b72.webp" alt="AhyMart অ্যাকাউন্ট ডিসকাউন্ট অফার">
+            <span class="banner-float-badge">🏷️ প্রতি অর্ডারে ছাড়</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Slide 3: Upcoming coupon -->
+      <article class="banner-slide slide-coupon" aria-roledescription="slide" aria-label="3 of 3">
+        <div class="wrap hero-in">
+          <div class="hero-copy">
+            <span class="hero-badge">🎟️ Upcoming Coupon</span>
+            <h2 class="banner-title">আসছে <span>অতিরিক্ত ৳50 ডিসকাউন্ট কুপন!</span></h2>
+            <p><strong>31 December রাত 11:59 মিনিটে</strong> আসছে বিশেষ কুপন — যেকোনো প্রোডাক্টে <strong>অতিরিক্ত ৳50 ডিসকাউন্ট</strong>। কুপনটি পেতে আমাদের পেজ ও চ্যানেলগুলোতে চোখ রাখুন!</p>
+            <div class="banner-pills banner-social">
+              <a href="https://www.facebook.com/profile.php?id=61597784124546" target="_blank" rel="noopener">📘 Facebook Page</a>
+              <a href="https://www.youtube.com/@AhyMartBD" target="_blank" rel="noopener">▶️ YouTube Channel</a>
+              <a href="https://t.me/ahymartbd" target="_blank" rel="noopener">✈️ Telegram Channel</a>
+              <a href="https://www.tiktok.com/@ahymartbd" target="_blank" rel="noopener">🎵 TikTok</a>
+            </div>
+            <div class="hero-cta">
+              <a href="https://www.facebook.com/profile.php?id=61597784124546" target="_blank" rel="noopener" class="btn btn-primary">Facebook Page-এ চোখ রাখুন</a>
+              <a href="#products" class="btn btn-ghost">পণ্য দেখুন</a>
+            </div>
+          </div>
+          <div class="banner-visual coupon-wrap" aria-hidden="true">
+            <div class="coupon-ticket">
+              <small>AHYMART COUPON</small>
+              <strong>৳50 OFF</strong>
+              <span>যেকোনো প্রোডাক্টে অতিরিক্ত ছাড়</span>
+              <em>31 December • রাত 11:59</em>
+            </div>
+          </div>
+        </div>
+      </article>
+
     </div>
-    <div class="hero-img"><img src="assets/cover.jpg" alt="AhyMart — সবকিছু এক জায়গায়, সারাদেশে ক্যাশ অন ডেলিভারি"></div>
   </div>
+  <button type="button" class="banner-arrow banner-prev" id="bannerPrev" aria-label="আগের ব্যানার">‹</button>
+  <button type="button" class="banner-arrow banner-next" id="bannerNext" aria-label="পরের ব্যানার">›</button>
+  <div class="banner-dots" id="bannerDots" role="tablist" aria-label="ব্যানার বেছে নিন"></div>
 </section>
+<script>
+(function(){
+  var slider=document.getElementById('bannerSlider');if(!slider)return;
+  var track=document.getElementById('bannerTrack');
+  var slides=track.children,dotsWrap=document.getElementById('bannerDots');
+  var idx=0,timer=null,DELAY=5000;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(var i=0;i<slides.length;i++){
+    (function(n){
+      var d=document.createElement('button');
+      d.type='button';d.className='banner-dot';d.setAttribute('role','tab');
+      d.setAttribute('aria-label','ব্যানার '+(n+1));
+      d.addEventListener('click',function(){go(n);restart();});
+      dotsWrap.appendChild(d);
+    })(i);
+  }
+  var dots=dotsWrap.children;
+  function go(n){
+    idx=(n+slides.length)%slides.length;
+    track.style.transform='translateX(-'+(idx*100)+'%)';
+    for(var j=0;j<slides.length;j++){
+      var active=j===idx;
+      slides[j].setAttribute('aria-hidden',active?'false':'true');
+      slides[j].classList.toggle('is-active',active);
+      dots[j].classList.toggle('is-active',active);
+      dots[j].setAttribute('aria-selected',active?'true':'false');
+      var links=slides[j].querySelectorAll('a,button');
+      for(var k=0;k<links.length;k++)links[k].tabIndex=active?0:-1;
+    }
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null;}}
+  function start(){if(reduce||timer||slides.length<2)return;timer=setInterval(function(){go(idx+1);},DELAY);}
+  function restart(){stop();start();}
+  document.getElementById('bannerPrev').addEventListener('click',function(){go(idx-1);restart();});
+  document.getElementById('bannerNext').addEventListener('click',function(){go(idx+1);restart();});
+  slider.addEventListener('mouseenter',stop);
+  slider.addEventListener('mouseleave',start);
+  slider.addEventListener('focusin',stop);
+  slider.addEventListener('focusout',start);
+  document.addEventListener('visibilitychange',function(){document.hidden?stop():start();});
+  var startX=null;
+  slider.addEventListener('touchstart',function(e){startX=e.changedTouches[0].clientX;stop();},{passive:true});
+  slider.addEventListener('touchend',function(e){
+    if(startX===null)return;
+    var dx=e.changedTouches[0].clientX-startX;startX=null;
+    if(Math.abs(dx)>45)go(idx+(dx<0?1:-1));
+    start();
+  },{passive:true});
+  go(0);start();
+})();
+</script>
 
 <section class="trust wrap" aria-label="আমাদের সুবিধা">
   <div class="trust-card"><span class="trust-ic">💵</span><div><strong>ক্যাশ অন ডেলিভারি</strong><small>ডেলিভারি চার্জ অগ্রিম, পণ্যের দাম হাতে পেয়ে</small></div></div>
@@ -1344,8 +1469,8 @@ window.endCallInline=function(e){window.__ahymartStop(e);window.__ahymartEndCall
     body:JSON.stringify({visitor_id:vid,session_id:sid,page:page,referrer:document.referrer||''})}).catch(function(){});
 }catch(e){}})();
 </script>
-<script src="account.js?v=20261219media3"></script>
-<script src="app.js?v=20261219media3"></script>
+<script src="account.js?v=20261219banner1"></script>
+<script src="app.js?v=20261219banner1"></script>
 <script>
 /* Independent custom-account sync + review loader fallback.
    Runs AFTER account.js/app.js and does not depend on them: the custom
