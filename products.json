@@ -538,7 +538,7 @@
     "currency": "BDT"
    },
    "return_policy": "Damaged or wrong product can be returned within 7 days of delivery.",
-   "image": "assets/products/h2o-humidifier.svg"
+   "image": "https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/h2o-humidifier.webp"
   },
   {
    "id": 38,
@@ -580,7 +580,7 @@
     "currency": "BDT"
    },
    "return_policy": "Damaged or wrong product can be returned within 7 days of delivery.",
-   "image": "assets/products/dental-flosser.svg"
+   "image": "https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/dental-flosser.webp"
   },
   {
    "id": 40,
