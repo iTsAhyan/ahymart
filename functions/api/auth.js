@@ -35,7 +35,7 @@ async function userBy(env,id,channel){const col=channel==="email"?"email":"whats
 async function sessionUser(env,req){const t=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");if(!t)return null;
  const s=await db(env,`/ahymart_sessions?token=eq.${encodeURIComponent(t)}&limit=1`);if(!s||!s[0]||new Date(s[0].expires_at)<new Date())return null;
  const u=await db(env,"/ahymart_users?id=eq."+s[0].user_id+"&limit=1");return u&&u[0]}
-const pub=u=>u?{id:u.id,name:u.name,email:u.email,whatsapp:u.whatsapp,phone:u.phone,district:u.district,address:u.address,verified:u.verified}:null;
+const pub=u=>u?{id:u.id,name:u.name,email:u.email,whatsapp:u.whatsapp,phone:u.phone,district:u.district,thana:u.thana||"",address:u.address,verified:u.verified}:null;
 async function makeSession(env,u){const token=hex(crypto.getRandomValues(new Uint8Array(32)));
  await db(env,"/ahymart_sessions",{method:"POST",body:JSON.stringify({token,user_id:u.id,expires_at:new Date(Date.now()+30*864e5).toISOString()})});
  return{token,user:pub(u)}}
@@ -102,9 +102,12 @@ export async function onRequest({request,env}){
     if(t)await db(env,"/ahymart_sessions?token=eq."+encodeURIComponent(t),{method:"DELETE"}).catch(()=>{});return J({success:true})}
   if(action==="profile"){
     const u=await sessionUser(env,request);if(!u)return J({success:false},401);
-    const row={name:String(b.name||u.name).trim(),phone:String(b.phone||"").trim(),district:String(b.district||"").trim(),address:String(b.address||"").trim(),updated_at:new Date().toISOString()};
-    const r=await db(env,"/ahymart_users?id=eq."+u.id,{method:"PATCH",body:JSON.stringify(row)});
-    return J({success:true,user:pub(r&&r[0])})}
+    const row={name:String(b.name||u.name).trim(),phone:String(b.phone||"").trim(),district:String(b.district||"").trim(),thana:String(b.thana||"").trim(),address:String(b.address||"").trim(),updated_at:new Date().toISOString()};
+    let r,thanaSaved=true;
+    try{r=await db(env,"/ahymart_users?id=eq."+u.id,{method:"PATCH",body:JSON.stringify(row)})}
+    catch(e){if(!/thana/i.test(e.message||""))throw e;thanaSaved=false;const row2={...row};delete row2.thana;r=await db(env,"/ahymart_users?id=eq."+u.id,{method:"PATCH",body:JSON.stringify(row2)})}
+    const saved=pub(r&&r[0]);if(saved&&!thanaSaved)saved.thana=row.thana;
+    return J({success:true,user:saved,thana_saved:thanaSaved})}
   if(action==="dashboard"){
     const u=await sessionUser(env,request);if(!u)return J({success:false},401);
     const ident=[u.email,u.whatsapp,u.phone].filter(Boolean);
