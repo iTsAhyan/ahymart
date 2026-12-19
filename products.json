@@ -1,13 +1,223 @@
-{"products":[
-{"id":11,"name":"B72-B 6-in-1 Wireless Earbuds","category":"গ্যাজেট","price":1690,"old":2490,"keys":["earbud","ইয়ারবাড","b72"]},
-{"id":12,"name":"FRB N-26 Wireless Neckband","category":"গ্যাজেট","price":990,"old":1390,"keys":["neckband","নেকব্যান্ড"]},
-{"id":13,"name":"Portable Electric Clothes Dryer","category":"হোম ও লিভিং","price":1690,"old":2290,"keys":["dryer","ড্রায়ার","কাপড় শুক"]},
-{"id":15,"name":"Panda Baby Winter Suit","category":"হোম ও লিভিং","price":790,"old":1090,"keys":["baby","বেবি","শিশু"]},
-{"id":16,"name":"A9 Wi-Fi Mini IP Camera","category":"গ্যাজেট","price":890,"old":1290,"keys":["camera","ক্যামেরা","a9"]},
-{"id":17,"name":"3 in 1 Women's Razor & Trimmer","category":"বিউটি","price":850,"old":1150,"keys":["razor","রেজর","ট্রিমার"]},
-{"id":18,"name":"Electric Massage Comb","category":"বিউটি","price":1790,"old":2590,"keys":["massage comb","ম্যাসাজ কম্ব"]},
-{"id":19,"name":"Hismile Teeth Whitening Serum","category":"বিউটি","price":690,"old":990,"keys":["serum","সিরাম","দাঁত"]},
-{"id":20,"name":"Scalp Massage Comb","category":"বিউটি","price":590,"old":850,"keys":["scalp","স্কাল্প"]},
-{"id":21,"name":"Kemei KM-6330 Grooming Kit","category":"বিউটি","price":1090,"old":1490,"keys":["kemei","গ্রুমিং","চুল কাটা","দাড়ি কাটা","clipper"]},
-{"id":22,"name":"Hair Straightener Comb","category":"বিউটি","price":850,"old":1190,"keys":["straightener","স্ট্রেইটনার","চুল সোজা"]}
-]}
+{
+ "products": [
+  {
+   "id": 11,
+   "name": "B72-B 6-in-1 Wireless Earbuds",
+   "category": "গ্যাজেট",
+   "price": 1690,
+   "old": 2490,
+   "keys": [
+    "earbud",
+    "ইয়ারবাড",
+    "b72"
+   ],
+   "brand": "B72-B",
+   "description": "B72-B 6-in-1 wireless earbuds (3 pairs) from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 12,
+   "name": "FRB N-26 Wireless Neckband",
+   "category": "গ্যাজেট",
+   "price": 990,
+   "old": 1390,
+   "keys": [
+    "neckband",
+    "নেকব্যান্ড"
+   ],
+   "brand": "FRB",
+   "description": "FRB N-26 wireless neckband earphone from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 13,
+   "name": "Portable Electric Clothes Dryer",
+   "category": "হোম ও লিভিং",
+   "price": 1690,
+   "old": 2290,
+   "keys": [
+    "dryer",
+    "ড্রায়ার",
+    "কাপড় শুক"
+   ],
+   "brand": "AhyMart",
+   "description": "Portable electric clothes dryer from AhyMart for drying clothes at home. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 15,
+   "name": "Panda Baby Winter Suit",
+   "category": "হোম ও লিভিং",
+   "price": 790,
+   "old": 1090,
+   "keys": [
+    "baby",
+    "বেবি",
+    "শিশু"
+   ],
+   "brand": "AhyMart",
+   "description": "Panda baby winter suit from AhyMart to keep babies warm in winter. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 16,
+   "name": "A9 Wi-Fi Mini IP Camera",
+   "category": "গ্যাজেট",
+   "price": 890,
+   "old": 1290,
+   "keys": [
+    "camera",
+    "ক্যামেরা",
+    "a9"
+   ],
+   "brand": "A9",
+   "description": "A9 Wi-Fi mini IP camera (1080P) from AhyMart for home monitoring. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 17,
+   "name": "3 in 1 Women's Razor & Trimmer",
+   "category": "বিউটি",
+   "price": 850,
+   "old": 1150,
+   "keys": [
+    "razor",
+    "রেজর",
+    "ট্রিমার"
+   ],
+   "brand": "AhyMart",
+   "description": "3 in 1 rechargeable women's razor and eyebrow trimmer from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 18,
+   "name": "Electric Massage Comb",
+   "category": "বিউটি",
+   "price": 1790,
+   "old": 2590,
+   "keys": [
+    "massage comb",
+    "ম্যাসাজ কম্ব"
+   ],
+   "brand": "AhyMart",
+   "description": "Electric massage comb from AhyMart for scalp massage and hair care. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 19,
+   "name": "Hismile Teeth Whitening Serum",
+   "category": "বিউটি",
+   "price": 690,
+   "old": 990,
+   "keys": [
+    "serum",
+    "সিরাম",
+    "দাঁত"
+   ],
+   "brand": "Hismile",
+   "description": "Hismile teeth whitening serum from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 20,
+   "name": "Scalp Massage Comb",
+   "category": "বিউটি",
+   "price": 590,
+   "old": 850,
+   "keys": [
+    "scalp",
+    "স্কাল্প"
+   ],
+   "brand": "AhyMart",
+   "description": "Scalp massage comb from AhyMart for scalp care. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 21,
+   "name": "Kemei KM-6330 Grooming Kit",
+   "category": "বিউটি",
+   "price": 1090,
+   "old": 1490,
+   "keys": [
+    "kemei",
+    "গ্রুমিং",
+    "চুল কাটা",
+    "দাড়ি কাটা",
+    "clipper"
+   ],
+   "brand": "Kemei",
+   "description": "Kemei grooming kit from AhyMart for hair and beard grooming. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 22,
+   "name": "Hair Straightener Comb",
+   "category": "বিউটি",
+   "price": 850,
+   "old": 1190,
+   "keys": [
+    "straightener",
+    "স্ট্রেইটনার",
+    "চুল সোজা"
+   ],
+   "brand": "AhyMart",
+   "description": "Hair straightener comb from AhyMart for straightening hair at home. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  }
+ ]
+}
