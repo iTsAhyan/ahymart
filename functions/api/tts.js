@@ -184,7 +184,7 @@ async function edgeTts(text) {
   const chunks = [];
   try {
     await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("edge tts timeout")), 10000);
+      const timer = setTimeout(() => reject(new Error("edge tts timeout")), 8000);
       const done = (fn, arg) => { clearTimeout(timer); fn(arg); };
       ws.addEventListener("message", (ev) => {
         if (typeof ev.data === "string") {
@@ -240,14 +240,14 @@ async function googleTts(text) {
     rest = rest.slice(cut + 1).trim();
   }
   if (rest) parts.push(rest);
-  const bufs = [];
-  for (const p of parts) {
+  /* Parallel fetch (order preserved) — sequential parts added seconds. */
+  const bufs = await Promise.all(parts.map(async (p) => {
     const u = "https://translate.google.com/translate_tts?ie=UTF-8&tl=bn&client=tw-ob&q=" +
       encodeURIComponent(p);
     const r = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0" } });
     if (!r.ok) throw new Error("google tts " + r.status);
-    bufs.push(new Uint8Array(await r.arrayBuffer()));
-  }
+    return new Uint8Array(await r.arrayBuffer());
+  }));
   const total = bufs.reduce((n, c) => n + c.length, 0);
   const out = new Uint8Array(total);
   let off = 0;
@@ -270,8 +270,12 @@ export async function onRequest(context) {
     });
 
   let audio = null, engine = "";
-  try { audio = await edgeTts(text); engine = "edge-neural"; }
-  catch (e) {
+  /* Edge WS occasionally drops the first connection; one fresh retry
+     is faster and far more human than dropping to Google voice. */
+  for (let attempt = 0; attempt < 2 && !audio; attempt++) {
+    try { audio = await edgeTts(text); engine = "edge-neural"; } catch (e) {}
+  }
+  if (!audio) {
     try { audio = await googleTts(text); engine = "google"; } catch (e2) {}
   }
   if (!audio)
@@ -284,6 +288,7 @@ export async function onRequest(context) {
       "Content-Type": "audio/mpeg",
       "X-TTS-Engine": engine,
       "Cache-Control": "public, max-age=86400",
+      "Content-Length": String(audio.length),
     },
   });
 }
