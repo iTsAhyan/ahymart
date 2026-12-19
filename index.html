@@ -31,7 +31,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261219voice2">
+<link rel="stylesheet" href="style.css?v=20261219voice3">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery (delivery charge in advance), bKash, Nagad, Rocket","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546","https://www.youtube.com/@AhyMartBD"],"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"BD","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":7,"returnMethod":"https://schema.org/ReturnByMail","description":"Damaged or wrong product can be returned within 7 days of delivery. Contact AhyMart support to arrange the return."}}
 </script>
@@ -629,11 +629,14 @@ window.toggleVoiceReply=function(e){window.__ahymartStop(e);var on=!window.__ahy
 /* Neural Bangla voice (2026): /api/tts serves Microsoft Edge neural voice
    bn-BD-NabanitaNeural (human-like), Google TTS fallback server-side, and
    device speechSynthesis only if the endpoint/audio fails. */
-window.__ahymartTtsAudio=null;window.__ahymartTtsSeq=0;
+window.__ahymartTtsAudio=null;window.__ahymartTtsSeq=0;window.__ahymartTtsQueue=[];
 window.__ahymartStopVoice=function(){
   window.__ahymartTtsSeq++;
-  if(window.__ahymartTtsAudio){try{window.__ahymartTtsAudio.pause();
-    window.__ahymartTtsAudio.removeAttribute('src');}catch(e){}}
+  (window.__ahymartTtsQueue||[]).forEach(function(q){
+    try{q.a.pause();q.a.removeAttribute('src');q.a.load();}catch(e){}
+    if(q.url)try{URL.revokeObjectURL(q.url);}catch(e){}
+  });
+  window.__ahymartTtsQueue=[];window.__ahymartTtsAudio=null;
   if(window.speechSynthesis)try{speechSynthesis.cancel();}catch(e){}
 };
 window.__ahymartCleanSpeak=function(t){
@@ -642,47 +645,150 @@ window.__ahymartCleanSpeak=function(t){
     .replace(/https?:\/\/\S+/g,'').replace(/#product-\d+/g,'')
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}•]/gu,'').replace(/\s+/g,' ').trim();
 };
-/* cb(true) when neural audio finished, cb(false) if it could not play
-   (caller then falls back to speechSynthesis). onStart fires on play. */
-window.__ahymartNeuralSpeak=function(clean,onStart,cb){
-  var seq=++window.__ahymartTtsSeq,done=false;
-  var finish=function(ok){if(done)return;done=true;
-    if(window.__ahymartTtsSeq===seq)cb(ok);};
-  try{
-    fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({text:clean.slice(0,600)})})
-    .then(function(r){if(!r.ok)throw new Error('tts '+r.status);
-      window.__ahymartTtsEngine=r.headers.get('X-TTS-Engine')||'';return r.blob();})
-    .then(function(blob){
-      if(window.__ahymartTtsSeq!==seq){finish(false);return;}
-      var url=URL.createObjectURL(blob);
-      var a=window.__ahymartTtsAudio||(window.__ahymartTtsAudio=new Audio());
-      a.src=url;
-      /* Edge audio is already +28% via SSML; Google fallback is slow, speed it up. */
-      try{a.preservesPitch=true;a.playbackRate=(window.__ahymartTtsEngine==='edge-neural'?1:1.25);}catch(e){}
-      a.onplay=function(){if(onStart)onStart();};
-      a.onended=function(){URL.revokeObjectURL(url);finish(true);};
-      a.onerror=function(){URL.revokeObjectURL(url);finish(false);};
-      var pr=a.play();
-      if(pr&&pr.catch)pr.catch(function(){finish(false);});
-    })
-    .catch(function(){finish(false);});
-  }catch(e){finish(false);}
+/* Split into sentence chunks: first chunk short (fast first sound),
+   later chunks ~150 chars. Each chunk is synthesized separately and
+   prefetched in parallel, so playback never waits on one huge blob
+   and a slow chunk cannot stall the ones already playing. */
+window.__ahymartSplitSpeak=function(clean){
+  var parts=String(clean||'').match(/[^।.!?\n]+[।.!?]?/g)||[];
+  parts=parts.map(function(x){return x.trim();}).filter(Boolean);
+  var chunks=[],cur='';
+  var push=function(){if(cur.trim())chunks.push(cur.trim());cur='';};
+  parts.forEach(function(part){
+    var limit=chunks.length?150:90;
+    while(part.length>limit){
+      var room=limit-cur.length-1;
+      if(room<30){push();limit=chunks.length?150:90;continue;}
+      var cut=Math.max(part.lastIndexOf(',',room),part.lastIndexOf('،',room),part.lastIndexOf(' ',room));
+      if(cut<25)cut=room;
+      cur+=(cur?' ':'')+part.slice(0,cut+1).trim();part=part.slice(cut+1).trim();push();
+      limit=150;
+    }
+    if(cur&&cur.length+1+part.length>(chunks.length?150:90))push();
+    cur+=(cur?' ':'')+part;
+  });
+  push();
+  return chunks.length?chunks:[clean];
 };
-window.__ahymartSpeak=function(t,force){
-  if(!force&&!window.__ahymartVoiceOn())return;
-  var clean=window.__ahymartCleanSpeak(t);if(!clean)return;
+window.__ahymartFetchTts=function(chunk,attempt){
+  attempt=attempt||0;
+  var ctl=('AbortController' in window)?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},9000):null;
+  return fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({text:chunk}),signal:ctl?ctl.signal:undefined})
+  .then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw new Error('tts '+r.status);
+    return r.blob().then(function(blob){
+      if(!blob||blob.size<500)throw new Error('tts empty');
+      return {blob:blob,engine:r.headers.get('X-TTS-Engine')||''};});})
+  .catch(function(err){if(timer)clearTimeout(timer);
+    if(attempt<2)return new Promise(function(res){setTimeout(res,350*(attempt+1));})
+      .then(function(){return window.__ahymartFetchTts(chunk,attempt+1);});
+    throw err;});
+};
+/* cb(true) when all neural audio finished; cb(false, remainingText) if a
+   chunk could not play (caller speaks only the remainder via synth).
+   onStart fires exactly when the first chunk actually starts playing,
+   so chat text can be revealed in sync with the voice. */
+window.__ahymartNeuralSpeak=function(clean,onStart,cb){
+  var seq=++window.__ahymartTtsSeq,done=false,started=false;
+  var chunks=window.__ahymartSplitSpeak(clean.slice(0,900));
+  var finish=function(ok,rest){if(done)return;done=true;
+    if(window.__ahymartTtsSeq===seq)cb(ok,rest||'');};
+  /* Prefetch scheduler: up to 3 chunks downloading/decoding at once. */
+  var jobs=new Array(chunks.length),nextLaunch=0,active=0;
+  var launch=function(){
+    while(active<3&&nextLaunch<chunks.length){
+      (function(idx){
+        active++;
+        jobs[idx]=window.__ahymartFetchTts(chunks[idx]).then(function(res){
+          active--;launch();
+          var url=URL.createObjectURL(res.blob);
+          var a=new Audio();a.preload='auto';a.src=url;
+          try{a.preservesPitch=true;
+            a.playbackRate=(res.engine==='edge-neural'?1:1.25);}catch(e){}
+          var q={a:a,url:url};window.__ahymartTtsQueue.push(q);
+          return new Promise(function(resolve){
+            var settled=false;
+            var ready=function(){if(settled)return;settled=true;resolve(q);};
+            if(a.readyState>=3){ready();return;}
+            a.addEventListener('canplay',ready,{once:true});
+            a.addEventListener('error',ready,{once:true});
+            setTimeout(ready,1500); /* never block playback on decode */
+            try{a.load();}catch(e){ready();}
+          });
+        },function(err){active--;launch();throw err;});
+      })(nextLaunch++);
+    }
+  };
+  launch();
+  var play=function(i){
+    if(done||window.__ahymartTtsSeq!==seq)return;
+    if(i>=chunks.length){finish(true);return;}
+    jobs[i].then(function(q){
+      if(done||window.__ahymartTtsSeq!==seq)return;
+      var a=q.a;window.__ahymartTtsAudio=a;
+      var advanced=false;
+      var next=function(){if(advanced)return;advanced=true;
+        try{URL.revokeObjectURL(q.url);}catch(e){}
+        play(i+1);};
+      a.onended=next;
+      a.onerror=function(){if(!advanced){advanced=true;
+        finish(false,chunks.slice(i).join(' '));}};
+      /* Stall watchdog: blob audio is local, so >5s waiting = broken;
+         skip to next chunk instead of hanging mid-sentence. */
+      var stall=null;
+      a.onwaiting=function(){if(stall)clearTimeout(stall);
+        stall=setTimeout(function(){if(!a.ended&&a.readyState<3)next();},5000);};
+      a.onplaying=function(){if(stall)clearTimeout(stall);
+        if(!started){started=true;if(onStart)onStart();}};
+      var pr=a.play();
+      if(pr&&pr.catch)pr.catch(function(){
+        if(!advanced){advanced=true;finish(false,chunks.slice(i).join(' '));}});
+    }).catch(function(){finish(false,chunks.slice(i).join(' '));});
+  };
+  play(0);
+};
+/* Device-voice fallback, also sentence-queued (long single utterances
+   stutter/get cut off in Chrome) with a resume watchdog. */
+window.__ahymartSynthSpeak=function(text,onStart,cb){
+  cb=cb||function(){};
+  if(!window.speechSynthesis){if(onStart)onStart();cb();return;}
+  var chunks=window.__ahymartSplitSpeak(text),i=0,started=false;
+  var watchdog=setInterval(function(){try{speechSynthesis.resume();}catch(e){}},4000);
+  var done=function(){clearInterval(watchdog);cb();};
+  var next=function(){
+    if(i>=chunks.length){done();return;}
+    try{
+      var u=new SpeechSynthesisUtterance(chunks[i++]);
+      u.lang='bn-BD';u.rate=1.25;u.pitch=1;
+      var v=window.__ahymartBnVoice&&window.__ahymartBnVoice();if(v)u.voice=v;
+      u.onstart=function(){if(!started){started=true;if(onStart)onStart();}};
+      u.onend=next;u.onerror=next;
+      speechSynthesis.speak(u);
+    }catch(e){next();}
+  };
+  try{speechSynthesis.cancel();}catch(e){}
+  next();
+  /* If synth never starts (no voice), still reveal text promptly. */
+  setTimeout(function(){if(!started){started=true;if(onStart)onStart();}},2500);
+};
+window.__ahymartSpeak=function(t,force,onStart,onDone){
+  var clean=window.__ahymartCleanSpeak(t);
+  var revealed=false;
+  var reveal=function(){if(revealed)return;revealed=true;if(onStart)onStart();};
+  if((!force&&!window.__ahymartVoiceOn())||!clean){
+    reveal();if(onDone)onDone();return;}
   window.__ahymartStopVoice();
+  window.__ahymartChatState('idle','বলছি… একটু অপেক্ষা 🔊');
   window.__ahymartNeuralSpeak(clean,
-    function(){window.__ahymartChatState('speaking','বলছি… 🔊');},
-    function(ok){
-      if(ok){window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');return;}
-      if(!window.speechSynthesis)return;
-      try{var u=new SpeechSynthesisUtterance(clean);u.lang='bn-BD';u.rate=1.25;u.pitch=1;
-        var v=window.__ahymartBnVoice&&window.__ahymartBnVoice();if(v)u.voice=v;
-        u.onstart=function(){window.__ahymartChatState('speaking','বলছি… 🔊');};
-        u.onend=u.onerror=function(){window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');};
-        speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}
+    function(){reveal();window.__ahymartChatState('speaking','বলছি… 🔊');},
+    function(ok,rest){
+      if(ok){window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');
+        if(onDone)onDone();return;}
+      window.__ahymartSynthSpeak(rest||clean,
+        function(){reveal();window.__ahymartChatState('speaking','বলছি… 🔊');},
+        function(){window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');
+          if(onDone)onDone();});
     });
 };
 window.__ahymartShowProduct=function(id){
@@ -893,16 +999,34 @@ window.sendChatInline=function(e,text,voice,opts){opts=opts||{};
     if(parsed.products.length){var have={};(ans.products||[]).forEach(function(p){have[p.id]=1;});
       ans.products=(ans.products||[]).concat(parsed.products.filter(function(p){return !have[p.id];}));}
     ans.actions=(ans.actions||[]).concat(parsed.actions);
-    if(typing&&typing.parentNode)typing.parentNode.removeChild(typing);
-    window.__ahymartChatAdd(ans.text,false,ans.products);
+    var isCall=!!(opts.call&&window.__ahymartCall&&window.__ahymartCall.active);
+    var willSpeak=isCall||voice||window.__ahymartVoiceOn();
+    var revealed=false;
+    /* Text + product cards appear when the voice starts (typing bubble
+       stays until then), so reading and listening stay in sync. A 9s
+       safety reveal covers a dead TTS path. */
+    var reveal=function(){
+      if(revealed)return;revealed=true;
+      if(typing&&typing.parentNode)typing.parentNode.removeChild(typing);
+      window.__ahymartChatAdd(ans.text,false,ans.products);
+      window.__ahymartRunChatActions(ans.actions,q,isCall);
+      (ans.actions||[]).forEach(function(a){if(a.type==='cartview'&&!isCall)setTimeout(function(){window.closeChatInline();if(window.__ahymartShopkeeper)window.__ahymartShopkeeper.openCart();},600);});
+    };
     window.__ahymartChatHistory.push({role:'user',text:q},{role:'model',text:ans.text});
     if(window.__ahymartChatHistory.length>12)window.__ahymartChatHistory=window.__ahymartChatHistory.slice(-12);
-    var isCall=!!(opts.call&&window.__ahymartCall&&window.__ahymartCall.active);
-    if(isCall)window.__ahymartCallSpeak(ans.speak||ans.text,function(){if(opts.onDone)opts.onDone(ans);});
-    else if(voice||window.__ahymartVoiceOn())window.__ahymartSpeak(ans.speak||ans.text,!!voice);
-    else window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');
-    window.__ahymartRunChatActions(ans.actions,q,isCall);
-    (ans.actions||[]).forEach(function(a){if(a.type==='cartview'&&!isCall)setTimeout(function(){window.closeChatInline();if(window.__ahymartShopkeeper)window.__ahymartShopkeeper.openCart();},600);});
+    if(isCall){
+      if(typing)typing.textContent='আইরা বলছেন…';
+      setTimeout(reveal,9000);
+      window.__ahymartCallSpeak(ans.speak||ans.text,
+        function(){reveal();if(opts.onDone)opts.onDone(ans);},reveal);
+    }else if(willSpeak){
+      if(typing)typing.textContent='বলছি… একটু অপেক্ষা 🔊';
+      setTimeout(reveal,9000);
+      window.__ahymartSpeak(ans.speak||ans.text,!!voice,reveal);
+    }else{
+      reveal();
+      window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');
+    }
     try{fetch('/api/log-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'chat',message:q,reply:ans.text,via:voice?'voice':'text'})}).catch(function(){});}catch(err){}
   };
   var fallback=function(){finish(window.__ahymartChatAnswer(q));};
@@ -972,32 +1096,26 @@ window.__ahymartBnVoice=function(){
 };
 if(window.speechSynthesis){try{speechSynthesis.getVoices();
   speechSynthesis.onvoiceschanged=function(){window.__ahymartBnVoice();};}catch(e){}}
-window.__ahymartCallSpeak=function(t,cb){
+window.__ahymartCallSpeak=function(t,cb,onStart){
   var call=window.__ahymartCall;cb=cb||function(){};
-  if(!call||!call.active){cb();return;}
+  if(!call||!call.active){if(onStart)onStart();cb();return;}
   window.__ahymartCallStopRec();
-  var clean=String(t||'').replace(/\[\[[^\]]+\]\]/g,'').replace(/\*\*([^*]+)\*\*/g,'$1')
-    .replace(/__([^_]+)__/g,'$1').replace(/`([^`]+)`/g,'$1')
-    .replace(/https?:\/\/\S+/g,'').replace(/#product-\d+/g,'')
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}•]/gu,'').replace(/\s+/g,' ').trim();
-  if(!clean){cb();return;}
-  var seq=++call.speakSeq,done=false;
-  var finish=function(){if(done)return;done=true;
+  var clean=window.__ahymartCleanSpeak(t);
+  if(!clean){if(onStart)onStart();cb();return;}
+  var seq=++call.speakSeq,done=false,revealed=false;
+  var reveal=function(){if(revealed)return;revealed=true;if(onStart)onStart();};
+  var finish=function(){if(done)return;done=true;reveal();
     if(call.speakTimer){clearTimeout(call.speakTimer);call.speakTimer=null;}
     if(window.__ahymartCall===call&&call.active&&call.speakSeq===seq)cb();};
-  call.speakTimer=setTimeout(finish,Math.min(45000,5000+clean.length*110));
+  call.speakTimer=setTimeout(finish,Math.min(60000,8000+clean.length*95));
+  window.__ahymartCallSetState('thinking','আইরা বলছেন…');
   window.__ahymartNeuralSpeak(clean,
-    function(){if(call.active)window.__ahymartCallSetState('speaking','আইরা বলছেন…');},
-    function(ok){
+    function(){reveal();if(call.active)window.__ahymartCallSetState('speaking','আইরা বলছেন…');},
+    function(ok,rest){
       if(ok||done){finish();return;}
-      if(!window.speechSynthesis){finish();return;}
-      try{
-        var u=new SpeechSynthesisUtterance(clean);u.lang='bn-BD';u.rate=1.25;u.pitch=1;
-        var v=window.__ahymartBnVoice();if(v)u.voice=v;
-        u.onstart=function(){if(call.active)window.__ahymartCallSetState('speaking','আইরা বলছেন…');};
-        u.onend=finish;u.onerror=finish;
-        speechSynthesis.cancel();speechSynthesis.speak(u);
-      }catch(e){finish();}
+      window.__ahymartSynthSpeak(rest||clean,
+        function(){reveal();if(call.active)window.__ahymartCallSetState('speaking','আইরা বলছেন…');},
+        finish);
     });
 };
 window.__ahymartCallStopRec=function(){
@@ -1144,8 +1262,8 @@ window.endCallInline=function(e){window.__ahymartStop(e);window.__ahymartEndCall
     body:JSON.stringify({visitor_id:vid,session_id:sid,page:page,referrer:document.referrer||''})}).catch(function(){});
 }catch(e){}})();
 </script>
-<script src="account.js?v=20261219voice2"></script>
-<script src="app.js?v=20261219voice2"></script>
+<script src="account.js?v=20261219voice3"></script>
+<script src="app.js?v=20261219voice3"></script>
 <script>
 /* Independent custom-account sync + review loader fallback.
    Runs AFTER account.js/app.js and does not depend on them: the custom
