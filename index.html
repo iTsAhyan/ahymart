@@ -31,7 +31,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261219voice3">
+<link rel="stylesheet" href="style.css?v=20261219voice4">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery (delivery charge in advance), bKash, Nagad, Rocket","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546","https://www.youtube.com/@AhyMartBD"],"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"BD","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":7,"returnMethod":"https://schema.org/ReturnByMail","description":"Damaged or wrong product can be returned within 7 days of delivery. Contact AhyMart support to arrange the return."}}
 </script>
@@ -729,10 +729,13 @@ window.__ahymartNeuralSpeak=function(clean,onStart,cb){
       var a=q.a;window.__ahymartTtsAudio=a;
       var advanced=false;
       var next=function(){if(advanced)return;advanced=true;
+        if(stall)clearTimeout(stall);
+        try{a.pause();}catch(e){}
         try{URL.revokeObjectURL(q.url);}catch(e){}
         play(i+1);};
       a.onended=next;
       a.onerror=function(){if(!advanced){advanced=true;
+        if(stall)clearTimeout(stall);try{a.pause();}catch(e){}
         finish(false,chunks.slice(i).join(' '));}};
       /* Stall watchdog: blob audio is local, so >5s waiting = broken;
          skip to next chunk instead of hanging mid-sentence. */
@@ -1099,15 +1102,35 @@ if(window.speechSynthesis){try{speechSynthesis.getVoices();
 window.__ahymartCallSpeak=function(t,cb,onStart){
   var call=window.__ahymartCall;cb=cb||function(){};
   if(!call||!call.active){if(onStart)onStart();cb();return;}
+  /* Half-duplex hard gate: mic stays OFF for the whole reply, whatever
+     ambient sound / echo the phone hears. Only finish() reopens it. */
+  call.busy=true;call.speaking=true;
   window.__ahymartCallStopRec();
   var clean=window.__ahymartCleanSpeak(t);
-  if(!clean){if(onStart)onStart();cb();return;}
+  if(!clean){call.speaking=false;if(onStart)onStart();cb();return;}
   var seq=++call.speakSeq,done=false,revealed=false;
   var reveal=function(){if(revealed)return;revealed=true;if(onStart)onStart();};
   var finish=function(){if(done)return;done=true;reveal();
     if(call.speakTimer){clearTimeout(call.speakTimer);call.speakTimer=null;}
+    call.speaking=false;
+    /* Echo tail: speaker sound still in the room / phone for a moment.
+       Mic must not reopen into it, or she hears herself and cuts off. */
+    call.guardUntil=Date.now()+800;
+    window.__ahymartStopVoice(); /* kill any late chunk so it cannot start over the mic */
     if(window.__ahymartCall===call&&call.active&&call.speakSeq===seq)cb();};
-  call.speakTimer=setTimeout(finish,Math.min(60000,8000+clean.length*95));
+  /* Safety timer only: if audio is still actually playing when it fires
+     (slow TTS fetch + long reply), re-arm instead of reopening the mic
+     over her own voice -- that was cutting her off mid-sentence. */
+  var deadline=Date.now()+180000;
+  var arm=function(ms){call.speakTimer=setTimeout(function(){
+    if(done)return;
+    var a=window.__ahymartTtsAudio;
+    var playing=(a&&!a.paused&&!a.ended)||
+      (window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));
+    if(playing&&Date.now()<deadline){arm(3000);return;}
+    finish();
+  },ms);};
+  arm(Math.min(90000,12000+clean.length*130));
   window.__ahymartCallSetState('thinking','আইরা বলছেন…');
   window.__ahymartNeuralSpeak(clean,
     function(){reveal();if(call.active)window.__ahymartCallSetState('speaking','আইরা বলছেন…');},
@@ -1121,12 +1144,32 @@ window.__ahymartCallSpeak=function(t,cb,onStart){
 window.__ahymartCallStopRec=function(){
   var call=window.__ahymartCall;if(!call)return;
   if(call.restartTimer){clearTimeout(call.restartTimer);call.restartTimer=null;}
-  if(call.rec&&call.recRunning){try{call.rec.stop();}catch(e){}}
+  if(call.resumeTimer){clearTimeout(call.resumeTimer);call.resumeTimer=null;}
+  call.recGen=(call.recGen||0)+1; /* invalidate any in-flight start/result */
+  /* abort() (not stop()): discards buffered results and releases the mic
+     fast. Must run even when recRunning is still false -- a start() that
+     has not fired onstart yet would otherwise open the mic mid-playback,
+     ducking/cutting her voice on Android and feeding her echo back. */
+  if(call.rec){try{call.rec.abort();}catch(e){try{call.rec.stop();}catch(e2){}}}
+  call.recRunning=false;
 };
 window.__ahymartCallListen=function(){
   var call=window.__ahymartCall;
-  if(!call||!call.active||call.muted||call.busy||call.recRunning)return;
-  try{call.rec.start();}catch(e){}
+  if(!call||!call.active||call.muted||call.busy||call.speaking||call.recRunning)return;
+  var wait=(call.guardUntil||0)-Date.now();
+  if(wait>0){ /* echo tail still passing; open mic only after it */
+    if(call.resumeTimer)clearTimeout(call.resumeTimer);
+    call.resumeTimer=setTimeout(function(){call.resumeTimer=null;
+      window.__ahymartCallListen();},wait+50);
+    return;
+  }
+  try{call.rec.start();call.listenRetries=0;}
+  catch(e){ /* previous (aborted) session not ended yet: retry shortly */
+    if((call.listenRetries=(call.listenRetries||0)+1)>8)return;
+    if(call.resumeTimer)clearTimeout(call.resumeTimer);
+    call.resumeTimer=setTimeout(function(){call.resumeTimer=null;
+      window.__ahymartCallListen();},450);
+  }
 };
 window.__ahymartCallResume=function(){
   var call=window.__ahymartCall;
@@ -1139,13 +1182,15 @@ window.__ahymartCallResume=function(){
     if(window.__ahymartShopkeeper)window.__ahymartShopkeeper.checkout(id);
     return;
   }
+  call.speaking=false;
   if(call.muted){window.__ahymartCallSetState('idle','মিউট করা আছে 🔇');return;}
   window.__ahymartCallSetState('listening','শুনছি… বলুন 🎤');
+  /* Listen() itself waits out guardUntil (echo tail) before opening mic. */
   window.__ahymartCallListen();
 };
 window.__ahymartCallAsk=function(t){
   var call=window.__ahymartCall;
-  if(!call||!call.active||call.busy)return;
+  if(!call||!call.active||call.busy||call.speaking)return;
   call.busy=true;
   window.__ahymartCallStopRec();
   window.__ahymartCallSetState('thinking','ভাবছি…');
@@ -1161,9 +1206,10 @@ window.startCallInline=function(e){
     return false;
   }
   var panel=window.__ahymartCallEl('callPanel');if(!panel)return false;
-  var call=window.__ahymartCall={active:true,muted:false,busy:false,recRunning:false,
-    speakSeq:0,speakTimer:null,restartTimer:null,timerInt:null,startedAt:Date.now(),
-    pendingCheckout:null,rec:null};
+  var call=window.__ahymartCall={active:true,muted:false,busy:false,speaking:false,
+    recRunning:false,recGen:0,guardUntil:0,
+    speakSeq:0,speakTimer:null,restartTimer:null,resumeTimer:null,timerInt:null,
+    startedAt:Date.now(),pendingCheckout:null,rec:null};
   panel.hidden=false;
   var btn=window.__ahymartCallEl('callBtn');if(btn)btn.classList.add('in-call');
   var mute=window.__ahymartCallEl('callMute');
@@ -1177,22 +1223,38 @@ window.startCallInline=function(e){
   tick();call.timerInt=setInterval(tick,500);
   var rec=new SR();call.rec=rec;
   rec.lang='bn-BD';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
-  rec.onstart=function(){call.recRunning=true;
-    if(call.active&&!call.busy&&!call.muted)
-      window.__ahymartCallSetState('listening','শুনছি… বলুন 🎤');};
+  rec.onstart=function(){
+    if(!call.active||call.busy||call.speaking||call.muted){
+      /* Mic opened late, while she is speaking/thinking: kill it at once.
+         An open mic during playback ducks/cuts her voice on Android. */
+      call.recRunning=false;
+      try{rec.abort();}catch(e){}
+      return;
+    }
+    call.recRunning=true;
+    window.__ahymartCallSetState('listening','শুনছি… বলুন 🎤');};
   rec.onresult=function(ev){
-    if(!call.active||call.busy||call.muted)return;
-    var interim='',final='';
+    /* Nothing heard while she speaks (echo, TV, fan, people nearby) may
+       interrupt her: results in that window are dropped, not queued. */
+    if(!call.active||call.busy||call.speaking||call.muted)return;
+    if(Date.now()<(call.guardUntil||0))return;
+    var interim='',final='',conf=1;
     for(var i=ev.resultIndex;i<ev.results.length;i++){
       var r=ev.results[i];if(!r||!r[0])continue;
-      if(r.isFinal)final+=r[0].transcript;else interim+=r[0].transcript;
+      if(r.isFinal){final+=r[0].transcript;
+        if(r[0].confidence)conf=Math.min(conf,r[0].confidence);}
+      else interim+=r[0].transcript;
     }
     if(interim)window.__ahymartCallTranscript('আপনি: '+interim+'…');
     final=final.trim();
-    if(final)window.__ahymartCallAsk(final.slice(0,500));
+    /* Ambient-noise guard: very low-confidence or symbol-only finals are
+       background sound, not the customer talking to her. */
+    if(final&&conf>=0.35&&final.length>=2&&/[\u0980-\u09FFa-zA-Z0-9]/.test(final))
+      window.__ahymartCallAsk(final.slice(0,500));
   };
   rec.onerror=function(ev){
     var err=ev&&ev.error?ev.error:'';
+    if(err==='aborted'||err==='no-speech')return; /* half-duplex pause / silence */
     if(err==='not-allowed'||err==='service-not-allowed'||err==='audio-capture'){
       window.__ahymartEndCall(true);
       window.__ahymartChatAdd('মাইক্রোফোনের অনুমতি পাইনি 😅 ব্রাউজারের সেটিংসে এই সাইটের জন্য মাইক্রোফোন Allow করে আবার 📞 কল করুন — অথবা লিখে কথা বলুন।',false);
@@ -1200,9 +1262,10 @@ window.startCallInline=function(e){
   };
   rec.onend=function(){
     call.recRunning=false;
-    if(call.active&&!call.muted&&!call.busy){
+    if(call.active&&!call.muted&&!call.busy&&!call.speaking){
       call.restartTimer=setTimeout(function(){window.__ahymartCallListen();},350);
     }
+    /* While speaking: no restart at all. Resume() reopens after guard. */
   };
   setTimeout(function(){
     if(!call.active)return;
@@ -1262,8 +1325,8 @@ window.endCallInline=function(e){window.__ahymartStop(e);window.__ahymartEndCall
     body:JSON.stringify({visitor_id:vid,session_id:sid,page:page,referrer:document.referrer||''})}).catch(function(){});
 }catch(e){}})();
 </script>
-<script src="account.js?v=20261219voice3"></script>
-<script src="app.js?v=20261219voice3"></script>
+<script src="account.js?v=20261219voice4"></script>
+<script src="app.js?v=20261219voice4"></script>
 <script>
 /* Independent custom-account sync + review loader fallback.
    Runs AFTER account.js/app.js and does not depend on them: the custom
