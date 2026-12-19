@@ -283,8 +283,6 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
         <button type="submit" class="btn btn-primary btn-block" id="profileSave">💾 প্রোফাইল সেভ করুন</button>
       </form>
       <div id="profileStats" class="co-summary"></div>
-      <div class="profile-history"><h4>🔔 Notifications</h4><div id="notifList"><p class="history-empty">লোড হচ্ছে…</p></div></div>
-      </div>
       <div class="profile-history">
         <h4>📦 আমার অর্ডার হিস্ট্রি</h4>
         <div id="orderHistory"><p class="history-empty">লোড হচ্ছে…</p></div>
@@ -292,6 +290,14 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
       <button type="button" class="btn btn-outline btn-block" id="authTrack" onclick="openTrackInline(event)">📦 অর্ডার ট্র্যাক করুন</button>
       <button type="button" class="btn btn-outline btn-block" id="authLogout">লগআউট করুন</button>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="notifOverlay" hidden onclick="if(event.target===this)closeOverlayInline(event,'notifOverlay')">
+  <div class="modal checkout" role="dialog" aria-modal="true" aria-labelledby="notifTitle">
+    <button class="x" id="notifClose" onclick="closeOverlayInline(event,'notifOverlay')" aria-label="বন্ধ করুন">✕</button>
+    <h3 id="notifTitle">🔔 নোটিফিকেশন</h3>
+    <div id="notifList"><p class="history-empty">লোড হচ্ছে…</p></div>
   </div>
 </div>
 
@@ -637,7 +643,7 @@ window.submitReviewInline=function(e){
   }).catch(function(){fail('রিভিউ পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।');});
   return false;
 };
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){window.closeMenu();window.closeChatInline();window.closeAuthInline();var t=document.getElementById('trackOverlay');if(t&&!t.hidden)window.closeOverlayInline(e,'trackOverlay');}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){window.closeMenu();window.closeChatInline();window.closeAuthInline();var no=document.getElementById('notifOverlay');if(no&&!no.hidden)window.closeOverlayInline(e,'notifOverlay');var t=document.getElementById('trackOverlay');if(t&&!t.hidden)window.closeOverlayInline(e,'trackOverlay');}});
 document.addEventListener('click',function(e){var t=e.target;var d=document.getElementById('menuDrawer');if(d&&!d.hidden&&t.closest&&!t.closest('#menuDrawer')&&!t.closest('#menuBtn'))window.closeMenu();var c=document.getElementById('chatBox');if(c&&!c.hidden&&t.closest&&!t.closest('#chatBox')&&!t.closest('#floatMsg')&&!t.closest('#menuChat'))window.closeChatInline();});
 </script>
 <script>
@@ -1105,16 +1111,23 @@ window.openAccountInline=function(e){if(e)e.preventDefault();window.closeMenu&&c
      return '<div><span>⏳ Payment Verification চলছে ('+esc(c.reference)+')</span><span>'+mins+' মিনিট ধরে</span></div>'}).join('')
      :'<div><span>💳 Payment Verification</span><span>চলমান নেই</span></div>')
    +((d.claims||[]).some(function(c){return c.status==='matched'||c.status==='approved'})?'<div><span>✅ Payment Verified</span><span>হ্যাঁ</span></div>':'');
-  document.getElementById('notifList').innerHTML=(d.notifications||[]).length?d.notifications.map(function(n){
-    return '<div class="review-item"><strong>'+esc(n.title)+'</strong><p>'+esc(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString()+'</small></div>'}).join(''):'<p class="history-empty">কোনো notification নেই</p>';
-  document.getElementById('myMessages').innerHTML=(d.messages||[]).length?d.messages.map(function(m){
+  var mm=document.getElementById('myMessages');if(mm)mm.innerHTML=(d.messages||[]).length?d.messages.map(function(m){
     return '<div class="review-item"><strong>'+esc(m.type)+'</strong><p>'+esc(m.message)+'</p>'+(m.reply?'<p>💬 Admin Reply: '+esc(m.reply)+'</p>':'<small>⏳ Reply অপেক্ষমাণ</small>')+'</div>'}).join(''):'<p class="history-empty">কোনো support মেসেজ নেই</p>';
   var oh=document.getElementById('orderHistory');
   oh.innerHTML=(d.orders||[]).length?d.orders.map(function(o){var confirmed=(d.claims||[]).some(function(c){return c.reference===o.payment_reference});var label=o.status==='pending'?(confirmed?'⏳ Payment Verification চলছে':'💳 Payment বাকি — Confirm Payment করলে verification শুরু হবে'):esc(o.status);return '<div class="review-item"><strong>'+esc(o.order_number)+'</strong> — '+label+'<p>৳'+esc(o.total)+' • '+esc(o.payment_reference||'')+'</p><small>'+new Date(o.created_at).toLocaleString()+'</small></div>'}).join(''):'<p class="history-empty">এখনো কোনো অর্ডার নেই</p>';
  });};
 window.openNotifInline=function(e){if(e)e.preventDefault();
  if(!(window.__ahymartCustomUser&&window.__ahymartCustomUser())){location.href='login.html';return}
- window.openAccountInline();setTimeout(function(){var n=document.getElementById('notifList');if(n)n.scrollIntoView({behavior:'smooth'})},300);window.__ahymartApi('/api/auth?action=notify-read');
+ window.closeMenu&&closeMenu();
+ document.querySelectorAll('.overlay').forEach(function(o){o.hidden=true});
+ var o=document.getElementById('notifOverlay');if(o)o.hidden=false;document.body.style.overflow='hidden';
+ var list=document.getElementById('notifList');if(list)list.innerHTML='<p class="history-empty">লোড হচ্ছে…</p>';
+ var esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+ window.__ahymartApi('/api/auth?action=dashboard').then(function(r){var d=r.data;
+  if(list)list.innerHTML=(d&&d.success&&(d.notifications||[]).length)?d.notifications.map(function(n){
+   return '<div class="review-item"><strong>'+esc(n.title)+'</strong><p>'+esc(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString()+'</small></div>'}).join(''):'<p class="history-empty">কোনো notification নেই</p>';
+ }).catch(function(){if(list)list.innerHTML='<p class="history-empty">কোনো notification নেই</p>';});
+ window.__ahymartApi('/api/auth?action=notify-read');
  var b=document.getElementById('notifCount');if(b)b.hidden=true;};
 document.addEventListener('DOMContentLoaded',function(){
  var lo=document.getElementById('authLogout');if(lo)lo.addEventListener('click',function(){
