@@ -218,6 +218,393 @@
     "currency": "BDT"
    },
    "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 23,
+   "name": "Hollyland Lark M2 Wireless Microphone",
+   "category": "গ্যাজেট",
+   "price": 1890,
+   "old": 2590,
+   "keys": [
+    "microphone",
+    "মাইক্রোফোন",
+    "hollyland",
+    "lark"
+   ],
+   "brand": "Hollyland",
+   "description": "Hollyland Lark M2 Wireless Microphone from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 24,
+   "name": "JBL Boombox Mini Speaker",
+   "category": "গ্যাজেট",
+   "price": 2100,
+   "old": 2890,
+   "keys": [
+    "speaker",
+    "স্পিকার",
+    "jbl",
+    "boombox"
+   ],
+   "brand": "JBL",
+   "description": "JBL Boombox Mini Speaker from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 25,
+   "name": "Philips Electric Iron",
+   "category": "হোম ও লিভিং",
+   "price": 1890,
+   "old": 2590,
+   "keys": [
+    "iron",
+    "আয়রন",
+    "philips",
+    "ইস্ত্রি"
+   ],
+   "brand": "Philips",
+   "description": "Philips Electric Iron from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 26,
+   "name": "Hand Warmer Power Bank",
+   "category": "গ্যাজেট",
+   "price": 1450,
+   "old": 1990,
+   "keys": [
+    "hand warmer",
+    "power bank",
+    "হ্যান্ড ওয়ার্মার",
+    "পাওয়ার ব্যাংক"
+   ],
+   "brand": "AhyMart",
+   "description": "Hand Warmer Power Bank from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 27,
+   "name": "Raizel Desk Lamp",
+   "category": "হোম ও লিভিং",
+   "price": 1490,
+   "old": 2090,
+   "keys": [
+    "desk lamp",
+    "ডেস্ক ল্যাম্প",
+    "raizel",
+    "ল্যাম্প"
+   ],
+   "brand": "Raizel",
+   "description": "Raizel Desk Lamp from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 28,
+   "name": "Electric Fabric Shaver",
+   "category": "হোম ও লিভিং",
+   "price": 990,
+   "old": 1390,
+   "keys": [
+    "fabric shaver",
+    "লিন্ট",
+    "কাপড় পরিষ্কার"
+   ],
+   "brand": "AhyMart",
+   "description": "Electric Fabric Shaver from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 29,
+   "name": "Plokama Tripod Stand",
+   "category": "গ্যাজেট",
+   "price": 1190,
+   "old": 1590,
+   "keys": [
+    "tripod",
+    "ট্রাইপড",
+    "plokama"
+   ],
+   "brand": "Plokama",
+   "description": "Plokama Tripod Stand from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 30,
+   "name": "160W GaN Fast Charger",
+   "category": "গ্যাজেট",
+   "price": 990,
+   "old": 1390,
+   "keys": [
+    "charger",
+    "চার্জার",
+    "gan",
+    "160w"
+   ],
+   "brand": "AhyMart",
+   "description": "160W GaN Fast Charger from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 31,
+   "name": "Transparent Wireless Mouse",
+   "category": "গ্যাজেট",
+   "price": 990,
+   "old": 1390,
+   "keys": [
+    "mouse",
+    "মাউস",
+    "transparent"
+   ],
+   "brand": "AhyMart",
+   "description": "Transparent Wireless Mouse from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 32,
+   "name": "Grain Dispenser Storage Box",
+   "category": "হোম ও লিভিং",
+   "price": 1790,
+   "old": 2490,
+   "keys": [
+    "grain dispenser",
+    "চাল",
+    "ডাল",
+    "স্টোরেজ"
+   ],
+   "brand": "AhyMart",
+   "description": "Grain Dispenser Storage Box from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 33,
+   "name": "Multi-Layer Shoe Rack",
+   "category": "হোম ও লিভিং",
+   "price": 990,
+   "old": 1390,
+   "keys": [
+    "shoe rack",
+    "জুতার র্যাক",
+    "শু র্যাক"
+   ],
+   "brand": "AhyMart",
+   "description": "Multi-Layer Shoe Rack from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 34,
+   "name": "Galaxy Star Projector Light",
+   "category": "হোম ও লিভিং",
+   "price": 950,
+   "old": 1290,
+   "keys": [
+    "galaxy projector",
+    "প্রজেক্টর",
+    "স্টার লাইট"
+   ],
+   "brand": "AhyMart",
+   "description": "Galaxy Star Projector Light from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 35,
+   "name": "Waterproof Bed Sheet",
+   "category": "হোম ও লিভিং",
+   "price": 1590,
+   "old": 2190,
+   "keys": [
+    "waterproof bed sheet",
+    "বেড শিট",
+    "ওয়াটারপ্রুফ"
+   ],
+   "brand": "AhyMart",
+   "description": "Waterproof Bed Sheet from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 36,
+   "name": "Electric Cooking Pot",
+   "category": "হোম ও লিভিং",
+   "price": 990,
+   "old": 1390,
+   "keys": [
+    "cooking pot",
+    "রান্নার পট",
+    "কুকিং"
+   ],
+   "brand": "AhyMart",
+   "description": "Electric Cooking Pot from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 37,
+   "name": "H2O Humidifier",
+   "category": "হোম ও লিভিং",
+   "price": 650,
+   "old": 890,
+   "keys": [
+    "humidifier",
+    "হিউমিডিফায়ার",
+    "h2o"
+   ],
+   "brand": "AhyMart",
+   "description": "H2O Humidifier from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 38,
+   "name": "Rice Water Shampoo",
+   "category": "বিউটি",
+   "price": 990,
+   "old": 1390,
+   "keys": [
+    "shampoo",
+    "শ্যাম্পু",
+    "rice water"
+   ],
+   "brand": "AhyMart",
+   "description": "Rice Water Shampoo from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 39,
+   "name": "Dental Water Flosser",
+   "category": "বিউটি",
+   "price": 1250,
+   "old": 1690,
+   "keys": [
+    "dental flosser",
+    "ফ্লসার",
+    "দাঁত"
+   ],
+   "brand": "AhyMart",
+   "description": "Dental Water Flosser from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 40,
+   "name": "OSUFI Whitening Cream",
+   "category": "বিউটি",
+   "price": 790,
+   "old": 1090,
+   "keys": [
+    "osufi",
+    "ক্রিম",
+    "cream"
+   ],
+   "brand": "OSUFI",
+   "description": "OSUFI Whitening Cream from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 41,
+   "name": "Mesh Nebulizer Machine",
+   "category": "হোম ও লিভিং",
+   "price": 750,
+   "old": 990,
+   "keys": [
+    "nebulizer",
+    "নেবুলাইজার",
+    "mesh"
+   ],
+   "brand": "AhyMart",
+   "description": "Mesh Nebulizer Machine from AhyMart. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
   }
  ]
 }
