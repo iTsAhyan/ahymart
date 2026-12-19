@@ -31,7 +31,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261219callfix">
+<link rel="stylesheet" href="style.css?v=20261219voice1">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery (delivery charge in advance), bKash, Nagad, Rocket","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546","https://www.youtube.com/@AhyMartBD"],"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"BD","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":7,"returnMethod":"https://schema.org/ReturnByMail","description":"Damaged or wrong product can be returned within 7 days of delivery. Contact AhyMart support to arrange the return."}}
 </script>
@@ -624,15 +624,63 @@ window.__ahymartVoiceOn=function(){try{return localStorage.getItem('ahymart_voic
 window.toggleVoiceReply=function(e){window.__ahymartStop(e);var on=!window.__ahymartVoiceOn();
   try{localStorage.setItem('ahymart_voice_reply',on?'1':'0');}catch(err){}
   var b=document.getElementById('voiceToggle');if(b){b.textContent=on?'🔊':'🔇';b.setAttribute('aria-pressed',String(on));b.title=on?'ভয়েস উত্তর চালু':'ভয়েস উত্তর বন্ধ';}
-  if(!on&&window.speechSynthesis)try{speechSynthesis.cancel();}catch(err){}
+  if(!on)window.__ahymartStopVoice();
   window.__ahymartChatState('idle',on?'ভয়েস উত্তর চালু 🔊':'ভয়েস উত্তর বন্ধ 🔇');return false;};
+/* Neural Bangla voice (2026): /api/tts serves Microsoft Edge neural voice
+   bn-BD-NabanitaNeural (human-like), Google TTS fallback server-side, and
+   device speechSynthesis only if the endpoint/audio fails. */
+window.__ahymartTtsAudio=null;window.__ahymartTtsSeq=0;
+window.__ahymartStopVoice=function(){
+  window.__ahymartTtsSeq++;
+  if(window.__ahymartTtsAudio){try{window.__ahymartTtsAudio.pause();
+    window.__ahymartTtsAudio.removeAttribute('src');}catch(e){}}
+  if(window.speechSynthesis)try{speechSynthesis.cancel();}catch(e){}
+};
+window.__ahymartCleanSpeak=function(t){
+  return String(t||'').replace(/\[\[[^\]]+\]\]/g,'').replace(/\*\*([^*]+)\*\*/g,'$1')
+    .replace(/__([^_]+)__/g,'$1').replace(/`([^`]+)`/g,'$1')
+    .replace(/https?:\/\/\S+/g,'').replace(/#product-\d+/g,'')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}•]/gu,'').replace(/\s+/g,' ').trim();
+};
+/* cb(true) when neural audio finished, cb(false) if it could not play
+   (caller then falls back to speechSynthesis). onStart fires on play. */
+window.__ahymartNeuralSpeak=function(clean,onStart,cb){
+  var seq=++window.__ahymartTtsSeq,done=false;
+  var finish=function(ok){if(done)return;done=true;
+    if(window.__ahymartTtsSeq===seq)cb(ok);};
+  try{
+    fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text:clean.slice(0,600)})})
+    .then(function(r){if(!r.ok)throw new Error('tts '+r.status);return r.blob();})
+    .then(function(blob){
+      if(window.__ahymartTtsSeq!==seq){finish(false);return;}
+      var url=URL.createObjectURL(blob);
+      var a=window.__ahymartTtsAudio||(window.__ahymartTtsAudio=new Audio());
+      a.src=url;
+      a.onplay=function(){if(onStart)onStart();};
+      a.onended=function(){URL.revokeObjectURL(url);finish(true);};
+      a.onerror=function(){URL.revokeObjectURL(url);finish(false);};
+      var pr=a.play();
+      if(pr&&pr.catch)pr.catch(function(){finish(false);});
+    })
+    .catch(function(){finish(false);});
+  }catch(e){finish(false);}
+};
 window.__ahymartSpeak=function(t,force){
-  if((!force&&!window.__ahymartVoiceOn())||!window.speechSynthesis)return;
-  try{var clean=String(t).replace(/\[\[[^\]]+\]\]/g,'').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/__([^_]+)__/g,'$1').replace(/`([^`]+)`/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/#product-\d+/g,'').replace(/[🤖🛍️✅💰🚚🛒🎤💬📦↩️👀🔗⭐•]/g,'');
-    var u=new SpeechSynthesisUtterance(clean);u.lang='bn-BD';u.rate=1;
-    u.onstart=function(){window.__ahymartChatState('speaking','বলছি… 🔊');};
-    u.onend=u.onerror=function(){window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');};
-    speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}
+  if(!force&&!window.__ahymartVoiceOn())return;
+  var clean=window.__ahymartCleanSpeak(t);if(!clean)return;
+  window.__ahymartStopVoice();
+  window.__ahymartNeuralSpeak(clean,
+    function(){window.__ahymartChatState('speaking','বলছি… 🔊');},
+    function(ok){
+      if(ok){window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');return;}
+      if(!window.speechSynthesis)return;
+      try{var u=new SpeechSynthesisUtterance(clean);u.lang='bn-BD';u.rate=1;
+        var v=window.__ahymartBnVoice&&window.__ahymartBnVoice();if(v)u.voice=v;
+        u.onstart=function(){window.__ahymartChatState('speaking','বলছি… 🔊');};
+        u.onend=u.onerror=function(){window.__ahymartChatState('idle','AhyMart সেলসওম্যান • অনলাইন');};
+        speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}
+    });
 };
 window.__ahymartShowProduct=function(id){
   window.closeChatInline();
@@ -929,19 +977,25 @@ window.__ahymartCallSpeak=function(t,cb){
     .replace(/__([^_]+)__/g,'$1').replace(/`([^`]+)`/g,'$1')
     .replace(/https?:\/\/\S+/g,'').replace(/#product-\d+/g,'')
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}•]/gu,'').replace(/\s+/g,' ').trim();
-  if(!clean||!window.speechSynthesis){cb();return;}
+  if(!clean){cb();return;}
   var seq=++call.speakSeq,done=false;
   var finish=function(){if(done)return;done=true;
     if(call.speakTimer){clearTimeout(call.speakTimer);call.speakTimer=null;}
     if(window.__ahymartCall===call&&call.active&&call.speakSeq===seq)cb();};
-  try{
-    var u=new SpeechSynthesisUtterance(clean);u.lang='bn-BD';u.rate=0.98;u.pitch=1.05;
-    var v=window.__ahymartBnVoice();if(v)u.voice=v;
-    u.onstart=function(){if(call.active)window.__ahymartCallSetState('speaking','আইরা বলছেন…');};
-    u.onend=finish;u.onerror=finish;
-    call.speakTimer=setTimeout(finish,Math.min(30000,2500+clean.length*110));
-    speechSynthesis.cancel();speechSynthesis.speak(u);
-  }catch(e){finish();}
+  call.speakTimer=setTimeout(finish,Math.min(45000,6000+clean.length*160));
+  window.__ahymartNeuralSpeak(clean,
+    function(){if(call.active)window.__ahymartCallSetState('speaking','আইরা বলছেন…');},
+    function(ok){
+      if(ok||done){finish();return;}
+      if(!window.speechSynthesis){finish();return;}
+      try{
+        var u=new SpeechSynthesisUtterance(clean);u.lang='bn-BD';u.rate=0.98;u.pitch=1.05;
+        var v=window.__ahymartBnVoice();if(v)u.voice=v;
+        u.onstart=function(){if(call.active)window.__ahymartCallSetState('speaking','আইরা বলছেন…');};
+        u.onend=finish;u.onerror=finish;
+        speechSynthesis.cancel();speechSynthesis.speak(u);
+      }catch(e){finish();}
+    });
 };
 window.__ahymartCallStopRec=function(){
   var call=window.__ahymartCall;if(!call)return;
@@ -981,7 +1035,7 @@ window.startCallInline=function(e){
   window.__ahymartStop(e);window.openChatInline();
   if(window.__ahymartCall&&window.__ahymartCall.active)return false;
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR||!window.speechSynthesis){
+  if(!SR){
     window.__ahymartChatAdd('দুঃখিত, এই ব্রাউজারে সরাসরি কল সাপোর্ট নেই 😅 Chrome ব্রাউজারে (Android/কম্পিউটার) চেষ্টা করুন — অথবা এখানেই লিখে/🎤 চেপে কথা বলুন, আমি আছি।',false);
     return false;
   }
@@ -1056,7 +1110,7 @@ window.__ahymartEndCall=function(silent){
   if(call.timerInt)clearInterval(call.timerInt);
   if(call.speakTimer)clearTimeout(call.speakTimer);
   window.__ahymartCallStopRec();
-  if(window.speechSynthesis)try{speechSynthesis.cancel();}catch(e){}
+  window.__ahymartStopVoice();
   var panel=window.__ahymartCallEl('callPanel');if(panel)panel.hidden=true;
   var btn=window.__ahymartCallEl('callBtn');if(btn)btn.classList.remove('in-call');
   var sec=Math.max(0,Math.round((Date.now()-call.startedAt)/1000));
@@ -1087,8 +1141,8 @@ window.endCallInline=function(e){window.__ahymartStop(e);window.__ahymartEndCall
     body:JSON.stringify({visitor_id:vid,session_id:sid,page:page,referrer:document.referrer||''})}).catch(function(){});
 }catch(e){}})();
 </script>
-<script src="account.js?v=20261219fix1"></script>
-<script src="app.js?v=20261219fix1"></script>
+<script src="account.js?v=20261219voice1"></script>
+<script src="app.js?v=20261219voice1"></script>
 <script>
 /* Independent custom-account sync + review loader fallback.
    Runs AFTER account.js/app.js and does not depend on them: the custom
