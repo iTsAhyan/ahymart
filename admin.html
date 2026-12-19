@@ -171,7 +171,7 @@ function renderAll(){
  document.querySelector('#customUsers tbody').innerHTML=(D.users||[]).map(function(u){
   return '<tr><td>'+esc(u.name)+'</td><td>'+esc(u.email||u.whatsapp||'-')+'</td><td><span class="badge '+(u.verified?'green':'red')+'">'+(u.verified?'verified':'pending')+'</span></td><td>'+esc(u.phone||'-')+'</td></tr>'}).join('')||'<tr><td colspan=4>User nai</td></tr>';
  document.querySelector('#profiles tbody').innerHTML=D.profiles.filter(function(p){return match(p.name+p.phone)}).slice(0,50)
-  .map(function(p){return '<tr><td>'+esc(p.name||'-')+'</td><td>'+esc(p.phone||'-')+'</td><td>'+esc(p.district||'-')+'</td><td><small>'+esc(p.address||'')+'</small></td></tr>'}).join('')||'<tr><td colspan=4>Account nai</td></tr>';
+  .map(function(p){return '<tr><td>'+esc(p.name||'-')+'</td><td>'+esc(p.phone||'-')+'</td><td>'+esc([p.thana,p.district].filter(Boolean).join(', ')||'-')+'</td><td><small>'+esc(p.address||'')+'</small></td></tr>'}).join('')||'<tr><td colspan=4>Account nai</td></tr>';
 }
 async function createCoupon(){var code=cpCode.value.trim().toUpperCase();if(!/^[A-Z0-9_-]{3,32}$/.test(code)){cpMsg.textContent='⚠️ Code thik dao (A-Z,0-9)';return}
  try{await api('/rest/v1/coupons',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({code:code,amount:+cpAmount.value,active:true,expires_at:cpExpiry.value?new Date(cpExpiry.value+'T23:59:59').toISOString():null,max_uses:cpMax.value?+cpMax.value:null})});

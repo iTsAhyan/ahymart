@@ -277,6 +277,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
         <label>ইমেইল<input id="profileEmail" type="email" readonly></label>
         <label>মোবাইল নম্বর<input id="profilePhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel"></label>
         <label>জেলা<select id="profileDistrict"><option value="">জেলা বেছে নিন</option></select></label>
+        <label>থানা / উপজেলা<select id="profileThana"><option value="">আগে জেলা বেছে নিন</option></select></label>
         <label>সম্পূর্ণ ঠিকানা<textarea id="profileAddress" rows="2" placeholder="বাসা/হোল্ডিং, রোড, এলাকা" autocomplete="street-address"></textarea></label>
         <p class="co-error" id="profileError" hidden></p>
         <p class="auth-ok" id="profileOk" hidden></p>
@@ -566,11 +567,14 @@ window.submitProfileInline=function(e){
   window.__ahymartEnsureSession().then(function(sess){
     var user=sess&&sess.user;
     if(!user){fail('আগে লগইন করুন।');return;}
-    var profile={id:user.id,name:name,phone:phone,address:(document.getElementById('profileAddress').value||'').trim(),district:document.getElementById('profileDistrict').value,updated_at:new Date().toISOString()};
-    return window.__ahymartRest('/profiles?on_conflict=id',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify(profile)},true).then(function(){
+    var pt=document.getElementById('profileThana');var pto=pt&&pt.selectedIndex>=0?pt.options[pt.selectedIndex]:null;
+    var profile={id:user.id,name:name,phone:phone,address:(document.getElementById('profileAddress').value||'').trim(),district:document.getElementById('profileDistrict').value,thana:(pto&&pto.value)?pto.textContent.trim():((window.__ahymartProfile&&window.__ahymartProfile.thana)||''),updated_at:new Date().toISOString()};
+    var saveProfile=function(row){return window.__ahymartRest('/profiles?on_conflict=id',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify(row)},true)};
+    return saveProfile(profile).catch(function(e){if(!/thana/i.test(e&&e.message||''))throw e;var row=Object.assign({},profile);delete row.thana;return saveProfile(row);}).then(function(){
       window.__ahymartProfile=profile;
       try{localStorage.setItem('ahymart_profile_cache',JSON.stringify({user_id:user.id,profile:profile,saved_at:Date.now()}));}catch(e){}
       if(window.applyProfileToForm)window.applyProfileToForm();
+      if(window.applyProfileToCheckout)window.applyProfileToCheckout();
       var label=document.getElementById('accountLabel');
       if(label&&name)label.textContent=name.split(/\s+/)[0];
       if(btn){btn.disabled=false;btn.textContent='💾 প্রোফাইল সেভ করুন';}
@@ -914,8 +918,8 @@ window.voiceChatInline=function(e){
     body:JSON.stringify({visitor_id:vid,session_id:sid,page:page,referrer:document.referrer||null})}).catch(function(){});
 }catch(e){}})();
 </script>
-<script src="account.js?v=2"></script>
-<script src="app.js?v=20261219fix2"></script>
+<script src="account.js?v=3"></script>
+<script src="app.js?v=20261219thana"></script>
 <script>
 /* Independent auto-login + review loader fallback.
    Runs AFTER app.js and does not depend on it: if app.js throws before its
@@ -1097,11 +1101,11 @@ window.openAccountInline=function(e){if(e)e.preventDefault();window.closeMenu&&c
  var o=document.getElementById('authOverlay');o.hidden=false;document.body.style.overflow='hidden';
  var usr=window.__ahymartCustomUser();
  var set=function(id,v){var el=document.getElementById(id);if(el)el.value=v||''};
- set('profileName',usr.name);set('profileEmail',usr.email||usr.whatsapp);set('profilePhone',usr.phone||usr.whatsapp);set('profileAddress',usr.address);set('profileDistrict',usr.district);
+ set('profileName',usr.name);set('profileEmail',usr.email||usr.whatsapp);set('profilePhone',usr.phone||usr.whatsapp);set('profileAddress',usr.address);set('profileDistrict',usr.district);if(window.__ahymartLoadProfileThanas)window.__ahymartLoadProfileThanas(usr.thana);
  var pv=document.getElementById('profileView'),pf0=document.getElementById('profileForm');if(pv)pv.hidden=false;if(pf0)pf0.hidden=true;
  var pvn=document.getElementById('pvName');if(pvn)pvn.textContent=usr.name||'';
  var pvi=document.getElementById('pvInfo');
- if(pvi){var lines=[];if(usr.email)lines.push('✉️ '+usr.email);if(usr.whatsapp)lines.push('💬 WhatsApp: '+usr.whatsapp);if(usr.phone&&usr.phone!==usr.whatsapp)lines.push('📱 '+usr.phone);var addr=[usr.address,usr.district].filter(Boolean).join(', ');lines.push(addr?'🏠 '+addr:'🏠 ঠিকানা এখনো দেওয়া হয়নি — Edit Profile থেকে যোগ করুন');pvi.textContent=lines.join('\n');}
+ if(pvi){var lines=[];if(usr.email)lines.push('✉️ '+usr.email);if(usr.whatsapp)lines.push('💬 WhatsApp: '+usr.whatsapp);if(usr.phone&&usr.phone!==usr.whatsapp)lines.push('📱 '+usr.phone);var addr=[usr.address,usr.thana,usr.district].filter(Boolean).join(', ');lines.push(addr?'🏠 '+addr:'🏠 ঠিকানা এখনো দেওয়া হয়নি — Edit Profile থেকে যোগ করুন');pvi.textContent=lines.join('\n');}
  window.__ahymartApi('/api/auth?action=dashboard').then(function(r){var d=r.data;if(!d.success)return;window.__ahymartDashboard=d;
   var esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var st=d.stats||{};var ps=document.getElementById('profileStats');
@@ -1134,13 +1138,13 @@ document.addEventListener('DOMContentLoaded',function(){
   window.__ahymartApi('/api/auth?action=logout');window.__ahymartClearCustom();location.reload();});
  var pf=document.getElementById('profileForm');if(pf)pf.addEventListener('submit',function(e){
   if(!(window.__ahymartCustomUser&&window.__ahymartCustomUser()))return;e.preventDefault();e.stopImmediatePropagation();
-  var d=document.getElementById('profileDistrict');
+  var d=document.getElementById('profileDistrict');var th=document.getElementById('profileThana');var tho=th&&th.selectedIndex>=0?th.options[th.selectedIndex]:null;
   window.__ahymartApi('/api/auth?action=profile',{name:document.getElementById('profileName').value,
-   phone:document.getElementById('profilePhone').value,district:d?d.value:'',address:document.getElementById('profileAddress').value})
+   phone:document.getElementById('profilePhone').value,district:d?d.value:'',thana:(tho&&tho.value)?tho.textContent.trim():'',address:document.getElementById('profileAddress').value})
   .then(function(r){if(r.data.success){window.__ahymartSetCustom(null,r.data.user);
     var ok=document.getElementById('profileOk');ok.hidden=false;ok.textContent='✅ প্রোফাইল সেভ হয়েছে';
     var u2=r.data.user||{};var pvn=document.getElementById('pvName');if(pvn)pvn.textContent=u2.name||'';
-    var pvi=document.getElementById('pvInfo');if(pvi){var lines=[];if(u2.email)lines.push('✉️ '+u2.email);if(u2.whatsapp)lines.push('💬 WhatsApp: '+u2.whatsapp);if(u2.phone&&u2.phone!==u2.whatsapp)lines.push('📱 '+u2.phone);var addr=[u2.address,u2.district].filter(Boolean).join(', ');lines.push(addr?'🏠 '+addr:'🏠 ঠিকানা এখনো দেওয়া হয়নি — Edit Profile থেকে যোগ করুন');pvi.textContent=lines.join('\n');}
+    var pvi=document.getElementById('pvInfo');if(pvi){var lines=[];if(u2.email)lines.push('✉️ '+u2.email);if(u2.whatsapp)lines.push('💬 WhatsApp: '+u2.whatsapp);if(u2.phone&&u2.phone!==u2.whatsapp)lines.push('📱 '+u2.phone);var addr=[u2.address,u2.thana,u2.district].filter(Boolean).join(', ');if(window.applyProfileToCheckout)window.applyProfileToCheckout();lines.push(addr?'🏠 '+addr:'🏠 ঠিকানা এখনো দেওয়া হয়নি — Edit Profile থেকে যোগ করুন');pvi.textContent=lines.join('\n');}
     var pv=document.getElementById('profileView'),pf2=document.getElementById('profileForm');if(pv)pv.hidden=false;if(pf2)pf2.hidden=true;
     var t=document.getElementById('toast');if(t){t.textContent='✅ প্রোফাইল সেভ হয়েছে';t.hidden=false;setTimeout(function(){t.hidden=true;},3000);}
    }});},true);

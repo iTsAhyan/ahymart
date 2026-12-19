@@ -20,11 +20,11 @@ function resetLoggedOutUI(){
 }
 window.__ahymartResetLoggedOutUI=resetLoggedOutUI;
 window.__ahymartSetCustom=function(token,user){try{if(token)localStorage.setItem(KEY,token);if(user)localStorage.setItem(UKEY,JSON.stringify(user))}catch(e){}
- if(user){window.__ahymartUser={id:user.id,email:user.email||user.whatsapp||"",name:user.name};window.__ahymartProfile={id:user.id,name:user.name,phone:user.phone||user.whatsapp||"",district:user.district||"",address:user.address||"",email:user.email||"",whatsapp:user.whatsapp||""};
+ if(user){window.__ahymartUser={id:user.id,email:user.email||user.whatsapp||"",name:user.name};window.__ahymartProfile={id:user.id,name:user.name,phone:user.phone||user.whatsapp||"",district:user.district||"",thana:user.thana||"",address:user.address||"",email:user.email||"",whatsapp:user.whatsapp||""};
   const l=document.getElementById("accountLabel");if(l)l.textContent=(user.name||"প্রোফাইল").split(" ")[0];
   const g=document.getElementById("authGuest"),ub=document.getElementById("authUser");
   if(g)g.hidden=true;if(ub)ub.hidden=false;
-  if(window.renderReviewGate)try{renderReviewGate()}catch(e){}}};
+  if(window.renderReviewGate)try{renderReviewGate()}catch(e){}if(window.applyProfileToForm)try{applyProfileToForm()}catch(e){}if(window.applyProfileToCheckout)try{applyProfileToCheckout()}catch(e){}}};
 window.__ahymartClearCustom=function(){try{localStorage.removeItem(KEY);localStorage.removeItem(UKEY)}catch(e){}resetLoggedOutUI()};
 window.__ahymartApi=async function(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.__ahymartToken()},body:JSON.stringify(body||{})});
  const d=await r.json().catch(()=>({}));return{ok:r.ok,status:r.status,data:d}};

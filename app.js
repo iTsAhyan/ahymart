@@ -324,6 +324,35 @@ if($("#copyBtn"))$("#copyBtn").onclick = async () => {
   if (!validate()) return;
   toast(await copyOrder() ? "📋 অর্ডার মেসেজ কপি হয়েছে!" : "কপি করা যায়নি, আবার চেষ্টা করুন");
 };
+const thanaCache={};
+async function loadThanas(districtId,sel,selectedThana){
+  if(!sel)return;
+  sel.innerHTML='<option value="">'+(districtId?'থানা / উপজেলা বেছে নিন':'আগে জেলা বেছে নিন')+'</option>';
+  if(!districtId)return;
+  try{
+    let list=thanaCache[districtId];
+    if(!list){
+      const r=await fetch("/api/thanas/"+districtId); const d=await r.json();
+      list=thanaCache[districtId]=d.data||[];
+    }
+    list.forEach(x=>{const o=document.createElement("option");o.value=x.id;o.dataset.name=x.name||"";o.textContent=x.bn_name||x.name;sel.appendChild(o);});
+    if(selectedThana){
+      const want=String(selectedThana).trim();
+      const opt=[...sel.options].find(o=>o.value===want||o.textContent.trim()===want||o.dataset.name===want);
+      if(opt)sel.value=opt.value;
+    }
+  }catch(err){}
+}
+window.__ahymartLoadThanas=loadThanas;
+/* Profile thana select follows the profile district select (whose value is
+   the district name; the numeric id lives in dataset.id). */
+window.__ahymartLoadProfileThanas=function(selectedThana){
+  const dsel=$("#profileDistrict"),tsel=$("#profileThana");
+  if(!dsel||!tsel)return Promise.resolve();
+  const opt=dsel.selectedIndex>=0?dsel.options[dsel.selectedIndex]:null;
+  const districtId=opt&&opt.dataset?opt.dataset.id:"";
+  return loadThanas(districtId,tsel,selectedThana!=null?selectedThana:(window.__ahymartProfile&&window.__ahymartProfile.thana));
+};
 async function loadDistricts(){
   try{
     const r=await fetch("/api/districts"); const d=await r.json();
@@ -335,14 +364,8 @@ async function loadDistricts(){
     if(window.__ahymartProfile){applyProfileToCheckout();if(window.applyProfileToForm)applyProfileToForm();}
   }catch(e){}
 }
-$("#coDistrict").addEventListener("change", async e=>{
-  const sel=$("#coThana"); sel.innerHTML='<option value="">থানা বেছে নিন</option>';
-  if(!e.target.value) return;
-  try{
-    const r=await fetch("/api/thanas/"+e.target.value); const d=await r.json();
-    (d.data||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.bn_name||x.name;sel.appendChild(o);});
-  }catch(err){}
-});
+$("#coDistrict").addEventListener("change", e=>{loadThanas(e.target.value,$("#coThana"));});
+if($("#profileDistrict"))$("#profileDistrict").addEventListener("change", ()=>{window.__ahymartLoadProfileThanas("");});
 loadDistricts();
 async function handleCheckoutSubmit(e){
   if(e){e.preventDefault();e.stopPropagation();if(e.__checkoutHandled)return;e.__checkoutHandled=true;}
@@ -743,7 +766,7 @@ function renderAuth(user,force){
     if(force||!sameUser)loadProfile();
   }else{
     window.__ahymartProfile=null;
-    $("#profileName").value="";$("#profilePhone").value="";$("#profileAddress").value="";$("#profileDistrict").value="";
+    $("#profileName").value="";$("#profilePhone").value="";$("#profileAddress").value="";$("#profileDistrict").value="";if($("#profileThana"))$("#profileThana").innerHTML='<option value="">আগে জেলা বেছে নিন</option>';
   }
   if(window.renderReviewGate)renderReviewGate();
   try{if(!$('#checkoutOverlay').hidden)renderCheckoutSummary();}catch(e){}
@@ -835,7 +858,12 @@ function applyProfileToCheckout(){
   if(p.district){
     const sel=$("#coDistrict");
     const opt=[...sel.options].find(o=>o.textContent.trim()===String(p.district).trim()||o.dataset.name===String(p.district).trim());
-    if(opt&&sel.value!==opt.value){sel.value=opt.value;sel.dispatchEvent(new Event("change"));}
+    if(opt){
+      sel.value=opt.value;
+      /* Thana options load async for this district; select the saved
+         thana once they arrive so order autofill is complete. */
+      loadThanas(opt.value,$("#coThana"),p.thana||"");
+    }
   }
 }
 window.applyProfileToCheckout=applyProfileToCheckout;
@@ -851,7 +879,9 @@ function applyProfileToForm(){
   if(p.district){
     const sel=$("#profileDistrict");
     const opt=[...sel.options].find(o=>o.value===String(p.district)||o.textContent.trim()===String(p.district).trim()||o.dataset.name===String(p.district).trim());
-    if(opt)sel.value=opt.value;
+    if(opt){sel.value=opt.value;window.__ahymartLoadProfileThanas(p.thana||"");}
+  }else if($("#profileThana")){
+    $("#profileThana").innerHTML='<option value="">আগে জেলা বেছে নিন</option>';
   }
 }
 window.applyProfileToForm=applyProfileToForm;
@@ -868,8 +898,11 @@ async function loadProfile(){
   try{if(!$('#checkoutOverlay').hidden)renderCheckoutSummary();}catch(e){}
   }
   try{
-    const rows=await restFetch("/profiles?select=name,phone,address,district&id=eq."+encodeURIComponent(user.id),{},true);
-    let profile=(rows&&rows[0])||{name:"",phone:"",address:"",district:""};
+    let rows;
+    try{rows=await restFetch("/profiles?select=name,phone,address,district,thana&id=eq."+encodeURIComponent(user.id),{},true);}
+    catch(e){if(!/thana/i.test(e.message||""))throw e;rows=await restFetch("/profiles?select=name,phone,address,district&id=eq."+encodeURIComponent(user.id),{},true);}
+    let profile=(rows&&rows[0])||{name:"",phone:"",address:"",district:"",thana:""};
+    if(profile.thana==null)profile.thana=(cached&&cached.thana)||"";
     // Profile row missing or name empty: fall back to signup metadata (full_name)
     // and persist it so the name survives everywhere (header, profile, reviews).
     if(!String(profile.name||"").trim()&&fallback){
@@ -890,7 +923,7 @@ async function loadProfile(){
   }catch(e){
     // Profiles table/policy not ready: still show metadata name in UI.
     if(fallback&&window.__ahymartUser===user){
-      window.__ahymartProfile={phone:"",address:"",district:"",...(window.__ahymartProfile||{}),name:(window.__ahymartProfile&&window.__ahymartProfile.name)||fallback};
+      window.__ahymartProfile={phone:"",address:"",district:"",thana:"",...(window.__ahymartProfile||{}),name:(window.__ahymartProfile&&window.__ahymartProfile.name)||fallback};
       if(!$("#profileName").value.trim())$("#profileName").value=window.__ahymartProfile.name;
       setAccountLabel(fallback);
       if(window.renderReviewGate)renderReviewGate();
@@ -924,7 +957,8 @@ async function handleProfileSubmit(e){
   const user=window.__ahymartUser,err=$("#profileError"),ok=$("#profileOk"),btn=$("#profileSave");
   err.hidden=true;ok.hidden=true;
   if(!user){err.textContent="আগে লগইন করুন।";err.hidden=false;return;}
-  const districtSel=$("#profileDistrict");
+  const districtSel=$("#profileDistrict"),thanaSel=$("#profileThana");
+  const thanaOpt=thanaSel&&thanaSel.selectedIndex>=0?thanaSel.options[thanaSel.selectedIndex]:null;
   const profile={
     id:user.id,
     name:$("#profileName").value.trim(),
@@ -933,18 +967,28 @@ async function handleProfileSubmit(e){
     // If district options haven't loaded yet the select reads "" — keep the
     // previously saved district instead of erasing it.
     district:districtSel.value||(districtSel.options.length<=1&&window.__ahymartProfile?window.__ahymartProfile.district||"":""),
+    // Same guard for thana: options not loaded yet -> keep saved value.
+    thana:(thanaOpt&&thanaOpt.value)?thanaOpt.textContent.trim():((!thanaSel||thanaSel.options.length<=1)&&window.__ahymartProfile?window.__ahymartProfile.thana||"":""),
     updated_at:new Date().toISOString()
   };
   if(profile.name.length<3){err.textContent="আপনার নাম লিখুন।";err.hidden=false;return;}
   if(profile.phone&&!/^01[3-9]\d{8}$/.test(profile.phone)){err.textContent="সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।";err.hidden=false;return;}
   btn.disabled=true;btn.textContent="⏳ সেভ হচ্ছে...";
   try{
-    await restFetch("/profiles?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},body:JSON.stringify(profile)},true);
+    try{
+      await restFetch("/profiles?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},body:JSON.stringify(profile)},true);
+    }catch(e){
+      if(!/thana/i.test(e.message||""))throw e;
+      const row={...profile};delete row.thana;
+      await restFetch("/profiles?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},body:JSON.stringify(row)},true);
+    }
     profileVersion++;
     window.__ahymartProfile=profile;
     try{ // verify what actually persisted (district/address included)
-      const rows=await restFetch("/profiles?select=name,phone,address,district&id=eq."+encodeURIComponent(user.id),{},true);
-      if(rows&&rows[0])window.__ahymartProfile={...profile,...rows[0]};
+      let rows;
+      try{rows=await restFetch("/profiles?select=name,phone,address,district,thana&id=eq."+encodeURIComponent(user.id),{},true);}
+      catch(e){rows=await restFetch("/profiles?select=name,phone,address,district&id=eq."+encodeURIComponent(user.id),{},true);}
+      if(rows&&rows[0])window.__ahymartProfile={...profile,...rows[0],thana:(rows[0].thana!=null?rows[0].thana:profile.thana)};
     }catch(e){/* save succeeded; keep local copy */}
     cacheProfile(window.__ahymartProfile,user.id);
     applyProfileToForm();
