@@ -6,8 +6,8 @@
 const CATALOG = [
   [11, "B72-B 6-in-1 Wireless Earbuds (3 Pairs)", "গ্যাজেট", 1690, 2490],
   [12, "FRB N-26 Wireless Neckband Earphone", "গ্যাজেট", 990, 1390],
-  [13, "Portable Electric Clothes Dryer", "হোম ও লিভিং", 1690, 2290],
-  // [14 heater stock-out 2026-12-18]
+  // [13 clothes dryer stock-out 2026-12-20, supplier code 13174]
+  [14, "Mini Portable Electric Room Heater", "হোম ও লিভিং", 1190, 1790],
   [15, "Panda Baby Winter Suit", "হোম ও লিভিং", 790, 1090],
   [16, "A9 Wi-Fi Mini IP Camera 1080P", "গ্যাজেট", 890, 1290],
   [17, "3 in 1 Rechargeable Women's Razor & Eyebrow Trimmer", "বিউটি", 850, 1150],
@@ -61,6 +61,7 @@ AhyMart সম্পর্কে: AhyMart বাংলাদেশের এক�
 [[SEARCH:<শব্দ>]] — ক্রেতা কিছু খুঁজতে চাইলে সাইটে ফিল্টার করে দেখাতে।
 "কিভাবে অর্ডার/পেমেন্ট করবো" জিজ্ঞেস করলে marker নয়, সুন্দর করে বুঝিয়ে বলবে: কার্ট → অর্ডার → নাম-মোবাইল-জেলা-থানা-ঠিকানা → ক্যাশ অন ডেলিভারিতে ডেলিভারি চার্জ অগ্রিম বিকাশ/নগদ/রকেট 01821530064-এ রেফারেন্স কোড বসিয়ে, পণ্যের দাম ডেলিভারির সময়; বা ফুল অগ্রিম।
 দাম নিয়ে দরদাম হলে দোকানদারের মতোই মিষ্টি করে বোঝাবে: এটা প্রিমিয়াম, ১০০% অথেনটিক, কম দামে যেগুলো মেলে সেগুলো duplicate; লগইন ছাড় আর কুপনের কথাও জানাবে — কিন্তু ক্যাটালগের বাইরে দাম কমানোর প্রতিশ্রুতি দেবে না।
+Portable Electric Clothes Dryer এখন সাময়িকভাবে স্টক আউট — কেউ চাইলে স্টকে আছে বলবে না, অর্ডার লিংক দেবে না; সাময়িক স্টক আউট বলে কাছাকাছি স্টকে থাকা পণ্য (যেমন Mini Portable Electric Room Heater) সাজেস্ট করবে।
 ক্যাটালগ (id | নাম | ক্যাটাগরি | দাম | আগের দাম | স্টক):
 ${CATALOG.map(([id, n, c, p, o]) => `${id} | ${n} | ${c} | ৳${p} | ৳${o} | স্টকে আছে`).join("\n")}
 নীতিমালা:
@@ -204,6 +205,7 @@ export async function onRequestPost({ request, env }) {
   if (/তোমার নাম|তুমি কে|আপনার নাম|আপনি কে|who are you|your name/i.test(message))
     return Response.json({ reply: "আমি আইরা (Aira), AhyMart-এর সেলসওম্যান 😊 পণ্য, দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট, রিটার্ন নিয়ে সাহায্য করি।" });
   const low=message.toLowerCase();
+  if(/dryer|ড্রায়ার|ড্রাইয়ার|কাপড় শুক/.test(low))return Response.json({reply:"দুঃখিত, Portable Electric Clothes Dryer এখন সাময়িকভাবে স্টক আউট আছে, তাই অর্ডার নেওয়া যাচ্ছে না। শীতে ঘর গরম রাখতে Mini Portable Electric Room Heater নিতে পারেন — ৳1,190 (আগের ৳1,790) ✅ স্টকে আছে।\n[[PRODUCT:14]]"});
   const prod=CATALOG.find(([id,n])=>low.includes(n.toLowerCase().split(' ')[0])||/earbud|ইয়ারবাড/.test(low)&&id==11||/neckband|নেকব্যান্ড/.test(low)&&id==12||/dryer|ড্রায়ার/.test(low)&&id==13||/heater|হিটার/.test(low)&&id==14||/baby|বেবি/.test(low)&&id==15||/camera|ক্যামেরা/.test(low)&&id==16||/razor|রেজর/.test(low)&&id==17||/massage comb|ম্যাসাজ কম্ব/.test(low)&&id==18||/serum|সিরাম/.test(low)&&id==19||/scalp/.test(low)&&id==20||/kemei|গ্রুমিং/.test(low)&&id==21||/straightener|স্ট্রেইটনার/.test(low)&&id==22);
   if(prod){const how=/কিভাবে|কীভাবে|how/.test(low);
     const act=!how&&/কার্টে|cart|যোগ কর/.test(low)?`\n[[CART:${prod[0]}]]`
