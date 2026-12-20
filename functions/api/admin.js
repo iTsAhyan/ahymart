@@ -32,6 +32,30 @@ export async function onRequest({ request, env }) {
         page_views, profiles, banned_users, coupons, support_messages,
         verification_codes, ahymart_users, notifications });
     }
+    if (request.method === "GET" && url.searchParams.get("action") === "connections") {
+      const probe = async (name, number, target) => {
+        try {
+          const r = await fetch(target, { signal: AbortSignal.timeout(8000) });
+          const t = await r.text();
+          let state = "offline", detail = "HTTP " + r.status;
+          if (r.ok) {
+            try { const j = JSON.parse(t); state = j.status === "open" ? "online" : (j.status || "online"); detail = "WhatsApp: " + (j.status || "open"); }
+            catch { state = /Connected/i.test(t) ? "online" : /Pairing Code/i.test(t) ? "pairing" : /QR/i.test(t) ? "pairing" : "online"; detail = state === "online" ? "WhatsApp connected" : "Pairing code/QR lagbe"; }
+          } else if (/offline/i.test(t)) detail = "App stopped/offline";
+          return { name, number, state, detail, http: r.status };
+        } catch (e) { return { name, number, state: "offline", detail: "Pouchano jayni: " + e.message, http: 0 }; }
+      };
+      const [shop, verify, smsRows] = await Promise.all([
+        probe("WhatsApp Shop Bot", "+8801865185165", "https://ahymart-shop-bot-1d9e.qubblix.app/"),
+        probe("WhatsApp Verify Bot", "+8801923297792", "https://ahymart-verify-bot-7fef.qubblix.app/"),
+        safe(db(env, "/sms_payments?select=provider,amount,status,created_at&order=created_at.desc&limit=1")),
+      ]);
+      const last = smsRows && smsRows[0] ? smsRows[0] : null;
+      return J({ success: true, checked_at: new Date().toISOString(), bots: [shop, verify],
+        sms_forwarder: last
+          ? { state: "received", last_sms_at: last.created_at, provider: last.provider, amount: last.amount, status: last.status }
+          : { state: "none", detail: "Ekhono kono SMS webhook asheni" } });
+    }
     if (request.method !== "POST") return J({ success: false }, 405);
     const b = await request.json().catch(() => ({}));
     const id = intId(b.id);
