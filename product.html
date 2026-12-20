@@ -6,7 +6,7 @@
 <title>AhyMart — পণ্য</title>
 <meta name="description" content="AhyMart পণ্যের বিস্তারিত, দাম ও অর্ডার। ক্যাশ অন ডেলিভারি সারাদেশে।">
 <link rel="icon" type="image/png" href="assets/logo.jpg">
-<link rel="stylesheet" href="style.css?v=20261220feat1">
+<link rel="stylesheet" href="style.css?v=20261220feat2">
 <style>
 .pp{padding:22px 0 50px}.pp-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
 .pp-img{position:relative;background:#fff;border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
@@ -100,6 +100,15 @@ async function main(){
         <button class="btn btn-outline" id="ppAdd">🛒 কার্টে যোগ করুন</button>
         <button class="btn btn-primary" id="ppBuy">⚡ অর্ডার করুন</button>
       </div>
+      <div class="pp-notify" id="ppNotify">
+        <strong>🔔 স্টক শেষ হলে জানতে চান?</strong>
+        <p>মোবাইল নম্বর বা ইমেইল দিন — পণ্যটি আবার এলে জানিয়ে দেবো।</p>
+        <form id="ppNotifyForm" novalidate>
+          <input id="ppNotifyContact" type="text" inputmode="tel" placeholder="মোবাইল নম্বর / ইমেইল" aria-label="মোবাইল নম্বর বা ইমেইল">
+          <button class="btn btn-outline" type="submit">🔔 stock এলে জানান</button>
+        </form>
+        <p class="pp-review-msg" id="ppNotifyMsg" hidden></p>
+      </div>
       <div class="pp-share">
         <button id="ppCopy">🔗 লিংক কপি</button>
         <a target="_blank" rel="noopener" href="https://wa.me/?text=${shareText}">WhatsApp শেয়ার</a>
@@ -117,6 +126,25 @@ async function main(){
   $("#ppBuy").onclick=()=>{addCart(p.id,qty);location.href="/?cart=1";};
   $("#ppWish").onclick=e=>{const i=wish.indexOf(p.id);if(i>=0){wish.splice(i,1);e.target.textContent="🤍";toast("পছন্দের তালিকা থেকে সরানো হলো");}else{wish.push(p.id);e.target.textContent="❤️";toast("❤️ পছন্দের তালিকায় যোগ হলো");}try{localStorage.setItem("ahymart_wishlist",JSON.stringify(wish))}catch(err){}};
   $("#ppCopy").onclick=async()=>{try{await navigator.clipboard.writeText(url);toast("🔗 লিংক কপি হয়েছে");}catch(e){toast(url);}};
+  $("#ppNotifyForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const contact=$("#ppNotifyContact").value.trim(), msg=$("#ppNotifyMsg");
+    const digits=contact.replace(/\D/g,"");
+    const okPhone=/^(880)?01[3-9]\d{8}$/.test(digits);
+    const okEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+    msg.hidden=false;
+    if(!okPhone&&!okEmail){msg.className="pp-review-msg err";msg.textContent="⚠️ সঠিক মোবাইল নম্বর বা ইমেইল দিন।";return;}
+    try{
+      const key="ahymart_notify";
+      let list=[];try{list=JSON.parse(localStorage.getItem(key)||"[]")||[];}catch(err){}
+      if(!list.some(x=>x.product_id===p.id&&x.contact===contact))list.push({product_id:p.id,product_name:p.name,contact,at:new Date().toISOString()});
+      localStorage.setItem(key,JSON.stringify(list));
+    }catch(err){}
+    msg.className="pp-review-msg ok";
+    msg.textContent="✅ ধন্যবাদ! এই পণ্যটি আবার stock-এ এলে "+contact+"-এ জানিয়ে দেবো।";
+    toast("🔔 Notify চালু হয়েছে");
+    $("#ppNotifyContact").value="";
+  });
   cartBadge();
   async function loadReviews(){
     try{

@@ -58,8 +58,9 @@ const fmt = n => "৳" + n.toLocaleString("en-IN");
 const byId = id => PRODUCTS.find(p => p.id === id);
 const discount = p => Math.round((1 - p.price / p.old) * 100);
 
-let activeCat = "সব", query = "";
+let activeCat = "সব", query = "", sortMode = "";
 const MAX_QTY = 10; /* per product, until real stock counts exist */
+let compareList=[]; try{compareList=JSON.parse(localStorage.getItem("ahymart_compare")||"[]")||[];}catch(e){compareList=[];}
 let reviewStats = {}; /* must exist before first renderGrid() paintCardRatings call */
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem("ahymart_cart") || "{}") || {}; } catch (e) { cart = {}; }
@@ -93,7 +94,11 @@ function renderGrid(){
     if(ORDER.includes(p.id))s+=1000-ORDER.indexOf(p.id)*10;
     [["earbuds",90],["neckband",85],["dryer",80],["heater",75],["baby",70],["camera",65]].forEach(([k,v])=>{if(n.includes(k))s+=v});
     s+=Math.max(0,30-p.price/60); return s};
-  const list = [...PRODUCTS].sort((a,b)=>trend(b)-trend(a)).filter(p =>
+  const sorted=[...PRODUCTS].sort((a,b)=>trend(b)-trend(a));
+  if(sortMode==="low")sorted.sort((a,b)=>a.price-b.price);
+  else if(sortMode==="high")sorted.sort((a,b)=>b.price-a.price);
+  else if(sortMode==="disc")sorted.sort((a,b)=>discount(b)-discount(a));
+  const list = sorted.filter(p =>
     (query.trim() || activeCat === "সব" || (activeCat === "__wish" ? wishlist.includes(p.id) : p.cat === activeCat)) &&
     (p.name + " " + p.bn + " " + p.cat + " " + keywords(p)).toLowerCase().includes(query.toLowerCase()));
   $("#grid").innerHTML = list.map((p, i) => `
@@ -107,7 +112,7 @@ function renderGrid(){
         <div class="card-rating" data-rating="${p.id}">☆☆☆☆☆ <small>এখনো রিভিউ নেই</small></div>
         <div class="price-row"><span class="price">${fmt(p.price)}</span><span class="old">${fmt(p.old)}</span><span class="save">সাশ্রয় ${fmt(p.old - p.price)}</span></div>
         <div class="card-actions">
-          <button class="btn btn-outline" data-open="${p.id}">বিস্তারিত</button><button class="btn btn-outline" data-add="${p.id}">🛒 কার্টে</button>
+          <button class="btn btn-outline" data-open="${p.id}">বিস্তারিত</button><button class="btn btn-outline" data-add="${p.id}">🛒 কার্টে</button><button class="btn btn-outline compare-btn${compareList.includes(p.id)?" on":""}" data-compare="${p.id}">${compareList.includes(p.id)?"✅ তুলনায়":"⚖️ তুলনা"}</button>
           <button class="btn btn-primary" data-buy="${p.id}">অর্ডার করুন</button>
         </div>
       </div>
@@ -209,8 +214,9 @@ $("#modalBuy").onclick = () => { if(window.requireLogin&&!window.requireLogin())
 
 /* grid + chips + search */
 $("#grid").addEventListener("click", e => {
-  const wish = e.target.closest("[data-wish]"), add = e.target.closest("[data-add]"), buy = e.target.closest("[data-buy]"), open = e.target.closest("[data-open]");
+  const wish = e.target.closest("[data-wish]"), add = e.target.closest("[data-add]"), buy = e.target.closest("[data-buy]"), open = e.target.closest("[data-open]"), cmp = e.target.closest("[data-compare]");
   if (wish) { toggleWish(+wish.dataset.wish); return; }
+  if (cmp) { toggleCompare(+cmp.dataset.compare); return; }
   if (add) addToCart(+add.dataset.add, 1);
   else if (buy) { if(window.requireLogin&&!window.requireLogin())return; addToCart(+buy.dataset.buy, 1); openOverlay("#drawerOverlay"); }
   else if (open) location.href="product.html?id="+open.dataset.open;
@@ -1145,3 +1151,88 @@ try{openFromHash();}catch(e){}
   tick(); const t=setInterval(tick,1000);
 })();
 try{renderRecent();}catch(e){}
+
+
+/* ===== Flash deal / sort / search suggest / compare / referral (2026-12-20) ===== */
+function renderFlash(){
+  const sec=$("#flashSec"); if(!sec)return;
+  const list=[...PRODUCTS].sort((a,b)=>discount(b)-discount(a)).slice(0,8);
+  sec.hidden=!list.length;
+  if(list.length)$("#flashRow").innerHTML=list.map(p=>`<button type="button" class="mini-card" data-mini="${p.id}"><span class="mini-img" ${gradStyle(p)}>${imgHTML(p)}<span class="badge">-${discount(p)}%</span></span><span class="mini-body"><h5>${p.name}</h5><span class="mini-price">${fmt(p.price)}</span><span class="mini-old">${fmt(p.old)}</span></span></button>`).join("");
+}
+compareList=compareList.filter(id=>byId(+id)).map(Number).slice(0,2);
+function saveCompare(){try{localStorage.setItem("ahymart_compare",JSON.stringify(compareList));}catch(e){}}
+function paintCompareBar(){
+  const bar=$("#compareBar"); if(!bar)return;
+  bar.hidden=!compareList.length;
+  if(compareList.length)$("#compareText").textContent="⚖️ তুলনা: "+compareList.map(id=>byId(id).name).join("  বনাম  ")+(compareList.length<2?" — আরেকটি পণ্য বেছে নিন":"");
+  const open=$("#compareOpen"); if(open)open.disabled=compareList.length<2;
+}
+function toggleCompare(id){
+  const i=compareList.indexOf(id);
+  if(i>=0){compareList.splice(i,1);toast("⚖️ তুলনা থেকে সরানো হলো");}
+  else{
+    if(compareList.length>=2){toast("⚠️ সর্বোচ্চ 2টি পণ্য তুলনা করা যাবে");return;}
+    compareList.push(id);toast("⚖️ তুলনায় যোগ হলো");
+  }
+  saveCompare();paintCompareBar();renderGrid();
+}
+function openCompare(){
+  if(compareList.length<2)return;
+  $("#compareGrid").innerHTML=compareList.map(id=>{const p=byId(id);return `<div class="compare-col">
+    <div class="compare-img" ${gradStyle(p)}>${imgHTML(p)}</div>
+    <h4>${p.name}</h4>
+    <p><span class="cat-tag">${p.cat}</span></p>
+    <div class="price-row"><span class="price">${fmt(p.price)}</span><span class="old">${fmt(p.old)}</span></div>
+    <p class="save">-${discount(p)}% ছাড় • সাশ্রয় ${fmt(p.old-p.price)}</p>
+    <p class="compare-desc">${p.bn}</p>
+    <a class="btn btn-primary" href="product.html?id=${p.id}">বিস্তারিত দেখুন</a>
+  </div>`;}).join("");
+  openOverlay("#compareOverlay");
+}
+function initFeatures(){
+  renderFlash();paintCompareBar();
+  const sort=$("#sortSelect");
+  if(sort)sort.addEventListener("change",()=>{sortMode=sort.value;renderGrid();});
+  const co=$("#compareOpen"); if(co)co.onclick=openCompare;
+  const cc=$("#compareClear"); if(cc)cc.onclick=()=>{compareList=[];saveCompare();paintCompareBar();renderGrid();};
+  const cx=$("#compareClose"); if(cx)cx.onclick=()=>closeOverlay("#compareOverlay");
+  /* search suggestions */
+  const inp=$("#searchInput"), box=$("#searchSuggest");
+  if(inp&&box){
+    const hide=()=>{box.hidden=true;};
+    inp.addEventListener("input",()=>{
+      const q=inp.value.trim().toLowerCase();
+      if(q.length<1){hide();return;}
+      const hits=PRODUCTS.filter(p=>(p.name+" "+p.bn+" "+p.cat+" "+keywords(p)).toLowerCase().includes(q)).slice(0,6);
+      if(!hits.length){hide();return;}
+      box.innerHTML=hits.map(p=>`<button type="button" class="suggest-item" data-suggest="${p.id}"><span class="suggest-img" ${gradStyle(p)}>${imgHTML(p)}</span><span class="suggest-body"><strong>${p.name}</strong><small>${p.cat} • ${fmt(p.price)}</small></span></button>`).join("");
+      box.hidden=false;
+    });
+    box.addEventListener("click",e=>{
+      const b=e.target.closest("[data-suggest]");
+      if(b){hide();location.href="product.html?id="+b.dataset.suggest;}
+    });
+    document.addEventListener("click",e=>{if(!e.target.closest(".search"))hide();});
+    inp.addEventListener("keydown",e=>{if(e.key==="Escape")hide();});
+  }
+  /* referral */
+  let ref="";
+  try{ref=localStorage.getItem("ahymart_ref_code")||"";}catch(e){}
+  if(!ref){
+    ref="AHY"+Math.random().toString(36).slice(2,8).toUpperCase();
+    try{localStorage.setItem("ahymart_ref_code",ref);}catch(e){}
+  }
+  const link="https://ahymart.com/?ref="+ref;
+  const rl=$("#referLink"); if(rl)rl.value=link;
+  const wa=$("#referWa");
+  if(wa)wa.href="https://wa.me/?text="+encodeURIComponent("AhyMart-এ New Year Sale আসছে! বন্ধুদের share করুন, New Year Sale-এ সবাই ছাড় পাবে 🎉 "+link);
+  const rc=$("#referCopy");
+  if(rc)rc.onclick=async()=>{try{await navigator.clipboard.writeText(link);toast("🔗 Referral লিংক কপি হয়েছে");}catch(e){if(rl){rl.select();}toast(link);}};
+  /* incoming ref: remember who referred (no discount promised) */
+  try{
+    const incoming=new URLSearchParams(location.search).get("ref");
+    if(incoming&&incoming!==ref)localStorage.setItem("ahymart_referred_by",incoming.slice(0,20));
+  }catch(e){}
+}
+initFeatures();
