@@ -40,18 +40,19 @@
    "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
   },
   {
-   "id": 13,
-   "name": "Portable Electric Clothes Dryer",
+   "id": 14,
+   "name": "Mini Portable Electric Room Heater",
    "category": "হোম ও লিভিং",
-   "price": 1690,
-   "old": 2290,
+   "price": 1190,
+   "old": 1790,
    "keys": [
-    "dryer",
-    "ড্রায়ার",
-    "কাপড় শুক"
+    "heater",
+    "হিটার",
+    "রুম গরম",
+    "ঘর গরম"
    ],
    "brand": "AhyMart",
-   "description": "Portable electric clothes dryer from AhyMart for drying clothes at home. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "description": "Mini portable electric room heater from AhyMart for warming a room in winter. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
    "shipping": {
     "dhaka_bdt": 70,
     "outside_dhaka_bdt": 120,
