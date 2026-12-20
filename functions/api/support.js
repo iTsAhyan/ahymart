@@ -1,5 +1,5 @@
 import { db } from "./_db.js";
-const TYPES=["Product Issues","Products Issues","Payment Issues","Suggestions","Complaint","Complain","Error or Bugs"];
+const TYPES=["Product Issues","Products Issues","Payment Issues","Suggestions","Complaint","Complain","Error or Bugs","Stock Notify"];
 export async function onRequest({request,env}){
  try{
   const t0=(request.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
