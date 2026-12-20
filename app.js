@@ -74,7 +74,7 @@ function toggleWish(id){const i=wishlist.indexOf(id);if(i>=0){wishlist.splice(i,
 function miniCard(p){return `<button type="button" class="mini-card" data-mini="${p.id}"><span class="mini-img" ${gradStyle(p)}>${imgHTML(p)}</span><span class="mini-body"><h5>${p.name}</h5><span class="mini-price">${fmt(p.price)}</span><span class="mini-old">${fmt(p.old)}</span></span></button>`;}
 function renderRecent(){const sec=$("#recentSec");if(!sec)return;const list=recent.map(byId).filter(Boolean);sec.hidden=!list.length;if(list.length)$("#recentRow").innerHTML=list.map(miniCard).join("");}
 function renderRelated(p){const sec=$("#relatedSec");if(!sec)return;const list=PRODUCTS.filter(x=>x.cat===p.cat&&x.id!==p.id).slice(0,8);sec.hidden=!list.length;if(list.length)$("#relatedRow").innerHTML=list.map(miniCard).join("");}
-document.addEventListener("click",e=>{const m=e.target.closest("[data-mini]");if(m)openModal(+m.dataset.mini);});
+document.addEventListener("click",e=>{const m=e.target.closest("[data-mini]");if(m)location.href="product.html?id="+m.dataset.mini;});
 function saveCart(){ try { localStorage.setItem("ahymart_cart", JSON.stringify(cart)); } catch (e) {} }
 function cartCount(){ return Object.values(cart).reduce((a, b) => a + b, 0); }
 function subtotal(){ return Object.entries(cart).reduce((s, [id, q]) => s + byId(+id).price * q, 0); }
@@ -213,7 +213,7 @@ $("#grid").addEventListener("click", e => {
   if (wish) { toggleWish(+wish.dataset.wish); return; }
   if (add) addToCart(+add.dataset.add, 1);
   else if (buy) { if(window.requireLogin&&!window.requireLogin())return; addToCart(+buy.dataset.buy, 1); openOverlay("#drawerOverlay"); }
-  else if (open) openModal(+open.dataset.open);
+  else if (open) location.href="product.html?id="+open.dataset.open;
 });
 function setCat(cat){
   activeCat = cat; query = "";
@@ -527,7 +527,7 @@ function catalogAnswer(s){
   if(!CATALOG_RE.test(s))return null;
   const cats=[["গ্যাজেট",/গ্যাজেট|gadget/i],["বিউটি",/বিউটি|beauty|কসমেটিক|cosmetic/i],["হোম ও লিভিং",/হোম|home|লিভিং|living|ঘরের/i]];
   const hit=(cats.find(([,re])=>re.test(s))||[])[0];
-  const line=p=>"• "+p.name+" — "+fmt(p.price)+" (আগের "+fmt(p.old)+") ✅ স্টকে আছে\n🔗 https://ahymart.com/#product-"+p.id;
+  const line=p=>"• "+p.name+" — "+fmt(p.price)+" (আগের "+fmt(p.old)+") ✅ স্টকে আছে\n🔗 https://ahymart.com/product.html?id="+p.id;
   if(hit){
     const items=PRODUCTS.filter(p=>p.cat===hit);
     return "🛍️ "+hit+" ক্যাটাগরিতে "+items.length+"টি পণ্য আছে:\n"+items.map(line).join("\n")+"\nকোনটা চান, নাম বললেই দেখিয়ে দিচ্ছি।";
@@ -548,7 +548,7 @@ function answer(q){
   if(/তোমার নাম|তুমি কে|আপনার নাম|আপনি কে|who are you/.test(s))return "আমি আইরা (Aira), AhyMart-এর সেলসওম্যান 😊";
   if(/যোগাযোগ|contact|মেসেঞ্জার|messenger|ফেসবুক|facebook|whatsapp|হোয়াটসঅ্যাপ|নম্বর|ফোন|ইমেইল|email/.test(s))return "📞 যোগাযোগ:\n📘 ফেসবুক পেজ: https://www.facebook.com/profile.php?id=61597784124546\n💙 মেসেঞ্জার: https://m.me/61597784124546\n💚 WhatsApp: +8801865185165 (https://wa.me/8801865185165)\n✉️ ইমেইল: support@ahymart.com";
   const hits=PRODUCTS.filter(p=>(p.name+" "+p.bn+" "+keywords(p)).toLowerCase().split(/\s+/).some(w=>w.length>2&&s.includes(w))).slice(0,4);
-  if(hits.length)return hits.map(p=>"• "+p.name+" — "+fmt(p.price)+" (আগের দাম "+fmt(p.old)+") ✅ স্টকে আছে\n🔗 https://ahymart.com/#product-"+p.id).join("\n")+"\nঅর্ডার করতে লিংকে গিয়ে 'অর্ডার করুন' চাপুন।";
+  if(hits.length)return hits.map(p=>"• "+p.name+" — "+fmt(p.price)+" (আগের দাম "+fmt(p.old)+") ✅ স্টকে আছে\n🔗 https://ahymart.com/product.html?id="+p.id).join("\n")+"\nঅর্ডার করতে লিংকে গিয়ে 'অর্ডার করুন' চাপুন।";
   if(/ডেলিভারি|delivery|চার্জ/.test(s))return "🚚 ডেলিভারি চার্জ: ঢাকার ভিতরে ৳70, ঢাকার বাইরে ৳120। সাধারণত ২–৫ দিনে পৌঁছায়। ক্যাশ অন ডেলিভারিতেও ডেলিভারি চার্জ অগ্রিম বিকাশ/নগদ/রকেটে দিতে হয়, পণ্যের দাম ডেলিভারির সময়। চাইলে ফুল অগ্রিমে পুরো টাকাও দেওয়া যায়।";
   if(/অর্ডার|order|কিনবো|কিনতে/.test(s))return "🛒 অর্ডার করা সহজ:\n১) পছন্দের পণ্যে 'অর্ডার করুন' চাপুন\n২) নাম, মোবাইল, জেলা, থানা ও ঠিকানা দিন\n৩) পেমেন্ট বেছে নিন: ক্যাশ অন ডেলিভারিতে ডেলিভারি চার্জ অগ্রিম বিকাশ/নগদ/রকেটে রেফারেন্স কোড বসিয়ে পাঠান, পণ্যের দাম ডেলিভারির সময়। অথবা ফুল অগ্রিমে পুরো টাকা পাঠান।";
   if(/পেমেন্ট|বিকাশ|নগদ|টাকা/.test(s))return "💰 পেমেন্ট ২ভাবে: ১) ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ (ঢাকায় ৳70 / বাইরে ৳120) অগ্রিম বিকাশ/নগদ/রকেটে, পণ্যের দাম ডেলিভারির সময়। ২) ফুল অগ্রিম — পুরো টাকা (পণ্য + ডেলিভারি চার্জ) অগ্রিম। অর্ডার জমা দিলে epay.ahymart.com পেমেন্ট পেজে নিয়ে যাবে — সেখানে নম্বর (01821530064) ও রেফারেন্স কোড পাবেন, Send Money-র রেফারেন্সে কোডটি বসিয়ে পাঠালেই পেমেন্ট অটো মিলবে, TrxID ঐচ্ছিক।";
@@ -1118,7 +1118,7 @@ window.__ahymartReviewSubmit=handleReviewSubmit;
 if($("#reviewForm"))$("#reviewForm").addEventListener("submit",handleReviewSubmit);
 try{renderReviewGate();}catch(e){}
 try{loadReviewStats();}catch(e){}
-function openFromHash(){try{const m=location.hash.match(/^#product-(\d+)$/);if(m&&byId(+m[1]))openModal(+m[1]);}catch(e){}}
+function openFromHash(){try{const m=location.hash.match(/^#product-(\d+)$/);if(m&&byId(+m[1])){location.replace("product.html?id="+m[1]);return;}if(new URLSearchParams(location.search).get("cart")){renderCart();openOverlay("#drawerOverlay");}}catch(e){}}
 window.addEventListener("hashchange",openFromHash);openFromHash();setTimeout(openFromHash,500);
 try{openFromHash();}catch(e){}
 
