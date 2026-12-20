@@ -31,7 +31,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261219policy1">
+<link rel="stylesheet" href="style.css?v=20261220feat1">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"AhyMart","slogan":"সবকিছু এক জায়গায়","url":"https://ahymart.com/","logo":"https://ahymart.com/assets/logo.jpg","image":"https://ahymart.com/assets/cover.jpg","currenciesAccepted":"BDT","paymentAccepted":"Cash on Delivery (delivery charge in advance), bKash, Nagad, Rocket","areaServed":{"@type":"Country","name":"Bangladesh"},"sameAs":["https://www.facebook.com/profile.php?id=61597784124546","https://www.youtube.com/@AhyMartBD"],"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"BD","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":7,"returnMethod":"https://schema.org/ReturnByMail","returnFees":"https://schema.org/ReturnShippingFees","description":"Damaged or wrong product can be returned within 7 days of delivery. Contact AhyMart support to arrange the return."}}
 </script>
@@ -40,6 +40,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 <body>
 
 <div class="topbar">🚚 ক্যাশ অন ডেলিভারি: ডেলিভারি চার্জ অগ্রিম &nbsp;•&nbsp; ঢাকায় ৳70 &nbsp;•&nbsp; ঢাকার বাইরে ৳120 &nbsp;•&nbsp; পণ্যের দাম ডেলিভারিতে</div>
+<div class="sale-countdown" id="saleCountdown" hidden></div>
 
 <header class="header">
   <div class="wrap header-in">
@@ -151,10 +152,13 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
     <button class="chip" data-cat="হোম ও লিভিং" onclick="chipInline(event,this)">🏠 হোম ও লিভিং</button>
     <button class="chip" data-cat="গ্যাজেট" onclick="chipInline(event,this)">🎧 গ্যাজেট</button>
     <button class="chip" data-cat="বিউটি" onclick="chipInline(event,this)">💄 বিউটি</button>
+    <button class="chip" data-cat="__wish" onclick="chipInline(event,this)">❤️ পছন্দের</button>
   </div>
   <div class="grid" id="grid"></div>
   <p class="empty" id="emptyMsg" hidden>দুঃখিত, কোনো পণ্য পাওয়া যায়নি। অন্য নামে খুঁজে দেখুন।</p>
 </main>
+
+<section class="recent-sec wrap" id="recentSec" hidden><h2>🕘 সম্প্রতি দেখেছেন</h2><div class="mini-row" id="recentRow"></div></section>
 
 <section class="how wrap">
   <div class="sec-head"><h2>কীভাবে অর্ডার করবেন?</h2></div>
@@ -224,6 +228,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
       </div>
       <p class="advance-notice">⚠️ <strong>ক্যাশ অন ডেলিভারিতেও অর্ডার নিশ্চিত করতে ডেলিভারি চার্জ অগ্রিম বিকাশ/নগদ/রকেটে পাঠাতে হবে</strong> (ঢাকায় ৳70 / ঢাকার বাইরে ৳120)। পণ্যের দাম ডেলিভারির সময় পরিশোধ করবেন।</p>
       <p class="modal-note">💵 ক্যাশ অন ডেলিভারি &nbsp;•&nbsp; 🚚 সারাদেশে ডেলিভারি &nbsp;•&nbsp; ↩️ ৭ দিনে রিটার্ন (ত্রুটিপূর্ণ/ভুল পণ্যে)</p>
+      <section class="related-sec" id="relatedSec" hidden><h4>🔗 একই ধরনের পণ্য</h4><div class="mini-row" id="relatedRow"></div></section>
       <section class="reviews" aria-label="ক্রেতাদের রিভিউ">
         <h4>⭐ ক্রেতাদের রিভিউ <span id="reviewAvg" class="review-avg"></span></h4>
         <div id="reviewList"><p class="history-empty">রিভিউ লোড হচ্ছে…</p></div>
@@ -1404,7 +1409,7 @@ window.endCallInline=function(e){window.__ahymartStop(e);window.__ahymartEndCall
 }catch(e){}})();
 </script>
 <script src="account.js?v=20261219policy1"></script>
-<script src="app.js?v=20261220stock1"></script>
+<script src="app.js?v=20261220feat1"></script>
 <script>
 /* Independent custom-account sync + review loader fallback.
    Runs AFTER account.js/app.js and does not depend on them: the custom

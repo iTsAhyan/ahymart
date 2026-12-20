@@ -65,6 +65,16 @@ let cart = {};
 try { cart = JSON.parse(localStorage.getItem("ahymart_cart") || "{}") || {}; } catch (e) { cart = {}; }
 Object.keys(cart).forEach(k => { if (!byId(+k) || !(cart[k] > 0)) delete cart[k]; else cart[k] = Math.min(MAX_QTY, Math.floor(cart[k])); });
 
+let wishlist=[]; try{wishlist=JSON.parse(localStorage.getItem("ahymart_wishlist")||"[]")||[];}catch(e){wishlist=[];}
+wishlist=wishlist.filter(id=>byId(+id)).map(Number);
+let recent=[]; try{recent=JSON.parse(localStorage.getItem("ahymart_recent")||"[]")||[];}catch(e){recent=[];}
+recent=recent.filter(id=>byId(+id)).map(Number).slice(0,10);
+function saveWish(){try{localStorage.setItem("ahymart_wishlist",JSON.stringify(wishlist));}catch(e){}}
+function toggleWish(id){const i=wishlist.indexOf(id);if(i>=0){wishlist.splice(i,1);toast("❤️ পছন্দের তালিকা থেকে সরানো হলো");}else{wishlist.push(id);toast("❤️ পছন্দের তালিকায় যোগ হলো");}saveWish();renderGrid();}
+function miniCard(p){return `<button type="button" class="mini-card" data-mini="${p.id}"><span class="mini-img" ${gradStyle(p)}>${imgHTML(p)}</span><span class="mini-body"><h5>${p.name}</h5><span class="mini-price">${fmt(p.price)}</span><span class="mini-old">${fmt(p.old)}</span></span></button>`;}
+function renderRecent(){const sec=$("#recentSec");if(!sec)return;const list=recent.map(byId).filter(Boolean);sec.hidden=!list.length;if(list.length)$("#recentRow").innerHTML=list.map(miniCard).join("");}
+function renderRelated(p){const sec=$("#relatedSec");if(!sec)return;const list=PRODUCTS.filter(x=>x.cat===p.cat&&x.id!==p.id).slice(0,8);sec.hidden=!list.length;if(list.length)$("#relatedRow").innerHTML=list.map(miniCard).join("");}
+document.addEventListener("click",e=>{const m=e.target.closest("[data-mini]");if(m)openModal(+m.dataset.mini);});
 function saveCart(){ try { localStorage.setItem("ahymart_cart", JSON.stringify(cart)); } catch (e) {} }
 function cartCount(){ return Object.values(cart).reduce((a, b) => a + b, 0); }
 function subtotal(){ return Object.entries(cart).reduce((s, [id, q]) => s + byId(+id).price * q, 0); }
@@ -84,12 +94,12 @@ function renderGrid(){
     [["earbuds",90],["neckband",85],["dryer",80],["heater",75],["baby",70],["camera",65]].forEach(([k,v])=>{if(n.includes(k))s+=v});
     s+=Math.max(0,30-p.price/60); return s};
   const list = [...PRODUCTS].sort((a,b)=>trend(b)-trend(a)).filter(p =>
-    (query.trim() || activeCat === "সব" || p.cat === activeCat) &&
+    (query.trim() || activeCat === "সব" || (activeCat === "__wish" ? wishlist.includes(p.id) : p.cat === activeCat)) &&
     (p.name + " " + p.bn + " " + p.cat + " " + keywords(p)).toLowerCase().includes(query.toLowerCase()));
   $("#grid").innerHTML = list.map((p, i) => `
     <article class="card" data-product-id="${p.id}" style="animation-delay:${i * 60}ms">
       <div class="card-img" ${gradStyle(p)} data-open="${p.id}" role="button" aria-label="${p.name} বিস্তারিত">
-        ${imgHTML(p)}<span class="badge">-${discount(p)}% ছাড়</span>
+        ${imgHTML(p)}<span class="badge">-${discount(p)}% ছাড়</span><button type="button" class="wish-btn${wishlist.includes(p.id)?" on":""}" data-wish="${p.id}" aria-label="পছন্দের তালিকা">${wishlist.includes(p.id)?"❤️":"🤍"}</button>
       </div>
       <div class="card-body">
         <span class="cat-tag">${p.cat}</span>
@@ -103,7 +113,7 @@ function renderGrid(){
       </div>
     </article>`).join("");
   $("#emptyMsg").hidden = list.length > 0;
-  if (!list.length) $("#emptyMsg").textContent = "দুঃখিত, এই নামে কোনো পণ্য পাওয়া যায়নি। অন্য নামে খুঁজে দেখুন, বা সব পণ্য দেখতে সার্চ মুছে দিন।";
+  if (!list.length && activeCat==="__wish" && !query.trim()) $("#emptyMsg").textContent = "❤️ এখনো পছন্দের তালিকায় কিছু নেই। পণ্যের ছবির হার্টে চাপ দিয়ে যোগ করুন।"; else if (!list.length) $("#emptyMsg").textContent = "দুঃখিত, এই নামে কোনো পণ্য পাওয়া যায়নি। অন্য নামে খুঁজে দেখুন, বা সব পণ্য দেখতে সার্চ মুছে দিন।";
   if(window.paintCardRatings)paintCardRatings();
 }
 
@@ -184,6 +194,7 @@ function openModal(id){
   $("#modalSave").textContent = "সাশ্রয় " + fmt(p.old - p.price);
   $("#qtyVal").textContent = modalQty;
   if(location.hash!=="#product-"+id)history.replaceState(null,"","#product-"+id);
+  recent=[id,...recent.filter(x=>x!==id)].slice(0,10);try{localStorage.setItem("ahymart_recent",JSON.stringify(recent));}catch(e){}renderRecent();renderRelated(p);
   openOverlay("#modalOverlay");
   try{loadReviews(id);}catch(e){}
 }
@@ -198,7 +209,8 @@ $("#modalBuy").onclick = () => { if(window.requireLogin&&!window.requireLogin())
 
 /* grid + chips + search */
 $("#grid").addEventListener("click", e => {
-  const add = e.target.closest("[data-add]"), buy = e.target.closest("[data-buy]"), open = e.target.closest("[data-open]");
+  const wish = e.target.closest("[data-wish]"), add = e.target.closest("[data-add]"), buy = e.target.closest("[data-buy]"), open = e.target.closest("[data-open]");
+  if (wish) { toggleWish(+wish.dataset.wish); return; }
   if (add) addToCart(+add.dataset.add, 1);
   else if (buy) { if(window.requireLogin&&!window.requireLogin())return; addToCart(+buy.dataset.buy, 1); openOverlay("#drawerOverlay"); }
   else if (open) openModal(+open.dataset.open);
@@ -1111,3 +1123,25 @@ window.addEventListener("hashchange",openFromHash);openFromHash();setTimeout(ope
 try{openFromHash();}catch(e){}
 
 /* Visitor tracking moved to inline index.html (independent of app.js errors). */
+
+/* New Year sale countdown (Asia/Dhaka = UTC+6, no DST) */
+(function(){
+  const el=$("#saleCountdown"); if(!el) return;
+  const start=Date.UTC(2026,11,23)-6*3600*1000; /* 23 Dec 2026 00:00 Dhaka */
+  const end=Date.UTC(2027,0,6)-6*3600*1000;    /* sale through 5 Jan 2027 */
+  const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+  function tick(){
+    const now=Date.now();
+    if(now>=end){el.hidden=true;clearInterval(t);return;}
+    const target=now<start?start:end;
+    const label=now<start?"🎉 New Year Sale শুরু হতে বাকি":"🎉 New Year Sale শেষ হতে বাকি";
+    let s=Math.max(0,Math.floor((target-now)/1000));
+    const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);const sec=s%60;
+    el.innerHTML=`<span class="cd-label">${label}</span><span class="cd-time">`+
+      [[d,"দিন"],[h,"ঘণ্টা"],[m,"মিনিট"],[sec,"সেকেন্ড"]].map(([v,u])=>`<span class="cd-box"><b>${bn(String(v).padStart(2,"0"))}</b><small>${u}</small></span>`).join("")+
+      `</span>`;
+    el.hidden=false;
+  }
+  tick(); const t=setInterval(tick,1000);
+})();
+try{renderRecent();}catch(e){}
