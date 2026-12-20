@@ -126,7 +126,7 @@ async function main(){
   $("#ppBuy").onclick=()=>{addCart(p.id,qty);location.href="/?cart=1";};
   $("#ppWish").onclick=e=>{const i=wish.indexOf(p.id);if(i>=0){wish.splice(i,1);e.target.textContent="🤍";toast("পছন্দের তালিকা থেকে সরানো হলো");}else{wish.push(p.id);e.target.textContent="❤️";toast("❤️ পছন্দের তালিকায় যোগ হলো");}try{localStorage.setItem("ahymart_wishlist",JSON.stringify(wish))}catch(err){}};
   $("#ppCopy").onclick=async()=>{try{await navigator.clipboard.writeText(url);toast("🔗 লিংক কপি হয়েছে");}catch(e){toast(url);}};
-  $("#ppNotifyForm").addEventListener("submit",e=>{
+  $("#ppNotifyForm").addEventListener("submit",async e=>{
     e.preventDefault();
     const contact=$("#ppNotifyContact").value.trim(), msg=$("#ppNotifyMsg");
     const digits=contact.replace(/\D/g,"");
@@ -134,16 +134,26 @@ async function main(){
     const okEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
     msg.hidden=false;
     if(!okPhone&&!okEmail){msg.className="pp-review-msg err";msg.textContent="⚠️ সঠিক মোবাইল নম্বর বা ইমেইল দিন।";return;}
+    const btn=e.target.querySelector("button[type=submit]");
+    btn.disabled=true;btn.textContent="⏳ পাঠানো হচ্ছে...";
     try{
-      const key="ahymart_notify";
-      let list=[];try{list=JSON.parse(localStorage.getItem(key)||"[]")||[];}catch(err){}
-      if(!list.some(x=>x.product_id===p.id&&x.contact===contact))list.push({product_id:p.id,product_name:p.name,contact,at:new Date().toISOString()});
-      localStorage.setItem(key,JSON.stringify(list));
-    }catch(err){}
-    msg.className="pp-review-msg ok";
-    msg.textContent="✅ ধন্যবাদ! এই পণ্যটি আবার stock-এ এলে "+contact+"-এ জানিয়ে দেবো।";
-    toast("🔔 Notify চালু হয়েছে");
-    $("#ppNotifyContact").value="";
+      // Server first: request lands in admin Support & Notify.
+      await shopApi("stock-notify",{body:{product_id:p.id,product_name:p.name,contact}});
+      try{
+        const key="ahymart_notify";
+        let list=[];try{list=JSON.parse(localStorage.getItem(key)||"[]")||[];}catch(err){}
+        if(!list.some(x=>x.product_id===p.id&&x.contact===contact))list.push({product_id:p.id,product_name:p.name,contact,at:new Date().toISOString()});
+        localStorage.setItem(key,JSON.stringify(list));
+      }catch(err){}
+      msg.className="pp-review-msg ok";
+      msg.textContent="✅ ধন্যবাদ! এই পণ্যটি আবার stock-এ এলে "+contact+"-এ জানিয়ে দেবো।";
+      toast("🔔 Notify চালু হয়েছে");
+      $("#ppNotifyContact").value="";
+    }catch(ex){
+      msg.className="pp-review-msg err";
+      msg.textContent="⚠️ অনুরোধ পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন, অথবা WhatsApp-এ জানান।";
+    }
+    btn.disabled=false;btn.textContent="🔔 stock এলে জানান";
   });
   cartBadge();
   async function loadReviews(){
