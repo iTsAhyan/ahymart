@@ -84,6 +84,34 @@ export async function onRequest({ request, env }) {
       const rows = await db(env, "/reviews", { method: "POST", body: JSON.stringify({ product_id: pid, name, rating, comment }) });
       return J({ success: true, review: rows && rows[0] });
     }
+    if (action === "stock-notify") {
+      // Real back-in-stock request: stored in support_messages so it shows
+      // in the admin panel under Support & Notify (no new table needed).
+      const pid = parseInt(b.product_id, 10);
+      const pname = str(b.product_name, 160);
+      const contact = str(b.contact, 120);
+      const digits = contact.replace(/\D/g, "");
+      const okPhone = /^(880)?01[3-9]\d{8}$/.test(digits);
+      const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+      if (!Number.isInteger(pid) || pid <= 0 || !pname || (!okPhone && !okEmail))
+        return J({ success: false, message: "সঠিক মোবাইল নম্বর বা ইমেইল দিন" }, 400);
+      const message = "🔔 Stock notify request — product #" + pid + ": " + pname +
+        " (https://ahymart.com/product.html?id=" + pid + "). Stock এলে " + contact + "-এ জানাতে হবে।";
+      const prev = await db(env, "/support_messages?number=eq." + encodeURIComponent(contact) +
+        "&order=created_at.desc&limit=20").catch(() => []);
+      if ((prev || []).some(m => m.type === "Stock Notify" && m.message === message))
+        return J({ success: true, existing: true });
+      const u = await sessionUser(env, request).catch(() => null);
+      await db(env, "/support_messages", { method: "POST", body: JSON.stringify({
+        user_id: u ? u.id : null,
+        name: str((u && u.name) || "Stock Notify", 120),
+        number: contact,
+        whatsapp: okPhone ? contact : "",
+        type: "Stock Notify",
+        message,
+      }) });
+      return J({ success: true });
+    }
     if (action === "profile-save") {
       const u = await sessionUser(env, request);
       if (!u) return J({ success: false }, 401);
