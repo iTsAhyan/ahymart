@@ -40,6 +40,26 @@
    "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
   },
   {
+   "id": 13,
+   "name": "Portable Electric Clothes Dryer",
+   "category": "হোম ও লিভিং",
+   "price": 1690,
+   "old": 2290,
+   "keys": [
+    "dryer",
+    "ড্রায়ার",
+    "কাপড় শুকানো"
+   ],
+   "brand": "AhyMart",
+   "description": "Portable electric clothes dryer from AhyMart to dry clothes easily in rain or winter. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
    "id": 14,
    "name": "Mini Portable Electric Room Heater",
    "category": "হোম ও লিভিং",
@@ -53,26 +73,6 @@
    ],
    "brand": "AhyMart",
    "description": "Mini portable electric room heater from AhyMart for warming a room in winter. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
-   "shipping": {
-    "dhaka_bdt": 70,
-    "outside_dhaka_bdt": 120,
-    "currency": "BDT"
-   },
-   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
-  },
-  {
-   "id": 15,
-   "name": "Panda Baby Winter Suit",
-   "category": "হোম ও লিভিং",
-   "price": 790,
-   "old": 1090,
-   "keys": [
-    "baby",
-    "বেবি",
-    "শিশু"
-   ],
-   "brand": "AhyMart",
-   "description": "Panda baby winter suit from AhyMart to keep babies warm in winter. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
    "shipping": {
     "dhaka_bdt": 70,
     "outside_dhaka_bdt": 120,
