@@ -81,6 +81,27 @@
    "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
   },
   {
+   "id": 15,
+   "name": "Panda Baby Winter Suit",
+   "category": "হোম ও লিভিং",
+   "price": 790,
+   "old": 1090,
+   "keys": [
+    "panda",
+    "পান্ডা",
+    "বেবি স্যুট",
+    "baby suit"
+   ],
+   "brand": "AhyMart",
+   "description": "Panda baby winter suit from AhyMart to keep babies warm in winter. Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
    "id": 16,
    "name": "A9 Wi-Fi Mini IP Camera",
    "category": "গ্যাজেট",
