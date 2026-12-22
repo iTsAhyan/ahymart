@@ -1132,7 +1132,7 @@ try{openFromHash();}catch(e){}
 /* New Year sale countdown (Asia/Dhaka = UTC+6, no DST) */
 (function(){
   const el=$("#saleCountdown"); if(!el) return;
-  const start=Date.UTC(2026,11,23)-6*3600*1000; /* 23 Dec 2026 00:00 Dhaka */
+  const start=Date.UTC(2026,11,22)-6*3600*1000; /* sale started early 22 Dec 2026 at Ahyan's instruction */
   const end=Date.UTC(2027,0,6)-6*3600*1000;    /* sale through 5 Jan 2027 */
   const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
   function tick(){
@@ -1225,7 +1225,7 @@ function initFeatures(){
   const link="https://ahymart.com/?ref="+ref;
   const rl=$("#referLink"); if(rl)rl.value=link;
   const wa=$("#referWa");
-  if(wa)wa.href="https://wa.me/?text="+encodeURIComponent("AhyMart-এ New Year Sale আসছে! বন্ধুদের share করুন, New Year Sale-এ সবাই ছাড় পাবে 🎉 "+link);
+  if(wa)wa.href="https://wa.me/?text="+encodeURIComponent("AhyMart-এ New Year Sale চলছে! বন্ধুদের share করুন, New Year Sale-এ সবাই ছাড় পাবে 🎉 "+link);
   const rc=$("#referCopy");
   if(rc)rc.onclick=async()=>{try{await navigator.clipboard.writeText(link);toast("🔗 Referral লিংক কপি হয়েছে");}catch(e){if(rl){rl.select();}toast(link);}};
   /* incoming ref: remember who referred (no discount promised) */
