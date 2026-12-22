@@ -70,7 +70,8 @@ async function main(){
   document.title=p.name+" — AhyMart";
   const img=IMAGES[p.id]||"assets/logo.jpg";
   const disc=p.old?Math.round((1-p.price/p.old)*100):0;
-  const url="https://ahymart.com/product.html?id="+p.id;
+  const SLUGS={"11": "b72-b-6-in-1-wireless-earbuds-3-pairs", "12": "frb-n-26-wireless-neckband-earphone", "13": "portable-electric-clothes-dryer", "14": "mini-portable-electric-room-heater", "15": "panda-baby-winter-suit", "16": "a9-wi-fi-mini-ip-camera-1080p", "17": "3-in-1-rechargeable-women-s-razor-eyebrow-trimmer", "18": "electric-massage-comb", "19": "hismile-teeth-whitening-serum", "20": "scalp-massage-comb", "21": "kemei-grooming-kit", "22": "hair-straightener-comb", "23": "hollyland-lark-m2-wireless-microphone", "24": "jbl-boombox-mini-speaker", "25": "philips-electric-iron", "26": "hand-warmer-power-bank", "27": "raizel-desk-lamp", "28": "electric-fabric-shaver", "29": "plokama-tripod-stand", "30": "160w-gan-fast-charger", "31": "transparent-wireless-mouse", "32": "grain-dispenser-storage-box", "33": "multi-layer-shoe-rack", "34": "galaxy-star-projector-light", "35": "waterproof-bed-sheet", "36": "electric-cooking-pot", "37": "h2o-humidifier", "38": "rice-water-shampoo", "39": "dental-water-flosser", "40": "osufi-whitening-cream", "41": "mesh-nebulizer-machine"};
+  const url="https://ahymart.com/product/"+(SLUGS[p.id]||"")+".html";
   const shareText=encodeURIComponent(p.name+" — "+fmt(p.price)+" | AhyMart "+url);
   let qty=1;
   // recently viewed
