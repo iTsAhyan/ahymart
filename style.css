@@ -114,8 +114,9 @@ button{font-family:inherit;cursor:pointer}
 .price{font-size:1.28rem;font-weight:700;color:var(--navy)}
 .old{color:var(--muted);text-decoration:line-through;font-size:.92rem}
 .save{color:var(--green);font-size:.82rem;font-weight:600}
-.card-actions{display:flex;gap:8px;margin-top:10px}
-.card-actions .btn{flex:1;padding:10px 6px;font-size:.9rem;border-radius:12px;min-height:44px}
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.card-actions .btn{flex:1 1 40%;min-width:0;padding:10px 6px;font-size:.9rem;border-radius:12px;min-height:44px;white-space:nowrap}
+.card-actions .btn-primary{flex:1 1 100%}
 .empty{text-align:center;color:var(--muted);padding:44px 0;font-size:1.05rem}
 
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
@@ -218,7 +219,6 @@ button{font-family:inherit;cursor:pointer}
   .search{order:3;flex-basis:100%}
   .modal{grid-template-columns:1fr}
   .modal-img{aspect-ratio:4/3;max-height:280px;position:relative;width:100%}
-  .card-actions{flex-direction:column}
   .hero-stats{gap:22px}
   .footer-grid{grid-template-columns:1fr}
 }
@@ -368,7 +368,7 @@ label{display:block;font-weight:600;margin-top:8px}
 #reviewForm label{display:block;font-weight:600;font-size:.92rem;margin-bottom:11px}
 #reviewForm input,#reviewForm textarea,#reviewForm select{width:100%;margin-top:6px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font-family:inherit;font-size:.97rem;outline:0;box-sizing:border-box;background:#fff}
 #reviewForm input:focus,#reviewForm textarea:focus,#reviewForm select:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,122,0,.14)}
-@media(max-width:620px){.modal-body{padding:20px}.card-actions{flex-direction:row;flex-wrap:wrap}.card-actions .btn{flex:1 1 30%;font-size:.82rem;padding:9px 4px}}
+@media(max-width:620px){.modal-body{padding:20px}.card-actions .btn{font-size:.82rem;padding:9px 4px}}
 
 /* shopkeeper avatar chat */
 .chat-head{gap:10px;padding:10px 12px}

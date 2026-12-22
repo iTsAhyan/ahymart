@@ -111,7 +111,7 @@ function renderGrid(){
         <div class="card-rating" data-rating="${p.id}">☆☆☆☆☆ <small>এখনো রিভিউ নেই</small></div>
         <div class="price-row"><span class="price">${fmt(p.price)}</span><span class="old">${fmt(p.old)}</span><span class="save">সাশ্রয় ${fmt(p.old - p.price)}</span></div>
         <div class="card-actions">
-          <button class="btn btn-outline" data-open="${p.id}">বিস্তারিত</button><button class="btn btn-outline" data-add="${p.id}">🛒 কার্টে</button><button class="btn btn-outline compare-btn${compareList.includes(p.id)?" on":""}" data-compare="${p.id}">${compareList.includes(p.id)?"✅ তুলনায়":"⚖️ তুলনা"}</button>
+          <button class="btn btn-outline" data-open="${p.id}">বিস্তারিত</button><button class="btn btn-outline" data-add="${p.id}">🛒 কার্টে</button>
           <button class="btn btn-primary" data-buy="${p.id}">অর্ডার করুন</button>
         </div>
       </div>
