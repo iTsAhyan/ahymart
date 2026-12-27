@@ -141,3 +141,10 @@ window.__ahymartShowPendingBlock=function(pv){
  ov.addEventListener("click",function(e){if(e.target===ov)ov.remove()});
 };
 })();
+
+/* Partner referral: ?ref=CODE ধরে 30 দিন রাখা, checkout-এ যুক্ত হয় */
+(function(){try{var ref=new URLSearchParams(location.search).get("ref");
+ if(ref&&/^[A-Za-z0-9-]{3,20}$/.test(ref))localStorage.setItem("ahymart_ref",JSON.stringify({code:ref.toUpperCase(),exp:Date.now()+30*864e5}));
+ window.__ahymartRef=function(){try{var r=JSON.parse(localStorage.getItem("ahymart_ref")||"null");
+  return r&&r.exp>Date.now()?r.code:""}catch(e){return""}};
+}catch(e){window.__ahymartRef=function(){return""}}})();

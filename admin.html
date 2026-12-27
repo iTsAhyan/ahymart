@@ -79,6 +79,10 @@ nav#sidebar.open{left:0}.content{padding:12px}}
 </section><section class="page" id="page-vcodes"><div class="card"><h3>🔑 Verification Codes (email key na thakle ekhane dekha jabe)</h3><div class="wrap"><table id="vcodes"><thead><tr><th>Identifier</th><th>Channel</th><th>Purpose</th><th>Code</th><th>Used</th><th>Expiry</th></tr></thead><tbody></tbody></table></div></div>
 <div class="card"><h3>👤 AhyMart Users (custom auth)</h3><div class="wrap"><table id="customUsers"><thead><tr><th>Name</th><th>Email / WhatsApp</th><th>Verified</th><th>Phone</th></tr></thead><tbody></tbody></table></div></div>
 </section><section class="page" id="page-users"><div class="card"><h3>👤 Recent Customers (account)</h3><div class="wrap"><table id="profiles"><thead><tr><th>Name</th><th>Phone</th><th>District</th><th>Address</th></tr></thead><tbody></tbody></table></div></div>
+</section><section class="page" id="page-partner">
+<div class="card"><h3>🤝 Partner Applications / Partners</h3><div class="wrap"><table id="partners"><thead><tr><th>Name</th><th>Contact</th><th>Ref</th><th>Payment</th><th>Why / Share</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>💸 Withdraw Requests</h3><div class="wrap"><table id="withdraws"><thead><tr><th>Partner</th><th>Amount</th><th>Method / Number</th><th>Status</th><th>Time</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>📜 Commission Ledger</h3><div class="wrap"><table id="commissions"><thead><tr><th>Ref</th><th>Product</th><th>Order</th><th>Amount</th><th>Status</th><th>Time</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
 </section></div></main></div>
 <script>
 var ADMINS=['ahyanarfinofficial@gmail.com','ahyancreationsltd@gmail.com'];
@@ -102,7 +106,7 @@ async function login(){var mail=email.value.trim().toLowerCase();
 function logout(){tok='';adminEmail='';localStorage.removeItem('ahymart_admin_token');localStorage.removeItem('ahymart_admin_email');location.reload()}
 function setAuthUI(on){refreshBtn.hidden=!on;logoutBtn.hidden=!on}
 
-var PAGES=[['dashboard','📊 Dashboard'],['connections','🔌 Connections'],['orders','📦 Orders'],['claims','💳 Payment Claims'],['customers','👥 Customers'],['sms','📩 SMS & Ban'],['coupons','🎟️ Coupons'],['support','🛟 Support & Notify'],['vcodes','🔑 Verification Codes'],['users','👤 Users']];
+var PAGES=[['dashboard','📊 Dashboard'],['connections','🔌 Connections'],['orders','📦 Orders'],['claims','💳 Payment Claims'],['customers','👥 Customers'],['sms','📩 SMS & Ban'],['coupons','🎟️ Coupons'],['support','🛟 Support & Notify'],['vcodes','🔑 Verification Codes'],['users','👤 Users'],['partner','🤝 Partner Program']];
 function buildSidebar(){var nav=document.getElementById('sidebar');nav.innerHTML=PAGES.map(function(p){return '<button data-page="'+p[0]+'" onclick="openPage(\''+p[0]+'\')">'+p[1]+'</button>'}).join('');nav.hidden=false;openPage('dashboard')}
 function openPage(id){document.querySelectorAll('section.page').forEach(function(x){x.classList.toggle('active',x.id==='page-'+id)});
  document.querySelectorAll('#sidebar button').forEach(function(b){b.classList.toggle('active',b.dataset.page===id)});
@@ -126,7 +130,7 @@ async function loadAll(){
  if(!tok)return;
  try{
   var r=await api('/api/admin?action=data');
-  D={orders:r.orders||[],claims:r.payment_claims||[],sms:r.sms_payments||[],views:r.page_views||[],profiles:r.profiles||[],banned:r.banned_users||[],coupons:r.coupons||[],support:r.support_messages||[],vcodes:r.verification_codes||[],users:r.ahymart_users||[],notifications:r.notifications||[]};
+  D={orders:r.orders||[],claims:r.payment_claims||[],sms:r.sms_payments||[],views:r.page_views||[],profiles:r.profiles||[],banned:r.banned_users||[],coupons:r.coupons||[],support:r.support_messages||[],vcodes:r.verification_codes||[],users:r.ahymart_users||[],notifications:r.notifications||[],partners:r.partners||[],commissions:r.commissions||[],withdraws:r.withdraws||[]};
   renderAll();
  }catch(e){
   if(e.status===401||e.status===403){tok='';adminEmail='';localStorage.removeItem('ahymart_admin_token');localStorage.removeItem('ahymart_admin_email');
@@ -206,10 +210,29 @@ function renderAll(){
   return '<tr><td>'+esc(u.name)+'</td><td>'+esc(u.email||u.whatsapp||'-')+'</td><td><span class="badge '+(u.verified?'green':'red')+'">'+(u.verified?'verified':'pending')+'</span></td><td>'+esc(u.phone||'-')+'</td></tr>'}).join('')||'<tr><td colspan=4>User nai</td></tr>';
  document.querySelector('#profiles tbody').innerHTML=D.profiles.filter(function(p){return match(p.name+p.phone)}).slice(0,50)
   .map(function(p){return '<tr><td>'+esc(p.name||'-')+'</td><td>'+esc(p.phone||'-')+'</td><td>'+esc([p.thana,p.district].filter(Boolean).join(', ')||'-')+'</td><td><small>'+esc(p.address||'')+'</small></td></tr>'}).join('')||'<tr><td colspan=4>Account nai</td></tr>';
+ renderPartner();
 }
 async function createCoupon(){var code=cpCode.value.trim().toUpperCase();if(!/^[A-Z0-9_-]{3,32}$/.test(code)){cpMsg.textContent='⚠️ Code thik dao (A-Z,0-9)';return}
  try{await adminPost({action:'coupon-create',code:code,amount:+cpAmount.value,expires_at:cpExpiry.value?new Date(cpExpiry.value+'T23:59:59').toISOString():null,max_uses:cpMax.value?+cpMax.value:null});
  cpMsg.textContent='✅ Coupon ready: '+code;cpCode.value='';loadAll()}catch(e){cpMsg.textContent='⚠️ '+e.message}}
+function renderPartner(){
+ var P=D.partners||[],W=D.withdraws||[],C=D.commissions||[];
+ var pname=function(id){var x=P.find(function(p){return p.id===id});return x?esc(x.name)+' ('+esc(x.ref_code||'')+')':'#'+id};
+ document.querySelector('#partners tbody').innerHTML=P.map(function(p){
+  return '<tr><td>'+esc(p.name)+'</td><td>'+esc(p.email||'')+'<br><small>'+esc(p.phone||'')+'</small></td><td>'+esc(p.ref_code||'-')+'</td><td>'+esc(p.pay_method||'')+'<br><small>'+esc(p.pay_number||'')+'</small></td><td><small>'+esc(p.why||'')+'<br>'+esc(p.where_share||'')+' '+esc(p.profile_link||'')+'</small></td><td><span class="badge '+(p.status==='approved'?'green':p.status==='rejected'?'red':'')+'">'+esc(p.status)+'</span></td><td>'+
+  (p.status!=='approved'?'<button class="green small" onclick="setPartner('+p.id+',\'approved\')">Approve</button> ':'')+
+  (p.status!=='rejected'?'<button class="red small" onclick="setPartner('+p.id+',\'rejected\')">Reject</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan=7>Partner abedon nai</td></tr>';
+ document.querySelector('#withdraws tbody').innerHTML=W.map(function(w){
+  return '<tr><td>'+pname(w.partner_id)+'</td><td>'+fmt(w.amount)+'</td><td>'+esc(w.pay_method)+' '+esc(w.pay_number)+'</td><td><span class="badge '+(w.status==='paid'?'green':w.status==='rejected'?'red':'')+'">'+esc(w.status)+'</span></td><td><small>'+dt(w.created_at)+'</small></td><td>'+
+  (w.status==='pending'?'<button class="green small" onclick="setWithdraw('+w.id+',\'approved\')">Approve</button> <button class="red small" onclick="setWithdraw('+w.id+',\'rejected\')">Reject</button>':'')+
+  (w.status==='approved'?'<button class="green small" onclick="setWithdraw('+w.id+',\'paid\')">Paid Mark</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan=6>Withdraw request nai</td></tr>';
+ document.querySelector('#commissions tbody').innerHTML=C.slice(0,100).map(function(c){
+  return '<tr><td>'+esc(c.ref_code)+'</td><td>'+esc(c.product_name)+' ×'+c.qty+'</td><td>'+esc(c.order_number)+'</td><td>'+fmt(c.amount)+'</td><td><span class="badge '+(c.status==='confirmed'?'green':c.status==='cancelled'?'red':'')+'">'+esc(c.status)+'</span></td><td><small>'+dt(c.created_at)+'</small></td><td>'+
+  (c.status==='pending'?'<button class="green small" onclick="setCommission('+c.id+',\'confirmed\')">Confirm</button> <button class="red small" onclick="setCommission('+c.id+',\'cancelled\')">Cancel</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan=7>Commission nai</td></tr>';
+}
+async function setPartner(id,status){try{await adminPost({action:'partner-set',id:id,status:status});loadAll()}catch(e){alert('Partner update hoyni: '+e.message)}}
+async function setWithdraw(id,status){try{await adminPost({action:'withdraw-set',id:id,status:status});loadAll()}catch(e){alert('Withdraw update hoyni: '+e.message)}}
+async function setCommission(id,status){try{await adminPost({action:'commission-set',id:id,status:status});loadAll()}catch(e){alert('Commission update hoyni: '+e.message)}}
 async function setCoupon(id,active){try{await adminPost({action:'coupon-set',id:id,active:active});loadAll()}catch(e){alert('Coupon update hoyni: '+e.message)}}
 async function setClaim(id,status){try{await adminPost({action:'claim-set',id:id,status:status});loadAll()}catch(e){alert('Claim update hoyni: '+e.message)}}
 async function setOrderStatus(id,status){try{await adminPost({action:'order-status',id:id,status:status});var o=D.orders.find(function(x){return String(x.id)===String(id)});if(o)o.status=status;renderAll()}catch(e){alert('Status update hoyni: '+e.message);loadAll()}}

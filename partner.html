@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partner Program — শেয়ার করো, আয় করো | AhyMart</title><link rel="icon" href="assets/logo.jpg">
+<meta name="description" content="AhyMart Partner Program: কোনো পুঁজি ছাড়া product share করে প্রতি বিক্রিতে ৳20-50 commission আয় করুন।">
+<style>body{font-family:system-ui,'Hind Siliguri',sans-serif;background:#0a1f44;color:#14213d;margin:0;padding:16px}
+.card{background:#fff;border-radius:18px;padding:22px;max-width:640px;margin:16px auto;box-shadow:0 10px 30px #0005}
+h1{color:#0a1f44;margin:6px 0}h2{color:#0a1f44;font-size:1.1rem;margin:20px 0 8px}
+label{display:block;margin:12px 0 4px;font-weight:600}
+input,select,textarea{padding:11px;border:1px solid #ccd;border-radius:10px;width:100%;box-sizing:border-box;font:inherit;background:#fff}
+button{background:#ff7a00;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;width:100%;margin:10px 0;font:inherit}
+button:disabled{opacity:.6}.btn-outline{background:#fff;color:#ff7a00;border:2px solid #ff7a00}
+.msg{line-height:1.6;border-radius:10px;padding:10px 12px;display:none}
+.msg.ok{display:block;background:#e8f8ee;color:#137333}.msg.err{display:block;background:#fdecea;color:#d92d20}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;text-align:center}
+.stats div{background:#f2f6ff;border-radius:12px;padding:12px 4px}.stats b{display:block;font-size:1.3rem;color:#0a1f44}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:7px;border-bottom:1px solid #eee;text-align:left}
+.badge{padding:2px 9px;border-radius:99px;background:#fff4e8;font-size:.78rem;white-space:nowrap}
+.badge.green{background:#e6f4ec}.badge.red{background:#fdecea}
+.prod{border:1px solid #e3e8f2;border-radius:12px;padding:12px;margin:10px 0;display:flex;gap:12px;align-items:center}
+.prod img{width:64px;height:64px;object-fit:cover;border-radius:10px}.prod button{width:auto;margin:0;padding:9px 14px}
+.empty{color:#667;text-align:center;padding:14px}a{color:#006aff}.wrap{overflow-x:auto}
+.hero{text-align:center}.hero .big{font-size:1.6rem;font-weight:800;color:#0a1f44}</style></head><body>
+<div class="card hero">
+<p style="text-align:left"><a href="index.html">← AhyMart হোম</a></p>
+<div class="big">🤝 শেয়ার করো, আয় করো</div>
+<p>কোনো পুঁজি লাগবে না, স্টক লাগবে না। আমাদের product-এর ছবি/লিংক শেয়ার করুন — আপনার লিংক দিয়ে বিক্রি হলেই প্রতি product-এ <b>৳20–50 commission</b> (লাভের উপর হিসাব করে) আপনার account-এ জমা হবে।</p>
+<p>1️⃣ Customer account দিয়ে লগইন → 2️⃣ Partner Program-এ আবেদন → 3️⃣ Admin approve করলেই শেয়ার শুরু</p>
+<p id="msg" class="msg" role="status"></p>
+<div id="state"><p class="empty">লোড হচ্ছে…</p></div>
+</div>
+
+<div class="card" id="applyCard" hidden>
+<h2>📝 Partner Program-এ আবেদন</h2>
+<form id="applyForm">
+<label>কেন join করতে চান? *<textarea id="aWhy" rows="2" required placeholder="যেমন: Facebook-এ নিয়মিত product share করে আয় করতে চাই"></textarea></label>
+<label>কোথায় share করবেন?<input id="aWhere" placeholder="Facebook / TikTok / WhatsApp / YouTube"></label>
+<label>আপনার প্রোফাইল লিংক<input id="aLink" placeholder="https://facebook.com/..."></label>
+<label>Payment মাধ্যম<select id="aMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option></select></label>
+<label>Payment নম্বর *<input id="aNumber" inputmode="tel" placeholder="01XXXXXXXXX" required></label>
+<label style="font-weight:400"><input type="checkbox" id="aAgree" required style="width:auto"> আমি spam/ভুয়া order করবো না, সত্য তথ্য দিচ্ছি।</label>
+<button type="submit">আবেদন পাঠান</button>
+</form>
+</div>
+
+<div class="card" id="dashCard" hidden>
+<h2>💰 আমার Earnings</h2>
+<div class="stats">
+<div><b id="dEarn">৳0</b>Earnings Amount</div>
+<div><b id="dBalance">৳0</b>তোলার মতো Balance</div>
+<div><b id="dPendEarn">৳0</b>Pending Commission</div>
+<div><b id="dPendDraw">৳0</b>Pending Withdraw</div>
+</div>
+<p>আমার শেয়ার লিংক: <b id="dRef"></b> <button type="button" class="btn-outline" style="width:auto;padding:7px 12px" id="copyRef">Copy</button></p>
+<h2>🛍️ Product শেয়ার করুন</h2><div id="products"><p class="empty">লোড হচ্ছে…</p></div>
+<h2>📜 Earning History</h2><div class="wrap" id="earnHist"></div>
+<h2 id="withdraw">💸 Withdraw (সর্বনিম্ন ৳200)</h2>
+<form id="drawForm">
+<label>Amount (৳)<input id="wAmount" type="number" min="200" placeholder="200"></label>
+<label>মাধ্যম<select id="wMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option></select></label>
+<label>নম্বর<input id="wNumber" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+<button type="submit">Withdraw Request পাঠান</button>
+</form>
+<h2>🧾 Withdraw History</h2><div class="wrap" id="drawHist"></div>
+</div>
+
+<div class="card"><h2>❓ FAQ</h2>
+<p><b>কখন commission জমা হয়?</b> Order delivered হলে pending থেকে confirmed হয়। Cancel/return হলে বাতিল।</p>
+<p><b>নিজে কিনলে?</b> নিজের লিংক দিয়ে নিজে কিনলে commission পাবেন না।</p>
+<p><b>কখন টাকা তুলতে পারবো?</b> Balance ৳200+ হলে withdraw request দিন, admin approve করে bKash/Nagad/Rocket-এ পাঠাবেন।</p>
+<p><small>আয়ের কোনো গ্যারান্টি নেই — বিক্রি হলেই commission। Spam করলে Partner বাতিল হতে পারে।</small></p></div>
+
+<script src="account.js?v=20261228partner1"></script>
+<script>
+(function(){"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function showMsg(t,ok){var m=$("msg");m.textContent=t;m.className="msg "+(ok?"ok":"err");m.scrollIntoView({behavior:"smooth"})}
+function badge(s){var bn={pending:"⏳ Pending",confirmed:"✅ Confirmed",cancelled:"❌ Cancelled",approved:"✅ Approved",paid:"💸 Paid",rejected:"❌ Rejected"};
+ return '<span class="badge '+(s==="confirmed"||s==="paid"||s==="approved"?"green":s==="cancelled"||s==="rejected"?"red":"")+'">'+(bn[s]||esc(s))+"</span>"}
+var RATE={14:50,13:50,11:40,23:50,15:30};
+function rate(p){if(RATE[p.id])return RATE[p.id];if(p.price>=1700)return 40;if(p.price>=1200)return 35;if(p.price>=900)return 30;return 20}
+var partner=null;
+function loadProducts(){
+ fetch("products.json").then(function(r){return r.json()}).then(function(d){
+  var ps=(d.products||[]).slice().sort(function(a,b){return rate(b)-rate(a)});
+  $("products").innerHTML=ps.map(function(p){
+   var link="https://ahymart.com/product.html?id="+p.id+"&ref="+encodeURIComponent(partner.ref_code);
+   return '<div class="prod">'+(p.img?'<img src="'+esc(p.img)+'" alt="">':"")+'<div style="flex:1"><b>'+esc(p.name)+'</b><br>৳'+p.price+' • Commission <b>৳'+rate(p)+'</b></div>'+
+   '<button type="button" data-link="'+esc(link)+'" data-name="'+esc(p.name)+'">Share</button></div>'}).join("");
+  $("products").querySelectorAll("button").forEach(function(b){b.onclick=function(){
+   var text=b.dataset.name+" — AhyMart থেকে কিনুন: "+b.dataset.link;
+   if(navigator.share)navigator.share({title:b.dataset.name,text:text,url:b.dataset.link}).catch(function(){});
+   else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){showMsg("✅ শেয়ার লিংক copy হয়েছে!",true)});
+  }});
+ }).catch(function(){$("products").innerHTML='<p class="empty">Product লোড হয়নি</p>'});
+}
+function table(rows,cols,empty){
+ if(!rows||!rows.length)return '<p class="empty">'+empty+"</p>";
+ return "<table><tr>"+cols.map(function(c){return "<th>"+c[0]+"</th>"}).join("")+"</tr>"+
+  rows.map(function(r){return "<tr>"+cols.map(function(c){return "<td>"+c[1](r)+"</td>"}).join("")+"</tr>"}).join("")+"</table>";
+}
+function render(d){
+ var st=$("state");
+ if(!d.logged_in){st.innerHTML='<p>আবেদন করতে আগে customer account দিয়ে লগইন করুন।</p><button onclick="location.href=\'login.html\'">লগইন / অ্যাকাউন্ট খুলুন</button>';return}
+ partner=d.partner;
+ if(!partner){st.innerHTML="<p>✅ লগইন করা আছে ("+esc(d.user.name)+")। নিচে আবেদন করুন।</p>";$("applyCard").hidden=false;return}
+ if(partner.status==="pending"){st.innerHTML="<p>⏳ আপনার আবেদন <b>Pending Approval</b> — admin approve করলেই শেয়ার লিংক পাবেন।</p>";return}
+ if(partner.status==="rejected"){st.innerHTML="<p>❌ আবেদনটি approve হয়নি। তথ্য ঠিক করে আবার আবেদন করতে পারেন।</p>";$("applyCard").hidden=false;return}
+ st.innerHTML="<p>✅ আপনি <b>Eligible Partner</b>! Ref code: <b>"+esc(partner.ref_code)+"</b></p>";
+ $("dashCard").hidden=false;
+ $("dEarn").textContent="৳"+d.earnings;$("dBalance").textContent="৳"+d.balance;
+ $("dPendEarn").textContent="৳"+d.pending_earning;$("dPendDraw").textContent="৳"+d.pending_withdraw;
+ var link="https://ahymart.com/?ref="+encodeURIComponent(partner.ref_code);
+ $("dRef").textContent=link;
+ $("copyRef").onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(link).then(function(){showMsg("✅ লিংক copy হয়েছে!",true)})};
+ $("wMethod").value=partner.pay_method||"bkash";$("wNumber").value=partner.pay_number||"";
+ $("earnHist").innerHTML=table(d.earning_history,[["Product",function(r){return esc(r.product_name)+" ×"+r.qty}],
+  ["Order",function(r){return esc(r.order_number)}],["Commission",function(r){return "৳"+r.amount}],
+  ["Status",function(r){return badge(r.status)}],["তারিখ",function(r){return new Date(r.created_at).toLocaleDateString()}]],"এখনো earning নেই — শেয়ার শুরু করুন!");
+ $("drawHist").innerHTML=table(d.withdraw_history,[["Amount",function(r){return "৳"+r.amount}],
+  ["মাধ্যম",function(r){return esc(r.pay_method)+" "+esc(r.pay_number)}],["Status",function(r){return badge(r.status)}],
+  ["তারিখ",function(r){return new Date(r.created_at).toLocaleDateString()}]],"এখনো withdraw নেই");
+ loadProducts();
+ if(location.hash==="#withdraw")setTimeout(function(){$("withdraw").scrollIntoView({behavior:"smooth"})},300);
+}
+function load(){
+ fetch("/api/partner?action=me",{headers:{Authorization:"Bearer "+window.__ahymartToken()}})
+ .then(function(r){return r.json()}).then(render)
+ .catch(function(){$("state").innerHTML='<p class="empty">লোড করা যায়নি, আবার চেষ্টা করুন।</p>'});
+}
+$("applyForm").addEventListener("submit",function(e){e.preventDefault();
+ window.__ahymartApi("/api/partner?action=apply",{why:$("aWhy").value,where_share:$("aWhere").value,
+  profile_link:$("aLink").value,pay_method:$("aMethod").value,pay_number:$("aNumber").value})
+ .then(function(r){if(r.data&&r.data.success){showMsg("✅ "+r.data.message,true);$("applyCard").hidden=true;load()}
+  else showMsg("⚠️ "+((r.data&&r.data.message)||"আবেদন হয়নি"),false)});
+});
+$("drawForm").addEventListener("submit",function(e){e.preventDefault();
+ window.__ahymartApi("/api/partner?action=withdraw",{amount:+$("wAmount").value,pay_method:$("wMethod").value,pay_number:$("wNumber").value})
+ .then(function(r){if(r.data&&r.data.success){showMsg("✅ "+r.data.message,true);load()}
+  else showMsg("⚠️ "+((r.data&&r.data.message)||"Withdraw হয়নি"),false)});
+});
+load();
+})();
+</script></body></html>

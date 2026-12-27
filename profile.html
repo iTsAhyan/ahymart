@@ -58,6 +58,9 @@ a{color:#006aff}</style></head><body>
 <h2>📦 আমার অর্ডার হিস্ট্রি</h2>
 <div id="orders"><p class="empty">লোড হচ্ছে…</p></div>
 
+<div id="partnerBox"></div>
+<button type="button" onclick="location.href='partner.html'">🤝 Partner Program</button>
+<button type="button" class="btn-outline" onclick="location.href='partner.html#withdraw'">💸 Withdraw</button>
 <button type="button" onclick="location.href='orders.html'">📋 Order List</button>
 <button type="button" class="btn-outline" onclick="location.href='index.html#track'">📦 অর্ডার ট্র্যাক করুন</button>
 <button type="button" class="btn-outline" onclick="location.href='support.html'">🛟 Support</button>
@@ -218,6 +221,12 @@ function loadOrders(){
 }
 /* Cached user diye age paint, tarpor server theke fresh me. */
 paintView(user);fillForm(user);loadDistricts();loadOrders();
+fetch("/api/partner?action=me",{headers:{Authorization:"Bearer "+window.__ahymartToken()}})
+ .then(function(r){return r.json()}).then(function(d){
+  var box=$("partnerBox");if(!box||!d.partner)return;
+  if(d.partner.status==="approved")box.innerHTML='<h2>🤝 Partner Earnings</h2><div class="stats"><div><b>৳'+d.earnings+'</b>Earnings Amount</div><div><b>৳'+d.pending_withdraw+'</b>Pending Withdraw</div><div><b>৳'+d.balance+'</b>Balance</div></div>';
+  else if(d.partner.status==="pending")box.innerHTML='<p class="info" style="text-align:center">🤝 Partner আবেদন Pending Approval</p>';
+ }).catch(function(){});
 fetch("/api/auth?action=me",{headers:{Authorization:"Bearer "+window.__ahymartToken()}})
  .then(function(r){return r.json().catch(function(){return{}}).then(function(d){return{status:r.status,data:d}})})
  .then(function(res){
