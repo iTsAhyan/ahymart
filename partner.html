@@ -10,107 +10,229 @@
 <meta property="og:image" content="https://ahymart.com/assets/logo.jpg">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"AhyMart Partner Program","url":"https://ahymart.com/partner.html","description":"Share AhyMart products and earn 20-50 BDT commission per sale, no capital needed.","inLanguage":"bn"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{font-family:system-ui,'Hind Siliguri',sans-serif;background:#eef3fb;color:#14213d;margin:0;padding:0 14px 40px}
-.top{max-width:980px;margin:0 auto;padding:16px 4px}.top a{color:#0a1f44;text-decoration:none;font-weight:700}
-.hero{max-width:980px;margin:8px auto 0;text-align:center;color:#fff;padding:34px 18px 36px;background:linear-gradient(160deg,#071633,#0a1f44 60%,#123a7a);border-radius:24px;box-shadow:0 16px 40px #0a1f4433}
-.hero .pill{display:inline-block;background:#ff7a00;border-radius:99px;padding:6px 16px;font-weight:800;font-size:.9rem}
-.hero h1{font-size:clamp(2rem,6vw,3.4rem);margin:16px 0 8px;line-height:1.15}
-.hero h1 span{color:#ffb25e}.hero p{max-width:640px;margin:0 auto;font-size:1.05rem;line-height:1.7;color:#dbe7ff}
-.hero .points{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
-.hero .points div{background:#ffffff1c;border:1px solid #ffffff33;border-radius:14px;padding:12px 18px;font-weight:700;color:#fff;flex:1 1 140px;max-width:220px}
-.hero .points b{display:block;font-size:1.35rem;color:#ffb25e}
-.card{background:#fff;border-radius:20px;padding:24px;max-width:980px;margin:18px auto;box-shadow:0 12px 34px #0a1f4422}
-.card.narrow{max-width:640px}
-h2{color:#0a1f44;margin:0 0 14px;font-size:1.35rem;text-align:center}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.step{background:#f2f6ff;border-radius:16px;padding:20px;text-align:center;line-height:1.6}
-.step .n{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;background:#ff7a00;color:#fff;font-size:1.3rem;font-weight:800;display:flex;align-items:center;justify-content:center}
-.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;text-align:center}
-.calc div{background:#fff7ef;border:1px solid #ffe3c4;border-radius:16px;padding:18px}
-.calc b{display:block;font-size:1.6rem;color:#ff7a00}
-table{width:100%;border-collapse:collapse;font-size:.93rem}td,th{padding:9px 7px;border-bottom:1px solid #e8edf5;text-align:left}
-.wrap{overflow-x:auto}
-label{display:block;margin:14px 0 5px;font-weight:700}
-input,select{padding:12px;border:1.5px solid #ccd6e8;border-radius:12px;width:100%;font:inherit;background:#fff}
-input[readonly]{background:#f2f6ff;color:#445}
-button{background:#ff7a00;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:800;cursor:pointer;width:100%;margin:14px 0 4px;font:inherit;font-size:1.05rem}
-button:hover{background:#e96e00}.btn-outline{background:#fff;color:#ff7a00;border:2px solid #ff7a00}
-.msg{line-height:1.6;border-radius:12px;padding:12px 14px;display:none;max-width:640px;margin:14px auto 0}
+:root{--navy:#0a1f44;--navy2:#123a7a;--orange:#ff7a00;--orange2:#ff9a2e;--ink:#16233f;--mut:#5b6b87;--bg:#f4f7fc;--line:#e4ebf6;--radius:24px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:'Hind Siliguri',system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.65;-webkit-font-smoothing:antialiased}
+img{max-width:100%}a{color:#006aff;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--navy);font-size:1.15rem}
+.brand img{width:40px;height:40px;border-radius:12px;object-fit:cover;box-shadow:0 6px 16px #0a1f4426}
+.top .home{color:var(--navy);font-weight:600;background:#fff;padding:8px 16px;border-radius:99px;box-shadow:0 4px 14px #0a1f4414;font-size:.95rem}
+/* HERO */
+.hero{position:relative;overflow:hidden;border-radius:32px;color:#fff;padding:52px 44px 44px;background:radial-gradient(600px 340px at 88% -10%,#ff7a0055,transparent 60%),radial-gradient(520px 320px at -10% 110%,#2e6bff55,transparent 60%),linear-gradient(150deg,#061530 0%,#0a1f44 55%,#143d80 100%);box-shadow:0 28px 60px #0a1f4440}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center;position:relative;z-index:1}
+.pill{display:inline-flex;align-items:center;gap:7px;background:#ffffff1f;border:1px solid #ffffff38;backdrop-filter:blur(6px);border-radius:99px;padding:6px 16px;font-weight:600;font-size:.92rem;color:#ffd9ae}
+.hero h1{font-size:clamp(2.4rem,6vw,4rem);line-height:1.12;margin:18px 0 14px;font-weight:700;letter-spacing:-.5px}
+.hero h1 .grad{background:linear-gradient(92deg,#ffb25e,#ff7a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:1.12rem;line-height:1.75;color:#d7e4fb;margin:0 0 26px;max-width:540px}
+.hero p.lead b{color:#fff}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--orange2),var(--orange));color:#fff;border:0;border-radius:16px;padding:15px 30px;font:inherit;font-weight:700;font-size:1.08rem;cursor:pointer;box-shadow:0 14px 30px #ff7a0055;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 18px 36px #ff7a0066}
+.btn:active{transform:translateY(0)}
+.btn-ghost{background:#ffffff14;border:1.5px solid #ffffff40;color:#fff;box-shadow:none;backdrop-filter:blur(6px)}
+.btn-ghost:hover{background:#ffffff24;box-shadow:none}
+.hero-note{margin-top:14px;font-size:.92rem;color:#a9c0e6}
+.collage{position:relative;height:340px}
+.collage img{position:absolute;border-radius:22px;object-fit:cover;box-shadow:0 24px 48px #00000055;border:3px solid #ffffff2e}
+.collage .c1{width:58%;height:250px;left:0;top:34px;transform:rotate(-4deg)}
+.collage .c2{width:52%;height:220px;right:0;top:0;transform:rotate(4deg)}
+.collage .c3{width:46%;height:180px;right:14%;bottom:0;transform:rotate(-2deg)}
+.earn-chip{position:absolute;left:2%;bottom:6px;background:#fff;color:var(--navy);border-radius:16px;padding:10px 16px;font-weight:700;box-shadow:0 18px 36px #00000044;z-index:2;font-size:.95rem}
+.earn-chip b{color:var(--orange);font-size:1.15rem}
+.points{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:38px;position:relative;z-index:1}
+.points div{background:#ffffff12;border:1px solid #ffffff26;border-radius:18px;padding:16px 12px;text-align:center;backdrop-filter:blur(6px)}
+.points b{display:block;font-size:1.45rem;color:#ffb25e;line-height:1.2}
+.points span{font-size:.9rem;color:#c9dbfa}
+/* SECTIONS */
+section.block{margin:56px 0 0}
+.eyebrow{text-align:center;color:var(--orange);font-weight:700;letter-spacing:1px;font-size:.85rem;text-transform:uppercase}
+h2.title{text-align:center;color:var(--navy);font-size:clamp(1.6rem,4vw,2.2rem);margin:6px 0 8px;line-height:1.25}
+.sub{text-align:center;color:var(--mut);max-width:620px;margin:0 auto 30px;font-size:1.02rem}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{background:#fff;border-radius:var(--radius);padding:30px 24px;box-shadow:0 14px 36px #0a1f4412;border:1px solid #eef3fb;position:relative}
+.step .ico{width:60px;height:60px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;background:linear-gradient(135deg,#fff3e4,#ffe3c4);margin-bottom:16px}
+.step .n{position:absolute;top:22px;right:24px;font-size:2.6rem;font-weight:700;color:#eef3fb;line-height:1}
+.step h3{margin:0 0 8px;color:var(--navy);font-size:1.2rem}
+.step p{margin:0;color:var(--mut)}
+/* COMMISSION */
+.comm-card{background:#fff;border-radius:var(--radius);box-shadow:0 14px 36px #0a1f4412;border:1px solid #eef3fb;overflow:hidden}
+.comm-row{display:flex;align-items:center;gap:16px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.comm-row:last-child{border-bottom:0}
+.comm-row img{width:62px;height:62px;border-radius:16px;object-fit:cover;flex:none}
+.comm-row .nm{flex:1;min-width:0}
+.comm-row .nm b{display:block;color:var(--navy);font-size:1.02rem;line-height:1.35}
+.comm-row .nm span{color:var(--mut);font-size:.92rem}
+.comm-amt{background:linear-gradient(135deg,#fff3e4,#ffe7cd);color:#d95f00;font-weight:700;border-radius:14px;padding:8px 16px;text-align:center;flex:none;line-height:1.25}
+.comm-amt b{display:block;font-size:1.25rem}
+.comm-amt span{font-size:.75rem;font-weight:600}
+.calc{margin-top:18px;border-radius:var(--radius);padding:30px 26px;color:#fff;background:radial-gradient(420px 220px at 100% 0%,#ff7a0044,transparent 60%),linear-gradient(140deg,#0a1f44,#143d80);box-shadow:0 20px 44px #0a1f4433}
+.calc h3{margin:0 0 4px;text-align:center;font-size:1.25rem}
+.calc p{margin:0 0 22px;text-align:center;color:#bcd2f5}
+.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:center}
+.calc-grid div{background:#ffffff12;border:1px solid #ffffff26;border-radius:18px;padding:20px 10px}
+.calc-grid b{display:block;font-size:1.9rem;color:#ffb25e;line-height:1.15}
+.calc-grid span{color:#d7e4fb;font-size:.95rem}
+.disclaimer{text-align:center;color:var(--mut);font-size:.9rem;margin-top:14px}
+/* STATE / APPLY / DASH */
+.card{background:#fff;border-radius:var(--radius);padding:32px;box-shadow:0 14px 36px #0a1f4412;border:1px solid #eef3fb}
+.narrow{max-width:640px;margin-left:auto;margin-right:auto}
+#stateCard{margin-top:-30px;position:relative;z-index:2}
+.status{text-align:center;font-size:1.08rem}
+.status p{margin:6px 0 16px}
+.status .btn{width:100%}
+.msg{line-height:1.6;border-radius:16px;padding:14px 18px;display:none;max-width:640px;margin:18px auto 0;font-weight:600;text-align:center}
 .msg.ok{display:block;background:#e8f8ee;color:#137333}.msg.err{display:block;background:#fdecea;color:#d92d20}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;text-align:center}
-.stats div{background:#f2f6ff;border-radius:14px;padding:16px 6px}.stats b{display:block;font-size:1.4rem;color:#0a1f44}
-.badge{padding:2px 10px;border-radius:99px;background:#fff4e8;font-size:.78rem;white-space:nowrap}
-.badge.green{background:#e6f4ec}.badge.red{background:#fdecea}
-.prod{border:1px solid #e3e8f2;border-radius:14px;padding:12px;margin:10px 0;display:flex;gap:12px;align-items:center}
-.prod img{width:64px;height:64px;object-fit:cover;border-radius:10px}.prod button{width:auto;margin:0;padding:10px 16px}
-.empty{color:#667;text-align:center;padding:16px}a{color:#006aff}
-.faq p{line-height:1.7;border-bottom:1px solid #eef2f8;padding-bottom:12px}
-.policy{background:#f8faff;border:1px solid #dbe5f5;border-radius:14px;padding:14px 16px;margin-top:16px;line-height:1.7}
-.policy summary{cursor:pointer;font-weight:800;color:#0a1f44}
-.policy label{font-weight:600;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
-.policy input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px}
-.status{text-align:center;line-height:1.7;font-size:1.05rem}
-.foot{text-align:center;color:#667;max-width:980px;margin:10px auto}
-@media(max-width:560px){.card{padding:18px}.prod{flex-wrap:wrap}}
+form label{display:block;margin:18px 0 6px;font-weight:600;color:var(--navy)}
+form input,form select{padding:14px 16px;border:1.5px solid #d5e0f0;border-radius:14px;width:100%;font:inherit;background:#fbfcfe;transition:border-color .15s,box-shadow .15s}
+form input:focus,form select:focus{outline:0;border-color:var(--orange);box-shadow:0 0 0 4px #ff7a0022;background:#fff}
+form input[readonly]{background:#eef3fb;color:#44597a;border-style:dashed}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.policy{background:#f7faff;border:1px solid #dbe7fa;border-radius:18px;padding:18px 20px;margin-top:22px}
+.policy summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.policy ul{margin:12px 0;padding-left:20px;color:var(--mut)}
+.policy label{font-weight:600;display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin:14px 0 0;color:var(--ink)}
+.policy input[type=checkbox]{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--orange)}
+form .btn{width:100%;margin-top:22px;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center}
+.stats div{background:linear-gradient(160deg,#f2f6ff,#e8effc);border-radius:18px;padding:20px 8px}
+.stats b{display:block;font-size:1.5rem;color:var(--navy);line-height:1.2}
+.stats span{color:var(--mut);font-size:.88rem}
+.refbox{display:flex;gap:10px;align-items:center;background:#f7faff;border:1.5px dashed #b9cdec;border-radius:16px;padding:12px 16px;margin:20px 0;flex-wrap:wrap}
+.refbox b{flex:1;word-break:break-all;color:var(--navy)}
+.btn-outline{background:#fff;color:var(--orange);border:2px solid var(--orange);box-shadow:none;padding:10px 20px;font-size:1rem}
+.btn-outline:hover{background:#fff3e4;box-shadow:none;transform:none}
+.dash h3{color:var(--navy);margin:30px 0 14px;font-size:1.2rem}
+.prod{border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;display:flex;gap:14px;align-items:center;background:#fbfcfe}
+.prod img{width:68px;height:68px;object-fit:cover;border-radius:14px;flex:none}
+.prod .info{flex:1;min-width:0}.prod .info b{color:var(--navy)}
+.prod .btn{padding:11px 22px;font-size:1rem;flex:none}
+.scrollx{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.95rem;min-width:520px}
+td,th{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600}
+.badge{padding:3px 12px;border-radius:99px;background:#fff4e8;color:#b45309;font-size:.8rem;font-weight:600;white-space:nowrap}
+.badge.green{background:#e6f4ec;color:#137333}.badge.red{background:#fdecea;color:#d92d20}
+.empty{color:var(--mut);text-align:center;padding:18px}
+/* FAQ */
+.faq details{background:#fff;border:1px solid #eef3fb;border-radius:18px;margin:12px 0;box-shadow:0 8px 24px #0a1f440d;overflow:hidden}
+.faq summary{cursor:pointer;font-weight:700;color:var(--navy);padding:18px 22px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:1.05rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:1.5rem;color:var(--orange);font-weight:700;flex:none;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0;padding:0 22px 20px;color:var(--mut)}
+.final{margin:56px 0 0;text-align:center;border-radius:32px;padding:46px 26px;color:#fff;background:radial-gradient(500px 260px at 50% -20%,#ff7a0055,transparent 60%),linear-gradient(150deg,#061530,#143d80);box-shadow:0 24px 52px #0a1f4438}
+.final h2{margin:0 0 10px;font-size:clamp(1.7rem,4.5vw,2.4rem)}
+.final p{color:#c9dbfa;margin:0 auto 24px;max-width:520px}
+.foot{text-align:center;color:var(--mut);padding:34px 0 110px;font-size:.95rem}
+.sticky-cta{position:fixed;left:14px;right:14px;bottom:14px;z-index:50;display:none}
+.sticky-cta a{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--orange2),var(--orange));color:#fff;font-weight:700;font-size:1.1rem;padding:16px;border-radius:18px;box-shadow:0 18px 38px #ff7a0066}
+@media(max-width:860px){
+ .hero{padding:38px 22px 30px;border-radius:26px}
+ .hero-grid{grid-template-columns:1fr;gap:26px}
+ .collage{height:250px}.collage .c1{height:190px}.collage .c2{height:165px}.collage .c3{height:135px}
+ .points{grid-template-columns:repeat(2,1fr);margin-top:28px}
+ .steps{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .sticky-cta{display:block}
+ .card{padding:24px 20px}
+ .two{grid-template-columns:1fr}
+ .calc-grid b{font-size:1.45rem}
+ .comm-row{padding:14px 16px;gap:12px}.comm-row img{width:52px;height:52px}
+ .prod{flex-wrap:wrap}.prod .btn{width:100%}
+}
 </style></head><body>
-<div class="top"><a href="index.html">← AhyMart হোম</a></div>
+<div class="wrap">
+<header class="top">
+<a class="brand" href="index.html"><img src="assets/logo.jpg" alt="AhyMart">AhyMart</a>
+<a class="home" href="index.html">← হোম</a>
+</header>
+
 <section class="hero">
+<div class="hero-grid">
+<div>
 <span class="pill">🤝 AhyMart Partner Program</span>
-<h1>শেয়ার করো, <span>আয় করো</span></h1>
-<p>আমাদের product-এর ছবি আর লিংক আপনি শুধু শেয়ার করবেন। আপনার লিংক দিয়ে কেউ কিনলেই প্রতি product-এ <b>৳20–50 commission</b> আপনার account-এ জমা হবে।</p>
+<h1>শেয়ার করো,<br><span class="grad">আয় করো</span> 💸</h1>
+<p class="lead">আমাদের product-এর ছবি আর লিংক আপনি শুধু শেয়ার করবেন। আপনার লিংক দিয়ে কেউ কিনলেই প্রতি product-এ <b>৳20–50 commission</b> সরাসরি আপনার account-এ জমা হবে।</p>
+<div class="cta-row">
+<a class="btn" href="#apply">🚀 এখনই Apply করুন</a>
+<a class="btn btn-ghost" href="#how">কিভাবে কাজ করে?</a>
+</div>
+<p class="hero-note">✓ কোনো পুঁজি নেই &nbsp;✓ স্টক রাখতে হবে না &nbsp;✓ ডেলিভারি আমাদের</p>
+</div>
+<div class="collage" aria-hidden="true">
+<img class="c1" src="assets/products/room-heater.webp" alt="">
+<img class="c2" src="assets/products/earbuds-b72.webp" alt="">
+<img class="c3" src="assets/products/baby-winter-suit.webp" alt="">
+<div class="earn-chip">প্রতি বিক্রিতে <b>৳50 পর্যন্ত</b> 💰</div>
+</div>
+</div>
 <div class="points">
-<div><b>৳0</b>পুঁজি লাগবে না</div>
-<div><b>৳20–50</b>প্রতি বিক্রিতে commission</div>
-<div><b>স্টক নেই</b>ডেলিভারি আমাদের দায়িত্ব</div>
-<div><b>৳200+</b>হলেই withdraw</div>
+<div><b>৳0</b><span>পুঁজি লাগবে না</span></div>
+<div><b>৳20–50</b><span>প্রতি বিক্রিতে commission</span></div>
+<div><b>স্টক নেই</b><span>ডেলিভারি আমাদের দায়িত্ব</span></div>
+<div><b>৳200+</b><span>হলেই withdraw</span></div>
 </div>
 </section>
 
 <p id="msg" class="msg" role="status"></p>
 <div class="card narrow" id="stateCard"><div id="state" class="status"><p class="empty">লোড হচ্ছে…</p></div></div>
 
-<div class="card">
-<h2>কিভাবে কাজ করে?</h2>
+<section class="block" id="how">
+<p class="eyebrow">সহজ ৩ ধাপ</p>
+<h2 class="title">কিভাবে কাজ করে?</h2>
+<p class="sub">দোকান, স্টক, ডেলিভারি — কিছুই আপনার না। আপনার কাজ শুধু শেয়ার করা।</p>
 <div class="steps">
-<div class="step"><div class="n">1</div><b>আবেদন করুন</b><br>Customer account দিয়ে লগইন করে নিচে Apply করুন। Admin approve করলেই আপনি Partner।</div>
-<div class="step"><div class="n">2</div><b>শেয়ার করুন</b><br>প্রতিটা product-এর ছবি/ভিডিও আর আপনার নিজের শেয়ার লিংক Facebook, TikTok, WhatsApp-এ শেয়ার করুন।</div>
-<div class="step"><div class="n">3</div><b>Commission পান</b><br>আপনার লিংক দিয়ে বিক্রি হয়ে order delivered হলেই commission জমা। ৳200+ হলে bKash/Nagad-এ withdraw।</div>
+<div class="step"><span class="n">1</span><div class="ico">📝</div><h3>আবেদন করুন</h3><p>Customer account দিয়ে লগইন করে Apply করুন। Admin approve করলেই আপনি Partner — আলাদা account লাগবে না।</p></div>
+<div class="step"><span class="n">2</span><div class="ico">📲</div><h3>শেয়ার করুন</h3><p>প্রতিটা product-এর ছবি আর আপনার নিজের শেয়ার লিংক Facebook, TikTok, WhatsApp-এ শেয়ার করুন।</p></div>
+<div class="step"><span class="n">3</span><div class="ico">💰</div><h3>Commission পান</h3><p>আপনার লিংক দিয়ে বিক্রি হয়ে order delivered হলেই commission জমা। ৳200+ হলে bKash/Nagad-এ withdraw।</p></div>
 </div>
-</div>
+</section>
 
-<div class="card">
-<h2>💰 Commission-এর উদাহরণ</h2>
-<p style="text-align:center;line-height:1.7">প্রতিটা product-এর লাভের উপর হিসাব করে commission দেওয়া হয় — প্রতি product-এ ৳20 থেকে ৳50 পর্যন্ত।</p>
-<div class="wrap"><table>
-<tr><th>Product</th><th>দাম</th><th>আপনার commission</th></tr>
-<tr><td>Mini Portable Room Heater</td><td>৳1,190</td><td><b>৳50</b></td></tr>
-<tr><td>Portable Clothes Dryer</td><td>৳1,690</td><td><b>৳50</b></td></tr>
-<tr><td>Hollyland Lark M2 Microphone</td><td>৳1,890</td><td><b>৳50</b></td></tr>
-<tr><td>B72-B Wireless Earbuds</td><td>৳1,690</td><td><b>৳40</b></td></tr>
-<tr><td>Panda Baby Winter Suit</td><td>৳790</td><td><b>৳30</b></td></tr>
-</table></div>
-<div class="calc" style="margin-top:16px">
-<div><b>৳200</b>দিনে 5টা বিক্রি হলে</div>
-<div><b>৳1,400</b>সপ্তাহে হতে পারে</div>
-<div><b>৳6,000</b>মাসে হতে পারে</div>
+<section class="block">
+<p class="eyebrow">Commission</p>
+<h2 class="title">💰 কোন product-এ কত পাবেন?</h2>
+<p class="sub">প্রতিটা product-এর লাভের উপর হিসাব করে commission দেওয়া হয় — প্রতি product-এ ৳20 থেকে ৳50 পর্যন্ত।</p>
+<div class="comm-card">
+<div class="comm-row"><img src="assets/products/room-heater.webp" alt=""><div class="nm"><b>Mini Portable Room Heater</b><span>দাম ৳1,190</span></div><div class="comm-amt"><b>৳50</b><span>commission</span></div></div>
+<div class="comm-row"><img src="assets/products/clothes-dryer.webp" alt=""><div class="nm"><b>Portable Clothes Dryer</b><span>দাম ৳1,690</span></div><div class="comm-amt"><b>৳50</b><span>commission</span></div></div>
+<div class="comm-row"><img src="assets/products/hollyland-lark-m2.webp" alt=""><div class="nm"><b>Hollyland Lark M2 Microphone</b><span>দাম ৳1,890</span></div><div class="comm-amt"><b>৳50</b><span>commission</span></div></div>
+<div class="comm-row"><img src="assets/products/earbuds-b72.webp" alt=""><div class="nm"><b>B72-B Wireless Earbuds</b><span>দাম ৳1,690</span></div><div class="comm-amt"><b>৳40</b><span>commission</span></div></div>
+<div class="comm-row"><img src="assets/products/baby-winter-suit.webp" alt=""><div class="nm"><b>Panda Baby Winter Suit</b><span>দাম ৳790</span></div><div class="comm-amt"><b>৳30</b><span>commission</span></div></div>
 </div>
-<p style="text-align:center"><small>এটা শুধু উদাহরণ — আয়ের গ্যারান্টি নেই, বিক্রি হলেই commission।</small></p>
+<div class="calc">
+<h3>🧮 হিসাবটা দেখুন</h3>
+<p>গড়ে ৳40 commission ধরে — দিনে মাত্র 5টা বিক্রি হলেই…</p>
+<div class="calc-grid">
+<div><b>৳200</b><span>প্রতিদিন</span></div>
+<div><b>৳1,400</b><span>প্রতি সপ্তাহে</span></div>
+<div><b>৳6,000</b><span>প্রতি মাসে</span></div>
 </div>
+</div>
+<p class="disclaimer">এটা শুধু উদাহরণ — আয়ের গ্যারান্টি নেই, বিক্রি হলেই commission।</p>
+</section>
 
+<section class="block" id="apply">
 <div class="card narrow" id="applyCard" hidden>
-<h2>📝 Partner হতে Apply করুন</h2>
+<p class="eyebrow">মাত্র ১ মিনিট</p>
+<h2 class="title" style="margin-bottom:22px">📝 Partner হতে Apply করুন</h2>
 <form id="applyForm">
-<label>আপনার নাম</label><input id="aName" readonly>
-<label>মোবাইল নম্বর</label><input id="aPhone" readonly>
+<div class="two">
+<div><label>আপনার নাম</label><input id="aName" readonly></div>
+<div><label>মোবাইল নম্বর</label><input id="aPhone" readonly></div>
+</div>
 <label>Payment মাধ্যম *</label>
 <select id="aMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option></select>
 <label>bKash / Nagad নম্বর *</label>
 <input id="aNumber" inputmode="tel" placeholder="01XXXXXXXXX" required>
-<label>Email (থাকলে)</label>
-<input id="aEmail" type="email" placeholder="you@example.com">
-<label>WhatsApp নম্বর (থাকলে)</label>
-<input id="aWhatsapp" inputmode="tel" placeholder="01XXXXXXXXX">
+<div class="two">
+<div><label>Email (থাকলে)</label><input id="aEmail" type="email" placeholder="you@example.com"></div>
+<div><label>WhatsApp নম্বর (থাকলে)</label><input id="aWhatsapp" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+</div>
 <div class="policy">
 <details><summary>📜 Partner Program Policy পড়ুন</summary>
 <ul>
@@ -124,32 +246,49 @@ button:hover{background:#e96e00}.btn-outline{background:#fff;color:#ff7a00;borde
 </details>
 <label><input type="checkbox" id="aPolicy" required><span>আমি Partner Program Policy পড়েছি এবং মেনে চলতে রাজি আছি। *</span></label>
 </div>
-<button type="submit">✅ Apply করুন</button>
+<button class="btn" type="submit">✅ Apply করুন</button>
 </form>
 </div>
+</section>
 
-<div class="card" id="dashCard" hidden>
-<h2>💰 আমার Earnings</h2>
+<section class="block">
+<div class="card dash" id="dashCard" hidden>
+<p class="eyebrow">Partner Dashboard</p>
+<h2 class="title" style="margin-bottom:24px">💰 আমার Earnings</h2>
 <div class="stats">
-<div><b id="dEarn">৳0</b>Earnings Amount</div>
-<div><b id="dBalance">৳0</b>তোলার মতো Balance</div>
-<div><b id="dPendEarn">৳0</b>Pending Commission</div>
-<div><b id="dPendDraw">৳0</b>Pending Withdraw</div>
+<div><b id="dEarn">৳0</b><span>Earnings Amount</span></div>
+<div><b id="dBalance">৳0</b><span>তোলার মতো Balance</span></div>
+<div><b id="dPendEarn">৳0</b><span>Pending Commission</span></div>
+<div><b id="dPendDraw">৳0</b><span>Pending Withdraw</span></div>
 </div>
-<p style="text-align:center">আমার শেয়ার লিংক: <b id="dRef"></b> <button type="button" class="btn-outline" style="width:auto;padding:8px 14px" id="copyRef">Copy</button></p>
-<h2>🛍️ Product শেয়ার করুন</h2><div id="products"><p class="empty">লোড হচ্ছে…</p></div>
-<h2>📜 Earning History</h2><div class="wrap" id="earnHist"></div>
-<h2>💸 Withdraw</h2><p style="text-align:center;line-height:1.7">Balance ৳200+ হলে আলাদা Withdraw page থেকে টাকা তুলুন।</p><button type="button" onclick="location.href='withdraw.html'">💸 Withdraw Page-এ যান</button>
+<div class="refbox"><span>🔗 আমার শেয়ার লিংক:</span><b id="dRef"></b><button type="button" class="btn btn-outline" id="copyRef">Copy</button></div>
+<h3>🛍️ Product শেয়ার করুন</h3><div id="products"><p class="empty">লোড হচ্ছে…</p></div>
+<h3>📜 Earning History</h3><div class="scrollx" id="earnHist"></div>
+<h3>💸 Withdraw</h3><p style="color:var(--mut)">Balance ৳200+ হলে আলাদা Withdraw page থেকে টাকা তুলুন।</p><button class="btn" type="button" onclick="location.href='withdraw.html'">💸 Withdraw Page-এ যান</button>
+</div>
+</section>
+
+<section class="block faq">
+<p class="eyebrow">FAQ</p>
+<h2 class="title">❓ সাধারণ প্রশ্ন</h2>
+<p class="sub">আরো কিছু জানার থাকলে AhyMart Page-এ message করুন।</p>
+<details><summary>Partner হতে কি টাকা লাগবে?</summary><p>না। কোনো পুঁজি, স্টক বা ফি লাগবে না। Customer account দিয়ে আবেদন করলেই হবে।</p></details>
+<details><summary>কখন commission জমা হয়?</summary><p>আপনার লিংক দিয়ে order হয়ে delivered হলে commission confirmed হয়। Cancel/return হলে বাতিল।</p></details>
+<details><summary>নিজে কিনলে commission পাবো?</summary><p>না, নিজের লিংক দিয়ে নিজে কিনলে commission দেওয়া হয় না।</p></details>
+<details><summary>কখন টাকা তুলতে পারবো?</summary><p>Balance ৳200+ হলে withdraw request দিন। Admin approve করে আপনার bKash/Nagad নম্বরে পাঠাবেন।</p></details>
+<details><summary>কোথায় শেয়ার করবো?</summary><p>নিজের Facebook, TikTok, WhatsApp, YouTube — যেখানে খুশি। তবে spam করা যাবে না।</p></details>
+</section>
+
+<div class="final">
+<h2>আজই শুরু করুন 🚀</h2>
+<p>পুঁজি ছাড়া, স্টক ছাড়া — শুধু শেয়ার করেই আয়ের সুযোগ। আবেদন করতে লাগবে মাত্র ১ মিনিট।</p>
+<a class="btn" href="#apply">🤝 Partner হতে Apply করুন</a>
 </div>
 
-<div class="card faq"><h2>❓ সাধারণ প্রশ্ন</h2>
-<p><b>Partner হতে কি টাকা লাগবে?</b><br>না। কোনো পুঁজি, স্টক বা ফি লাগবে না। Customer account দিয়ে আবেদন করলেই হবে।</p>
-<p><b>কখন commission জমা হয়?</b><br>আপনার লিংক দিয়ে order হয়ে delivered হলে commission confirmed হয়। Cancel/return হলে বাতিল।</p>
-<p><b>নিজে কিনলে commission পাবো?</b><br>না, নিজের লিংক দিয়ে নিজে কিনলে commission দেওয়া হয় না।</p>
-<p><b>কখন টাকা তুলতে পারবো?</b><br>Balance ৳200+ হলে withdraw request দিন। Admin approve করে আপনার bKash/Nagad নম্বরে পাঠাবেন।</p>
-<p><b>কোথায় শেয়ার করবো?</b><br>নিজের Facebook, TikTok, WhatsApp, YouTube — যেখানে খুশি। তবে spam করা যাবে না।</p>
+<p class="foot">AhyMart Partner Program • <a href="index.html">ahymart.com</a> • <a href="withdraw.html">Withdraw</a></p>
 </div>
-<p class="foot">AhyMart Partner Program • <a href="index.html">ahymart.com</a></p>
+
+<div class="sticky-cta" id="stickyCta"><a href="#apply">🚀 Partner হতে Apply করুন — ফ্রি</a></div>
 
 <script src="account.js?v=20261228withdraw1"></script>
 <script>
@@ -160,6 +299,7 @@ function showMsg(t,ok){var m=$("msg");m.textContent=t;m.className="msg "+(ok?"ok
 function badge(s){var bn={pending:"⏳ Pending",confirmed:"✅ Confirmed",cancelled:"❌ Cancelled",approved:"✅ Approved",paid:"💸 Paid",rejected:"❌ Rejected"};
  return '<span class="badge '+(s==="confirmed"||s==="paid"||s==="approved"?"green":s==="cancelled"||s==="rejected"?"red":"")+'">'+(bn[s]||esc(s))+"</span>"}
 var RATE={14:50,13:50,11:40,23:50,15:30};
+var IMAGES={11:"assets/products/earbuds-b72.webp",12:"assets/products/neckband.webp",13:"assets/products/clothes-dryer.webp",14:"assets/products/room-heater.webp",15:"assets/products/baby-winter-suit.webp",16:"assets/products/ip-camera-a9.webp",17:"assets/products/razor.webp",18:"assets/products/massage-comb.webp",19:"assets/products/hismile-serum.webp",20:"assets/products/scalp-comb.webp",21:"assets/products/kemei-grooming.webp",22:"assets/products/hair-straightener-comb.webp",23:"assets/products/hollyland-lark-m2.webp",24:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/jbl-boombox-mini.webp",25:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/philips-iron.webp",26:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/hand-warmer-powerbank.webp",27:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/raizel-desk-lamp.webp",28:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/fabric-shaver.webp",29:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/plokama-tripod.jpg",30:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/160w-gan-charger.webp",31:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/transparent-mouse.webp",32:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/grain-dispenser.webp",33:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/shoe-rack.webp",34:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/galaxy-projector.webp",35:"assets/products/bedsheet.webp",36:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/electric-cooking-pot.webp",37:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/h2o-humidifier.webp",38:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/rice-water-shampoo.webp",39:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/dental-flosser.webp",40:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/osufi-cream.webp",41:"https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/mesh-nebulizer.webp"};
 function rate(p){if(RATE[p.id])return RATE[p.id];if(p.price>=1700)return 40;if(p.price>=1200)return 35;if(p.price>=900)return 30;return 20}
 var partner=null;
 function loadProducts(){
@@ -167,8 +307,9 @@ function loadProducts(){
   var ps=(d.products||[]).slice().sort(function(a,b){return rate(b)-rate(a)});
   $("products").innerHTML=ps.map(function(p){
    var link="https://ahymart.com/product.html?id="+p.id+"&ref="+encodeURIComponent(partner.ref_code);
-   return '<div class="prod">'+(p.img?'<img src="'+esc(p.img)+'" alt="">':"")+'<div style="flex:1"><b>'+esc(p.name)+'</b><br>৳'+p.price+' • Commission <b>৳'+rate(p)+'</b></div>'+
-   '<button type="button" data-link="'+esc(link)+'" data-name="'+esc(p.name)+'">Share</button></div>'}).join("");
+   var img=p.img||IMAGES[p.id];
+   return '<div class="prod">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':"")+'<div class="info"><b>'+esc(p.name)+'</b><br>৳'+p.price+' • Commission <b>৳'+rate(p)+'</b></div>'+
+   '<button type="button" class="btn" data-link="'+esc(link)+'" data-name="'+esc(p.name)+'">📲 Share</button></div>'}).join("");
   $("products").querySelectorAll("button").forEach(function(b){b.onclick=function(){
    var text=b.dataset.name+" — AhyMart থেকে কিনুন: "+b.dataset.link;
    if(navigator.share)navigator.share({title:b.dataset.name,text:text,url:b.dataset.link}).catch(function(){});
@@ -190,12 +331,13 @@ function fillApply(u){
 }
 function render(d){
  var st=$("state");
- if(!d.logged_in){st.innerHTML='<p>Partner হতে আগে customer account দিয়ে লগইন করুন।<br>আলাদা account লাগবে না!</p><button onclick="location.href=\'login.html\'">লগইন / অ্যাকাউন্ট খুলুন</button>';return}
+ if(!d.logged_in){st.innerHTML='<p>👋 Partner হতে আগে customer account দিয়ে লগইন করুন।<br>আলাদা account লাগবে না!</p><button class="btn" onclick="location.href=\'login.html\'">লগইন / অ্যাকাউন্ট খুলুন</button>';return}
  partner=d.partner;
  if(!partner){st.innerHTML="<p>✅ লগইন করা আছে, <b>"+esc(d.user.name)+"</b>।<br>নিচে মাত্র এক মিনিটে Apply করুন 👇</p>";fillApply(d.user);return}
- if(partner.status==="pending"){st.innerHTML="<p>⏳ আপনার আবেদন <b>Pending Approval</b><br>Admin approve করলেই শেয়ার লিংক পেয়ে যাবেন।</p>";return}
+ if(partner.status==="pending"){st.innerHTML="<p>⏳ আপনার আবেদন <b>Pending Approval</b><br>Admin approve করলেই শেয়ার লিংক পেয়ে যাবেন।</p>";$("stickyCta").style.display="none";return}
  if(partner.status==="rejected"){st.innerHTML="<p>❌ আবেদনটি approve হয়নি।<br>তথ্য ঠিক করে আবার Apply করতে পারেন।</p>";fillApply(d.user);return}
  st.innerHTML="<p>🎉 আপনি <b>Eligible Partner</b>! Ref code: <b>"+esc(partner.ref_code)+"</b></p>";
+ $("stickyCta").style.display="none";
  $("dashCard").hidden=false;
  $("dEarn").textContent="৳"+d.earnings;$("dBalance").textContent="৳"+d.balance;
  $("dPendEarn").textContent="৳"+d.pending_earning;$("dPendDraw").textContent="৳"+d.pending_withdraw;

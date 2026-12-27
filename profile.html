@@ -1,70 +1,110 @@
 <!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>আমার প্রোফাইল — AhyMart</title><link rel="icon" href="assets/logo.jpg">
 <meta name="robots" content="noindex">
-<style>body{font-family:system-ui,'Hind Siliguri',sans-serif;background:#0a1f44;color:#14213d;margin:0;padding:16px}
-.card{background:#fff;border-radius:18px;padding:22px;max-width:560px;margin:20px auto;box-shadow:0 10px 30px #0005}
-h1{color:#0a1f44;margin:6px 0}h2{color:#0a1f44;font-size:1.1rem;margin:22px 0 8px}
-label{display:block;margin:12px 0 4px;font-weight:600}
-input,select,textarea{padding:11px;border:1px solid #ccd;border-radius:10px;width:100%;box-sizing:border-box;font:inherit;background:#fff}
-input[readonly]{background:#f2f4f8;color:#555}
-button{background:#ff7a00;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;width:100%;margin:12px 0;font:inherit}
-button:disabled{opacity:.6;cursor:wait}
-.btn-outline{background:#fff;color:#ff7a00;border:2px solid #ff7a00}
-.view{text-align:center;padding:6px}.avatar{font-size:54px;line-height:1.2}
-.info{white-space:pre-line;line-height:1.8;margin:6px 0 12px}
-.msg{line-height:1.6;border-radius:10px;padding:10px 12px;display:none}
-.msg.ok{display:block;background:#e8f8ee;color:#137333}
-.msg.err{display:block;background:#fdecea;color:#d92d20}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1f44;--orange:#ff7a00;--orange2:#ff9a2e;--ink:#16233f;--mut:#5b6b87;--bg:#f4f7fc;--line:#e4ebf6;--radius:24px}
+*{box-sizing:border-box}body{font-family:'Hind Siliguri',system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:#006aff;text-decoration:none}.wrap{max-width:760px;margin:0 auto;padding:0 16px 44px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--navy);font-size:1.15rem}
+.brand img{width:40px;height:40px;border-radius:12px;object-fit:cover;box-shadow:0 6px 16px #0a1f4426}
+.top .home{color:var(--navy);font-weight:600;background:#fff;padding:8px 16px;border-radius:99px;box-shadow:0 4px 14px #0a1f4414}
+.hero{position:relative;overflow:hidden;border-radius:30px;color:#fff;padding:34px 28px 28px;text-align:center;background:radial-gradient(480px 260px at 90% -10%,#ff7a0055,transparent 60%),radial-gradient(420px 260px at -10% 110%,#2e6bff55,transparent 60%),linear-gradient(150deg,#061530,#0a1f44 55%,#143d80);box-shadow:0 24px 52px #0a1f4438}
+.avatar{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--orange2),var(--orange));border:4px solid #ffffff40;box-shadow:0 16px 34px #ff7a0055}
+.hero h1{margin:0;font-size:clamp(1.5rem,5vw,2rem);line-height:1.25}
+.hero .sub{color:#ffb25e;font-weight:600;margin:2px 0 8px}
+.info{white-space:pre-line;line-height:1.85;color:#d7e4fb;margin:8px 0 18px;word-break:break-word}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--orange2),var(--orange));color:#fff;border:0;border-radius:16px;padding:13px 30px;font:inherit;font-weight:700;font-size:1.02rem;cursor:pointer;box-shadow:0 14px 30px #ff7a0055;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}button:disabled{opacity:.6;cursor:wait}
+.card{background:#fff;border-radius:var(--radius);padding:24px;margin-top:18px;box-shadow:0 14px 36px #0a1f4412;border:1px solid #eef3fb}
+.card h2{color:var(--navy);margin:0 0 16px;font-size:1.22rem}
+label{display:block;margin:14px 0 5px;font-weight:600;color:var(--navy)}
+input,select,textarea{padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;width:100%;font:inherit;background:#fbfcfe;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid #ff7a0066;border-color:var(--orange)}
+input[readonly]{background:#f2f4f8;color:#667}
+.form-btn{width:100%;margin-top:18px}
+.btn-outline{background:#fff;color:var(--orange);border:2px solid var(--orange);box-shadow:none}
+.msg{line-height:1.6;border-radius:14px;padding:12px 16px;display:none;margin:0 0 14px;font-weight:600}
+.msg.ok{display:block;background:#e8f8ee;color:#137333}.msg.err{display:block;background:#fdecea;color:#d92d20}
 .spin{display:inline-block;width:16px;height:16px;border:3px solid #ffd9b3;border-top-color:#ff7a00;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px}@keyframes s{to{transform:rotate(360deg)}}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.stats div{background:#f2f6ff;border-radius:12px;padding:10px 4px}
-.stats b{display:block;font-size:1.25rem;color:#0a1f44}
-.order{border:1px solid #e3e8f2;border-radius:12px;padding:12px;margin:10px 0;line-height:1.6}
-.order small{color:#667}
-.empty{color:#667;text-align:center;padding:14px}
-a{color:#006aff}</style></head><body>
-<div class="card">
-<p><a href="index.html">← AhyMart হোম</a></p>
-<h1>👤 আমার প্রোফাইল</h1>
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+.stats div{background:linear-gradient(160deg,#f2f6ff,#eaf1ff);border:1px solid var(--line);border-radius:18px;padding:18px 6px;color:var(--mut);font-size:.92rem}
+.stats b{display:block;font-size:1.7rem;color:var(--navy);line-height:1.2}
+#payState{text-align:center;color:var(--mut);margin:14px 0 0;font-weight:600}
+#pendBox{border:2px dashed var(--orange);border-radius:18px;padding:16px;margin-top:16px;background:#fffaf4}
+#pendBox button{width:100%;margin-top:10px;background:linear-gradient(135deg,var(--orange2),var(--orange));color:#fff;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:700;cursor:pointer}
+.menu{display:grid;gap:10px}
+.menu a,.menu button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fbfcfe;border:1.5px solid var(--line);border-radius:18px;padding:15px 18px;font:inherit;font-weight:600;color:var(--navy);cursor:pointer;transition:border-color .15s,transform .15s}
+.menu a:hover,.menu button:hover{border-color:#ffc38a;transform:translateY(-1px)}
+.menu .ico{width:46px;height:46px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;background:linear-gradient(135deg,#fff3e4,#ffe3c4)}
+.menu .tx{flex:1}.menu .tx small{display:block;color:var(--mut);font-weight:400;font-size:.88rem}
+.menu .arr{color:#b7c4dc;font-size:1.3rem}
+.menu .partner{background:linear-gradient(140deg,#0a1f44,#143d80);color:#fff;border:0}
+.menu .partner .tx small{color:#bcd2f5}.menu .partner .arr{color:#ffb25e}
+.order{border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;margin:12px 0;line-height:1.7;background:#fbfcfe}
+.order small{color:var(--mut)}.empty{color:var(--mut);text-align:center;padding:18px}
+#partnerBox h2{margin:22px 0 14px}#partnerBox .stats{margin-bottom:4px}#partnerBox p{text-align:center;color:var(--mut)}
+.logout{width:100%;margin-top:18px;background:#fff;color:#d92d20;border:2px solid #f3c2bd;border-radius:16px;padding:14px;font:inherit;font-weight:700;cursor:pointer}
+.logout:hover{background:#fdecea}
+@media(max-width:560px){.hero{padding:28px 18px 24px}.card{padding:20px 16px}.stats{gap:8px}.stats b{font-size:1.35rem}}
+</style></head><body>
+<div class="wrap">
+<div class="top"><a class="brand" href="index.html"><img src="assets/logo.jpg" alt="AhyMart">AhyMart</a><a class="home" href="index.html">← হোম</a></div>
 <p id="msg" class="msg" role="status"></p>
 
-<div id="view" class="view">
- <div class="avatar">👤</div>
- <h2 id="pvName" style="margin:4px 0"></h2>
+<div class="hero" id="view">
+ <div class="avatar" id="avatarLetter">👤</div>
+ <h1 id="pvName">আমার প্রোফাইল</h1>
+ <p class="sub">AhyMart Customer</p>
  <p id="pvInfo" class="info">লোড হচ্ছে…</p>
- <button type="button" id="editBtn">✏️ Edit Profile</button>
+ <button type="button" class="btn" id="editBtn">✏️ Edit Profile</button>
 </div>
 
-<form id="editForm" hidden novalidate>
+<form id="editForm" class="card" hidden novalidate>
+ <h2>✏️ প্রোফাইল সম্পাদনা</h2>
  <label>নাম *<input id="fName" type="text" placeholder="আপনার নাম" autocomplete="name"></label>
  <label id="idLabel">ইমেইল<input id="fId" type="text" readonly></label>
  <label>মোবাইল নম্বর<input id="fPhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel"></label>
  <label>জেলা<select id="fDistrict"><option value="">জেলা বেছে নিন</option></select></label>
  <label>থানা / উপজেলা<select id="fThana"><option value="">আগে জেলা বেছে নিন</option></select></label>
  <label>সম্পূর্ণ ঠিকানা<textarea id="fAddress" rows="2" placeholder="বাসা/হোল্ডিং, রোড, এলাকা" autocomplete="street-address"></textarea></label>
- <button type="submit" id="saveBtn">💾 প্রোফাইল সেভ করুন</button>
- <button type="button" class="btn-outline" id="cancelBtn">বাতিল</button>
+ <button type="submit" class="btn form-btn" id="saveBtn">💾 প্রোফাইল সেভ করুন</button>
+ <button type="button" class="btn btn-outline form-btn" id="cancelBtn">বাতিল</button>
 </form>
 
-<h2>📊 আমার হিসাব</h2>
-<div class="stats">
- <div><b id="stTotal">–</b>মোট অর্ডার</div>
- <div><b id="stReceived">–</b>ডেলিভারি পেয়েছেন</div>
- <div><b id="stCancelled">–</b>বাতিল</div>
+<div class="card">
+ <h2>📊 আমার হিসাব</h2>
+ <div class="stats">
+  <div><b id="stTotal">–</b>মোট অর্ডার</div>
+  <div><b id="stReceived">–</b>ডেলিভারি পেয়েছেন</div>
+  <div><b id="stCancelled">–</b>বাতিল</div>
+ </div>
+ <p id="payState"></p>
+ <div id="pendBox" hidden></div>
 </div>
-<p id="payState" class="info" style="text-align:center"></p>
-<div id="pendBox" hidden style="border:2px dashed #ff7a00;border-radius:14px;padding:14px;margin:12px 0;background:#fffaf4"></div>
 
-<h2>📦 আমার অর্ডার হিস্ট্রি</h2>
-<div id="orders"><p class="empty">লোড হচ্ছে…</p></div>
+<div class="card">
+ <h2>⚡ দ্রুত মেনু</h2>
+ <nav class="menu">
+  <a href="orders.html"><span class="ico">📋</span><span class="tx">Order List<small>সব অর্ডার ও পেমেন্ট অবস্থা</small></span><span class="arr">›</span></a>
+  <a href="index.html#track"><span class="ico">📦</span><span class="tx">অর্ডার ট্র্যাক করুন<small>ডেলিভারি কোথায় আছে দেখুন</small></span><span class="arr">›</span></a>
+  <a href="index.html"><span class="ico">❤️</span><span class="tx">পছন্দের তালিকা<small>হোমপেজে ❤️ দেওয়া প্রোডাক্ট</small></span><span class="arr">›</span></a>
+  <button type="button" id="addressBtn"><span class="ico">🏠</span><span class="tx">আমার ঠিকানা<small>জেলা, থানা ও সম্পূর্ণ ঠিকানা বদলান</small></span><span class="arr">›</span></button>
+  <a class="partner" href="partner.html"><span class="ico">🤝</span><span class="tx">Partner Program<small>শেয়ার করে প্রতি বিক্রিতে ৳20–50 আয়</small></span><span class="arr">›</span></a>
+  <a href="withdraw.html"><span class="ico">💸</span><span class="tx">Withdraw<small>Partner earnings bKash/Nagad-এ তুলুন</small></span><span class="arr">›</span></a>
+  <a href="support.html"><span class="ico">🛟</span><span class="tx">Support<small>সমস্যা হলে আমাদের জানান</small></span><span class="arr">›</span></a>
+ </nav>
+ <div id="partnerBox"></div>
+</div>
 
-<div id="partnerBox"></div>
-<button type="button" onclick="location.href='partner.html'">🤝 Partner Program</button>
-<button type="button" class="btn-outline" onclick="location.href='withdraw.html'">💸 Withdraw</button>
-<button type="button" onclick="location.href='orders.html'">📋 Order List</button>
-<button type="button" class="btn-outline" onclick="location.href='index.html#track'">📦 অর্ডার ট্র্যাক করুন</button>
-<button type="button" class="btn-outline" onclick="location.href='support.html'">🛟 Support</button>
-<button type="button" class="btn-outline" id="logoutBtn">লগআউট করুন</button>
+<div class="card">
+ <h2>📦 আমার অর্ডার হিস্ট্রি</h2>
+ <div id="orders"><p class="empty">লোড হচ্ছে…</p></div>
+</div>
+
+<button type="button" class="logout" id="logoutBtn">🚪 লগআউট করুন</button>
 </div>
 
 <script src="account.js?v=20261228withdraw1"></script>
@@ -79,7 +119,7 @@ if(!window.__ahymartToken()||!window.__ahymartCustomUser()){location.href="login
 var user=window.__ahymartCustomUser();
 
 function paintView(u){
- $("pvName").textContent=u.name||"";
+ $("pvName").textContent=u.name||"AhyMart Customer";var av=$("avatarLetter");if(av)av.textContent=(u.name||"A").trim().charAt(0).toUpperCase();
  var lines=[];
  if(u.email)lines.push("✉️ "+u.email);
  if(u.whatsapp)lines.push("💬 WhatsApp: "+u.whatsapp);
@@ -182,6 +222,7 @@ $("editForm").addEventListener("submit",function(e){
   showMsg("⚠️ ইন্টারনেট সংযোগে সমস্যা, প্রোফাইল সেভ হয়নি — আবার চেষ্টা করুন।",false);
  });
 });
+var ab=$("addressBtn");if(ab)ab.addEventListener("click",function(){$("editBtn").click();$("editForm").scrollIntoView({behavior:"smooth"})});
 $("logoutBtn").addEventListener("click",function(){
  window.__ahymartApi("/api/auth?action=logout").catch(function(){});
  window.__ahymartClearCustom();
