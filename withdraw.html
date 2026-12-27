@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Withdraw — Partner Earnings | AhyMart</title><link rel="icon" href="assets/logo.jpg">
+<meta name="description" content="AhyMart Partner Program withdraw: balance ৳200+ হলে bKash/Nagad-এ টাকা তুলুন।">
+<meta name="robots" content="noindex,follow">
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,'Hind Siliguri',sans-serif;background:#eef3fb;color:#14213d;margin:0;padding:0 14px 40px}
+.top{max-width:760px;margin:0 auto;padding:16px 4px;display:flex;gap:16px;flex-wrap:wrap}.top a{color:#0a1f44;text-decoration:none;font-weight:700}
+.hero{max-width:760px;margin:8px auto 0;text-align:center;color:#fff;padding:30px 18px;background:linear-gradient(160deg,#071633,#0a1f44 60%,#123a7a);border-radius:24px;box-shadow:0 16px 40px #0a1f4433}
+.hero h1{font-size:clamp(1.8rem,5vw,2.6rem);margin:6px 0}.hero h1 span{color:#ffb25e}
+.hero p{color:#dbe7ff;line-height:1.7;margin:6px auto;max-width:560px}
+.card{background:#fff;border-radius:20px;padding:24px;max-width:760px;margin:18px auto;box-shadow:0 12px 34px #0a1f4422}
+h2{color:#0a1f44;margin:0 0 14px;font-size:1.3rem;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;text-align:center}
+.stats div{background:#f2f6ff;border-radius:14px;padding:16px 6px}.stats b{display:block;font-size:1.4rem;color:#0a1f44}
+label{display:block;margin:14px 0 5px;font-weight:700}
+input,select{padding:12px;border:1.5px solid #ccd6e8;border-radius:12px;width:100%;font:inherit;background:#fff}
+button{background:#ff7a00;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:800;cursor:pointer;width:100%;margin:14px 0 4px;font:inherit;font-size:1.05rem}
+button:hover{background:#e96e00}button:disabled{background:#c9d4e8;cursor:not-allowed}
+.btn-outline{background:#fff;color:#ff7a00;border:2px solid #ff7a00}
+.msg{line-height:1.6;border-radius:12px;padding:12px 14px;display:none;max-width:760px;margin:14px auto 0}
+.msg.ok{display:block;background:#e8f8ee;color:#137333}.msg.err{display:block;background:#fdecea;color:#d92d20}
+table{width:100%;border-collapse:collapse;font-size:.93rem}td,th{padding:9px 7px;border-bottom:1px solid #e8edf5;text-align:left}
+.wrap{overflow-x:auto}.empty{color:#667;text-align:center;padding:16px}a{color:#006aff}
+.badge{padding:2px 10px;border-radius:99px;background:#fff4e8;font-size:.78rem;white-space:nowrap}
+.badge.green{background:#e6f4ec}.badge.red{background:#fdecea}
+.status{text-align:center;line-height:1.7;font-size:1.05rem}
+.note{background:#fff7ef;border:1px solid #ffe3c4;border-radius:14px;padding:14px 16px;line-height:1.7;margin-top:16px}
+.foot{text-align:center;color:#667;max-width:760px;margin:10px auto}
+@media(max-width:560px){.card{padding:18px}}
+</style></head><body>
+<div class="top"><a href="index.html">← AhyMart হোম</a><a href="partner.html">🤝 Partner Program</a><a href="profile.html">👤 প্রোফাইল</a></div>
+<section class="hero">
+<h1>💸 <span>Withdraw</span></h1>
+<p>Partner commission-এর টাকা তুলুন। Balance <b>৳200+</b> হলেই bKash / Nagad-এ withdraw request দেওয়া যাবে।</p>
+</section>
+
+<p id="msg" class="msg" role="status"></p>
+<div class="card" id="stateCard"><div id="state" class="status"><p class="empty">লোড হচ্ছে…</p></div></div>
+
+<div class="card" id="mainCard" hidden>
+<h2>💰 আমার Earnings</h2>
+<div class="stats">
+<div><b id="dEarn">৳0</b>Earnings Amount</div>
+<div><b id="dBalance">৳0</b>তোলার মতো Balance</div>
+<div><b id="dPendDraw">৳0</b>Pending Withdraw</div>
+<div><b id="dPaid">৳0</b>মোট তোলা হয়েছে</div>
+</div>
+
+<h2 style="margin-top:26px">💸 Withdraw Request</h2>
+<form id="drawForm">
+<label>Amount (৳) — সর্বনিম্ন 200</label>
+<input id="wAmount" type="number" min="200" step="1" placeholder="200" required>
+<label>মাধ্যম</label>
+<select id="wMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option></select>
+<label>bKash / Nagad নম্বর</label>
+<input id="wNumber" inputmode="tel" placeholder="01XXXXXXXXX" required>
+<button type="submit" id="drawBtn">Withdraw Request পাঠান</button>
+</form>
+<div class="note">ℹ️ Request পাঠানোর পর admin approve করে আপনার নম্বরে টাকা পাঠাবেন। Pending থাকা অবস্থায় ওই amount balance থেকে ধরা থাকে। ভুল নম্বর দিলে টাকা অন্য নম্বরে যেতে পারে — নম্বরটা ভালো করে মিলিয়ে নিন।</div>
+
+<h2 style="margin-top:26px">🧾 Withdraw History</h2>
+<div class="wrap" id="drawHist"></div>
+<button type="button" class="btn-outline" onclick="location.href='partner.html'">🤝 Partner Dashboard-এ ফিরুন</button>
+</div>
+
+<p class="foot">AhyMart Partner Program • <a href="index.html">ahymart.com</a></p>
+
+<script src="account.js?v=20261228withdraw1"></script>
+<script>
+(function(){"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function showMsg(t,ok){var m=$("msg");m.textContent=t;m.className="msg "+(ok?"ok":"err");m.scrollIntoView({behavior:"smooth"})}
+function badge(s){var bn={pending:"⏳ Pending",approved:"✅ Approved",paid:"💸 Paid",rejected:"❌ Rejected"};
+ return '<span class="badge '+(s==="paid"||s==="approved"?"green":s==="rejected"?"red":"")+'">'+(bn[s]||esc(s))+"</span>"}
+var balance=0;
+function render(d){
+ var st=$("state");
+ if(!d.logged_in){st.innerHTML="<p>Withdraw করতে আগে customer account দিয়ে লগইন করুন।</p><button onclick=\"location.href='login.html'\">লগইন / অ্যাকাউন্ট খুলুন</button>";return}
+ var partner=d.partner;
+ if(!partner){st.innerHTML="<p>আপনি এখনো Partner হননি।<br>Partner Program-এ আবেদন করে approve হলেই commission আর withdraw চালু হবে।</p><button onclick=\"location.href='partner.html'\">🤝 Partner Program-এ আবেদন করুন</button>";return}
+ if(partner.status==="pending"){st.innerHTML="<p>⏳ আপনার Partner আবেদন <b>Pending Approval</b><br>Admin approve করলেই withdraw করতে পারবেন।</p><button class=\"btn-outline\" onclick=\"location.href='partner.html'\">Partner Program দেখুন</button>";return}
+ if(partner.status==="rejected"){st.innerHTML="<p>❌ আপনার Partner আবেদনটি approve হয়নি।<br>তথ্য ঠিক করে আবার আবেদন করতে পারেন।</p><button onclick=\"location.href='partner.html'\">আবার আবেদন করুন</button>";return}
+ $("stateCard").hidden=true;
+ $("mainCard").hidden=false;
+ balance=d.balance||0;
+ $("dEarn").textContent="৳"+d.earnings;
+ $("dBalance").textContent="৳"+balance;
+ $("dPendDraw").textContent="৳"+d.pending_withdraw;
+ $("dPaid").textContent="৳"+(d.paid_withdraw||0);
+ if(partner.pay_method==="bkash"||partner.pay_method==="nagad")$("wMethod").value=partner.pay_method;
+ $("wNumber").value=partner.pay_number||"";
+ if(balance<200){$("drawBtn").disabled=true;$("drawBtn").textContent="Balance ৳200+ হলে withdraw করা যাবে (এখন ৳"+balance+")"}
+ var rows=d.withdraw_history||[];
+ $("drawHist").innerHTML=rows.length?
+  "<table><tr><th>Amount</th><th>মাধ্যম</th><th>Status</th><th>তারিখ</th></tr>"+
+  rows.map(function(r){return "<tr><td>৳"+r.amount+"</td><td>"+esc(r.pay_method)+" "+esc(r.pay_number)+"</td><td>"+badge(r.status)+"</td><td>"+new Date(r.created_at).toLocaleDateString()+"</td></tr>"}).join("")+"</table>"
+  :'<p class="empty">এখনো withdraw নেই</p>';
+}
+function load(){
+ fetch("/api/partner?action=me",{headers:{Authorization:"Bearer "+window.__ahymartToken()}})
+ .then(function(r){return r.json()}).then(render)
+ .catch(function(){$("state").innerHTML='<p class="empty">লোড করা যায়নি, আবার চেষ্টা করুন।</p>'});
+}
+$("drawForm").addEventListener("submit",function(e){e.preventDefault();
+ var amt=+$("wAmount").value;
+ if(amt<200){showMsg("⚠️ সর্বনিম্ন ৳200 withdraw করা যায়",false);return}
+ if(amt>balance){showMsg("⚠️ আপনার balance ৳"+balance+" — এর বেশি তোলা যাবে না",false);return}
+ if(!/^01[3-9]\d{8}$/.test($("wNumber").value.trim())){showMsg("⚠️ সঠিক 11-digit মোবাইল নম্বর দিন",false);return}
+ $("drawBtn").disabled=true;
+ window.__ahymartApi("/api/partner?action=withdraw",{amount:amt,pay_method:$("wMethod").value,pay_number:$("wNumber").value.trim()})
+ .then(function(r){$("drawBtn").disabled=false;
+  if(r.data&&r.data.success){showMsg("✅ "+r.data.message,true);$("wAmount").value="";load()}
+  else showMsg("⚠️ "+((r.data&&r.data.message)||"Withdraw হয়নি"),false)});
+});
+load();
+})();
+</script></body></html>

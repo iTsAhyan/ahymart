@@ -11,14 +11,14 @@
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"AhyMart Partner Program","url":"https://ahymart.com/partner.html","description":"Share AhyMart products and earn 20-50 BDT commission per sale, no capital needed.","inLanguage":"bn"}</script>
 <style>
-*{box-sizing:border-box}body{font-family:system-ui,'Hind Siliguri',sans-serif;background:linear-gradient(180deg,#071633,#0a1f44 420px,#eef3fb 421px);color:#14213d;margin:0;padding:0 14px 40px}
-.top{max-width:980px;margin:0 auto;padding:16px 4px}.top a{color:#fff;text-decoration:none;font-weight:700}
-.hero{max-width:980px;margin:8px auto 0;text-align:center;color:#fff;padding:18px 10px 30px}
+*{box-sizing:border-box}body{font-family:system-ui,'Hind Siliguri',sans-serif;background:#eef3fb;color:#14213d;margin:0;padding:0 14px 40px}
+.top{max-width:980px;margin:0 auto;padding:16px 4px}.top a{color:#0a1f44;text-decoration:none;font-weight:700}
+.hero{max-width:980px;margin:8px auto 0;text-align:center;color:#fff;padding:34px 18px 36px;background:linear-gradient(160deg,#071633,#0a1f44 60%,#123a7a);border-radius:24px;box-shadow:0 16px 40px #0a1f4433}
 .hero .pill{display:inline-block;background:#ff7a00;border-radius:99px;padding:6px 16px;font-weight:800;font-size:.9rem}
 .hero h1{font-size:clamp(2rem,6vw,3.4rem);margin:16px 0 8px;line-height:1.15}
 .hero h1 span{color:#ffb25e}.hero p{max-width:640px;margin:0 auto;font-size:1.05rem;line-height:1.7;color:#dbe7ff}
 .hero .points{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
-.hero .points div{background:#ffffff1c;border:1px solid #ffffff33;border-radius:14px;padding:12px 18px;font-weight:700}
+.hero .points div{background:#ffffff1c;border:1px solid #ffffff33;border-radius:14px;padding:12px 18px;font-weight:700;color:#fff;flex:1 1 140px;max-width:220px}
 .hero .points b{display:block;font-size:1.35rem;color:#ffb25e}
 .card{background:#fff;border-radius:20px;padding:24px;max-width:980px;margin:18px auto;box-shadow:0 12px 34px #0a1f4422}
 .card.narrow{max-width:640px}
@@ -139,14 +139,7 @@ button:hover{background:#e96e00}.btn-outline{background:#fff;color:#ff7a00;borde
 <p style="text-align:center">আমার শেয়ার লিংক: <b id="dRef"></b> <button type="button" class="btn-outline" style="width:auto;padding:8px 14px" id="copyRef">Copy</button></p>
 <h2>🛍️ Product শেয়ার করুন</h2><div id="products"><p class="empty">লোড হচ্ছে…</p></div>
 <h2>📜 Earning History</h2><div class="wrap" id="earnHist"></div>
-<h2 id="withdraw">💸 Withdraw (সর্বনিম্ন ৳200)</h2>
-<form id="drawForm">
-<label>Amount (৳)<input id="wAmount" type="number" min="200" placeholder="200"></label>
-<label>মাধ্যম<select id="wMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option></select></label>
-<label>নম্বর<input id="wNumber" inputmode="tel" placeholder="01XXXXXXXXX"></label>
-<button type="submit">Withdraw Request পাঠান</button>
-</form>
-<h2>🧾 Withdraw History</h2><div class="wrap" id="drawHist"></div>
+<h2>💸 Withdraw</h2><p style="text-align:center;line-height:1.7">Balance ৳200+ হলে আলাদা Withdraw page থেকে টাকা তুলুন।</p><button type="button" onclick="location.href='withdraw.html'">💸 Withdraw Page-এ যান</button>
 </div>
 
 <div class="card faq"><h2>❓ সাধারণ প্রশ্ন</h2>
@@ -158,7 +151,7 @@ button:hover{background:#e96e00}.btn-outline{background:#fff;color:#ff7a00;borde
 </div>
 <p class="foot">AhyMart Partner Program • <a href="index.html">ahymart.com</a></p>
 
-<script src="account.js?v=20261228partner2"></script>
+<script src="account.js?v=20261228withdraw1"></script>
 <script>
 (function(){"use strict";
 var $=function(id){return document.getElementById(id)};
@@ -209,15 +202,10 @@ function render(d){
  var link="https://ahymart.com/?ref="+encodeURIComponent(partner.ref_code);
  $("dRef").textContent=link;
  $("copyRef").onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(link).then(function(){showMsg("✅ লিংক copy হয়েছে!",true)})};
- $("wMethod").value=partner.pay_method||"bkash";$("wNumber").value=partner.pay_number||"";
  $("earnHist").innerHTML=table(d.earning_history,[["Product",function(r){return esc(r.product_name)+" ×"+r.qty}],
   ["Order",function(r){return esc(r.order_number)}],["Commission",function(r){return "৳"+r.amount}],
   ["Status",function(r){return badge(r.status)}],["তারিখ",function(r){return new Date(r.created_at).toLocaleDateString()}]],"এখনো earning নেই — শেয়ার শুরু করুন!");
- $("drawHist").innerHTML=table(d.withdraw_history,[["Amount",function(r){return "৳"+r.amount}],
-  ["মাধ্যম",function(r){return esc(r.pay_method)+" "+esc(r.pay_number)}],["Status",function(r){return badge(r.status)}],
-  ["তারিখ",function(r){return new Date(r.created_at).toLocaleDateString()}]],"এখনো withdraw নেই");
  loadProducts();
- if(location.hash==="#withdraw")setTimeout(function(){$("withdraw").scrollIntoView({behavior:"smooth"})},300);
 }
 function load(){
  fetch("/api/partner?action=me",{headers:{Authorization:"Bearer "+window.__ahymartToken()}})
@@ -230,11 +218,6 @@ $("applyForm").addEventListener("submit",function(e){e.preventDefault();
   email:$("aEmail").value,whatsapp:$("aWhatsapp").value,policy_accepted:true})
  .then(function(r){if(r.data&&r.data.success){showMsg("✅ "+r.data.message,true);$("applyCard").hidden=true;load()}
   else showMsg("⚠️ "+((r.data&&r.data.message)||"আবেদন হয়নি"),false)});
-});
-$("drawForm").addEventListener("submit",function(e){e.preventDefault();
- window.__ahymartApi("/api/partner?action=withdraw",{amount:+$("wAmount").value,pay_method:$("wMethod").value,pay_number:$("wNumber").value})
- .then(function(r){if(r.data&&r.data.success){showMsg("✅ "+r.data.message,true);load()}
-  else showMsg("⚠️ "+((r.data&&r.data.message)||"Withdraw হয়নি"),false)});
 });
 load();
 })();
