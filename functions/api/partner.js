@@ -27,7 +27,13 @@ let ensured=false;
 export async function ensurePartnerTables(env){
   if(ensured)return;
   await ensureTables(env,[
-    `CREATE TABLE IF NOT EXISTS partners (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, name TEXT, email TEXT, phone TEXT, ref_code TEXT UNIQUE, status TEXT DEFAULT 'pending', why TEXT, where_share TEXT, profile_link TEXT, pay_method TEXT, pay_number TEXT, created_at TEXT, updated_at TEXT)`,
+    `CREATE TABLE IF NOT EXISTS partners (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, name TEXT, email TEXT, phone TEXT, ref_code TEXT UNIQUE, status TEXT DEFAULT 'pending', why TEXT, where_share TEXT, profile_link TEXT, pay_method TEXT, pay_number TEXT, whatsapp TEXT, policy_accepted INTEGER DEFAULT 0, created_at TEXT, updated_at TEXT)`,
+  ]);
+  // Existing DBs: add new columns (ignore "already exists").
+  for(const sql of [`ALTER TABLE partners ADD COLUMN whatsapp TEXT`,
+    `ALTER TABLE partners ADD COLUMN policy_accepted INTEGER DEFAULT 0`])
+    await ensureTables(env,[sql]).catch(()=>{});
+  await ensureTables(env,[
     `CREATE TABLE IF NOT EXISTS commissions (id INTEGER PRIMARY KEY AUTOINCREMENT, partner_id INTEGER, ref_code TEXT, order_number TEXT, product_name TEXT, qty INTEGER DEFAULT 1, amount INTEGER, status TEXT DEFAULT 'pending', created_at TEXT, updated_at TEXT)`,
     `CREATE TABLE IF NOT EXISTS withdraws (id INTEGER PRIMARY KEY AUTOINCREMENT, partner_id INTEGER, amount INTEGER, pay_method TEXT, pay_number TEXT, status TEXT DEFAULT 'pending', created_at TEXT, updated_at TEXT)`,
   ]);
@@ -120,15 +126,18 @@ export async function onRequest({request,env}){
     if(!u)return J({success:false,message:"আগে customer account দিয়ে লগইন করুন"},401);
     const b=await request.json().catch(()=>({}));
     if(action==="apply"){
-      const payMethod=["bkash","nagad","rocket"].includes(b.pay_method)?b.pay_method:"bkash";
+      const payMethod=["bkash","nagad"].includes(b.pay_method)?b.pay_method:"bkash";
       const payNumber=digits(b.pay_number);
-      if(!/^01[3-9]\d{8}$/.test(payNumber))return J({success:false,message:"সঠিক bKash/Nagad/Rocket নম্বর দিন"},400);
-      if(str(b.why,500).length<5)return J({success:false,message:"কেন join করতে চান লিখুন"},400);
+      if(!/^01[3-9]\d{8}$/.test(payNumber))return J({success:false,message:"সঠিক bKash/Nagad নম্বর দিন"},400);
+      if(b.policy_accepted!==true)return J({success:false,message:"Partner Program Policy-তে টিক দিন"},400);
+      const email=str(b.email,120)||u.email||"";
+      if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return J({success:false,message:"সঠিক email দিন"},400);
+      const whatsapp=b.whatsapp?digits(b.whatsapp):(u.whatsapp||"");
+      if(whatsapp&&!/^01[3-9]\d{8}$/.test(whatsapp))return J({success:false,message:"সঠিক WhatsApp নম্বর দিন"},400);
       const existing=await partnerOf(env,u.id);
-      const row={user_id:u.id,name:u.name||"",email:u.email||"",phone:u.phone||u.whatsapp||"",
-        status:"pending",why:str(b.why,500),where_share:str(b.where_share,300),
-        profile_link:str(b.profile_link,300),pay_method:payMethod,pay_number:payNumber,
-        updated_at:new Date().toISOString()};
+      const row={user_id:u.id,name:u.name||"",email,phone:u.phone||u.whatsapp||"",
+        status:"pending",pay_method:payMethod,pay_number:payNumber,
+        whatsapp,policy_accepted:1,updated_at:new Date().toISOString()};
       if(existing&&existing.status==="approved")return J({success:false,message:"আপনি ইতিমধ্যে approved Partner"},409);
       if(existing)await db(env,"/partners?id=eq."+existing.id,{method:"PATCH",body:JSON.stringify(row)});
       else await db(env,"/partners",{method:"POST",body:JSON.stringify(row)});

@@ -84,7 +84,7 @@ const TABLES = {
     cols: ["name", "data", "updated_at"],
   },
   partners: {
-    cols: ["id", "user_id", "name", "email", "phone", "ref_code", "status", "why", "where_share", "profile_link", "pay_method", "pay_number", "created_at", "updated_at"],
+    cols: ["id", "user_id", "name", "email", "phone", "ref_code", "status", "why", "where_share", "profile_link", "pay_method", "pay_number", "whatsapp", "policy_accepted", "created_at", "updated_at"],
     intId: true,
   },
   commissions: {
