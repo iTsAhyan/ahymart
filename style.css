@@ -572,3 +572,8 @@ section{scroll-margin-top:120px}
  .compare-bar{border-radius:20px;bottom:12px}
  .refer-sec{padding:18px}
 }
+
+/* Menu drawer scroll fix 2026-12-28 */
+.menu-drawer{overflow-y:auto;overflow-x:hidden;max-height:100dvh;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+.menu-drawer nav{padding-bottom:8px}
+.menu-foot{padding-bottom:24px}
