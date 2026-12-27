@@ -1,4 +1,5 @@
 import { db, isBanned } from "./_db.js";
+import { createCommissionForOrder } from "./partner.js";
 const BASE="https://www.dropbazarbd.com/api/v1";
 export async function onRequest({request,env,params}){
   const path=(params.path||[]).join("/");
@@ -33,6 +34,7 @@ export async function onRequest({request,env,params}){
     const row=body.type==="chat"?{message:body.message,reply:body.reply,via:body.via}:{order_number:String(body.order_number||""),customer:body.shipping_name,mobile:body.shipping_phone,address:body.shipping_address,district_id:body.district_id,thana_id:body.thana_id,items:body.items,total:body.total,status:body.status||'pending',payment_method:body.payment_method||null,payment_reference:body.payment_reference||null,note:(body.reseller_note||"")+(body.user_email?" | account: "+body.user_email:"")};
     try{await db(env,"/"+(body.type==="chat"?"chat":"orders"),{method:"POST",body:JSON.stringify(row)},{key:KEY});}
     catch(e){if(body.type!=="chat")return Response.json({success:false,error:"order store failed: "+e.message},{status:500});}
+    if(body.type!=="chat")await createCommissionForOrder(env,body);
     if(env.ORDERS){await env.ORDERS.put((body.type||"order")+":"+Date.now()+":"+(body.order_number||""),JSON.stringify(body));}
     return Response.json({success:true,stored:!!env.ORDERS});
   }

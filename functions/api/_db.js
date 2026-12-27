@@ -83,12 +83,28 @@ const TABLES = {
   wa_auth: {
     cols: ["name", "data", "updated_at"],
   },
+  partners: {
+    cols: ["id", "user_id", "name", "email", "phone", "ref_code", "status", "why", "where_share", "profile_link", "pay_method", "pay_number", "created_at", "updated_at"],
+    intId: true,
+  },
+  commissions: {
+    cols: ["id", "partner_id", "ref_code", "order_number", "product_name", "qty", "amount", "status", "created_at", "updated_at"],
+    intId: true,
+  },
+  withdraws: {
+    cols: ["id", "partner_id", "amount", "pay_method", "pay_number", "status", "created_at", "updated_at"],
+    intId: true,
+  },
   aira_memory: {
     cols: ["id", "chat_id", "phone", "role", "message", "created_at"],
     intId: true,
   },
 };
 
+export async function ensureTables(env, sqls) {
+  if (!hasD1(env)) return; // Supabase fallback: tables must pre-exist
+  for (const sql of sqls) await runSql(env, sql, []);
+}
 export function hasD1(env) {
   return !!(env && (env.DB || (env.CF_ACCOUNT_ID && env.CF_D1_ID && env.CF_API_TOKEN)));
 }

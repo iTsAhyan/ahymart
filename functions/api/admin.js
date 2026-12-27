@@ -3,6 +3,7 @@
 // ahymart_users email is allowlisted. Replaces direct Supabase REST + RLS.
 import { db } from "./_db.js";
 import { requireAdmin } from "./admin-guard.js";
+import { ensurePartnerTables, syncCommissionForOrder } from "./partner.js";
 const J = (o, s = 200) => Response.json(o, { status: s, headers: { "Cache-Control": "no-store" } });
 const str = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
 const intId = v => { const n = parseInt(v, 10); return Number.isInteger(n) && n > 0 ? n : null; };
@@ -14,6 +15,7 @@ export async function onRequest({ request, env }) {
   const url = new URL(request.url);
   try {
     if (request.method === "GET" && (url.searchParams.get("action") || "data") === "data") {
+      await ensurePartnerTables(env).catch(()=>{});
       const [orders, payment_claims, sms_payments, page_views, profiles, banned_users,
         coupons, support_messages, verification_codes, ahymart_users, notifications] = await Promise.all([
         safe(db(env, "/orders?select=*&order=id.desc&limit=1000")),
@@ -28,9 +30,14 @@ export async function onRequest({ request, env }) {
         safe(db(env, "/ahymart_users?select=id,name,email,whatsapp,verified,phone,district,thana,address,created_at&order=created_at.desc&limit=500")),
         safe(db(env, "/notifications?select=*&order=created_at.desc&limit=100")),
       ]);
+      const [partners, commissions, withdraws] = await Promise.all([
+        safe(db(env, "/partners?select=*&order=created_at.desc&limit=500")),
+        safe(db(env, "/commissions?select=*&order=created_at.desc&limit=500")),
+        safe(db(env, "/withdraws?select=*&order=created_at.desc&limit=500")),
+      ]);
       return J({ success: true, email: admin.email, orders, payment_claims, sms_payments,
         page_views, profiles, banned_users, coupons, support_messages,
-        verification_codes, ahymart_users, notifications });
+        verification_codes, ahymart_users, notifications, partners, commissions, withdraws });
     }
     if (request.method === "GET" && url.searchParams.get("action") === "connections") {
       const probe = async (name, number, target) => {
@@ -84,8 +91,10 @@ export async function onRequest({ request, env }) {
       case "order-status": {
         const status = str(b.status, 40);
         if (!id || !status) return J({ success: false }, 400);
+        const ord = await safe(db(env, "/orders?id=eq." + id + "&select=order_number&limit=1"));
         await db(env, "/orders?id=eq." + id, { method: "PATCH",
           body: JSON.stringify({ status, updated_at: new Date().toISOString() }) });
+        if (ord && ord[0]) await syncCommissionForOrder(env, ord[0].order_number, status);
         return J({ success: true });
       }
       case "order-delete": {
@@ -124,6 +133,28 @@ export async function onRequest({ request, env }) {
         if (!title) return J({ success: false }, 400);
         await db(env, "/notifications", { method: "POST",
           body: JSON.stringify({ user_id: null, title, body: str(b.body, 1000) }) });
+        return J({ success: true });
+      }
+      case "partner-set": {
+        await ensurePartnerTables(env);
+        if (!id || !["approved", "rejected", "pending"].includes(b.status)) return J({ success: false }, 400);
+        const patch = { status: b.status, updated_at: new Date().toISOString() };
+        if (b.status === "approved") patch.ref_code = "AHY" + (1000 + id);
+        await db(env, "/partners?id=eq." + id, { method: "PATCH", body: JSON.stringify(patch) });
+        return J({ success: true, ref_code: patch.ref_code || null });
+      }
+      case "withdraw-set": {
+        await ensurePartnerTables(env);
+        if (!id || !["approved", "paid", "rejected", "pending"].includes(b.status)) return J({ success: false }, 400);
+        await db(env, "/withdraws?id=eq." + id, { method: "PATCH",
+          body: JSON.stringify({ status: b.status, updated_at: new Date().toISOString() }) });
+        return J({ success: true });
+      }
+      case "commission-set": {
+        await ensurePartnerTables(env);
+        if (!id || !["pending", "confirmed", "cancelled"].includes(b.status)) return J({ success: false }, 400);
+        await db(env, "/commissions?id=eq." + id, { method: "PATCH",
+          body: JSON.stringify({ status: b.status, updated_at: new Date().toISOString() }) });
         return J({ success: true });
       }
       default:

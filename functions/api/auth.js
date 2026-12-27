@@ -1,4 +1,5 @@
 import { db } from "./_db.js";
+import { syncCommissionForOrder } from "./partner.js";
 const enc=new TextEncoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 async function sha(s){return hex(await crypto.subtle.digest("SHA-256",enc.encode(s)))}
@@ -125,6 +126,7 @@ export async function onRequest({request,env}){
           return J({success:false,message:"পেমেন্ট ইতিমধ্যে verified হয়েছে, এই অর্ডার বাতিল করা যাবে না। সমস্যা হলে Support-এ যোগাযোগ করুন।"},409);
       }
       await db(env,"/orders?id=eq."+o.id,{method:"PATCH",body:JSON.stringify({status:"cancelled"})});
+      await syncCommissionForOrder(env,o.order_number,"cancelled");
       if(o.payment_reference)
         await db(env,"/payment_claims?reference=eq."+encodeURIComponent(o.payment_reference)+"&status=eq.pending",
           {method:"PATCH",body:JSON.stringify({status:"cancelled"})}).catch(()=>{});
