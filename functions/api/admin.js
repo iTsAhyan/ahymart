@@ -30,14 +30,15 @@ export async function onRequest({ request, env }) {
         safe(db(env, "/ahymart_users?select=id,name,email,whatsapp,verified,phone,district,thana,address,created_at&order=created_at.desc&limit=500")),
         safe(db(env, "/notifications?select=*&order=created_at.desc&limit=100")),
       ]);
-      const [partners, commissions, withdraws] = await Promise.all([
+      const [partners, commissions, withdraws, seller_interest] = await Promise.all([
         safe(db(env, "/partners?select=*&order=created_at.desc&limit=500")),
         safe(db(env, "/commissions?select=*&order=created_at.desc&limit=500")),
         safe(db(env, "/withdraws?select=*&order=created_at.desc&limit=500")),
+        safe(db(env, "/seller_interest?select=*&order=created_at.desc&limit=500")),
       ]);
       return J({ success: true, email: admin.email, orders, payment_claims, sms_payments,
         page_views, profiles, banned_users, coupons, support_messages,
-        verification_codes, ahymart_users, notifications, partners, commissions, withdraws });
+        verification_codes, ahymart_users, notifications, partners, commissions, withdraws, seller_interest });
     }
     if (request.method === "GET" && url.searchParams.get("action") === "connections") {
       const probe = async (name, number, target) => {

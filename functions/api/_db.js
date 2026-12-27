@@ -95,6 +95,10 @@ const TABLES = {
     cols: ["id", "partner_id", "amount", "pay_method", "pay_number", "status", "created_at", "updated_at"],
     intId: true,
   },
+  seller_interest: {
+    cols: ["id", "name", "phone", "what_sell", "shop_name", "district", "status", "created_at"],
+    intId: true,
+  },
   aira_memory: {
     cols: ["id", "chat_id", "phone", "role", "message", "created_at"],
     intId: true,

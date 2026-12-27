@@ -36,6 +36,7 @@ export async function ensurePartnerTables(env){
   await ensureTables(env,[
     `CREATE TABLE IF NOT EXISTS commissions (id INTEGER PRIMARY KEY AUTOINCREMENT, partner_id INTEGER, ref_code TEXT, order_number TEXT, product_name TEXT, qty INTEGER DEFAULT 1, amount INTEGER, status TEXT DEFAULT 'pending', created_at TEXT, updated_at TEXT)`,
     `CREATE TABLE IF NOT EXISTS withdraws (id INTEGER PRIMARY KEY AUTOINCREMENT, partner_id INTEGER, amount INTEGER, pay_method TEXT, pay_number TEXT, status TEXT DEFAULT 'pending', created_at TEXT, updated_at TEXT)`,
+    `CREATE TABLE IF NOT EXISTS seller_interest (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, phone TEXT, what_sell TEXT, shop_name TEXT, district TEXT, status TEXT DEFAULT 'new', created_at TEXT)`,
   ]);
   ensured=true;
 }
@@ -123,8 +124,19 @@ export async function onRequest({request,env}){
         ...(partner?await partnerSummary(env,partner):{partner:null})});
     }
     if(request.method!=="POST")return J({success:false},405);
-    if(!u)return J({success:false,message:"আগে customer account দিয়ে লগইন করুন"},401);
     const b=await request.json().catch(()=>({}));
+    if(action==="seller-interest"){
+      const name=str(b.name,80),phone=digits(b.phone),what=str(b.what_sell,500);
+      if(!name)return J({success:false,message:"আপনার নাম দিন"},400);
+      if(!/^01[3-9]\d{8}$/.test(phone))return J({success:false,message:"সঠিক মোবাইল নম্বর দিন"},400);
+      if(!what)return J({success:false,message:"কি বিক্রি করতে চান লিখুন"},400);
+      const dup=await db(env,"/seller_interest?phone=eq."+encodeURIComponent(phone)+"&limit=1").catch(()=>[]);
+      if(dup&&dup[0])return J({success:true,message:"আপনার আগ্রহ আগেই পেয়েছি! Seller Program চালু হলেই জানানো হবে।"});
+      await db(env,"/seller_interest",{method:"POST",body:JSON.stringify({
+        name,phone,what_sell:what,shop_name:str(b.shop_name,120),district:str(b.district,60),status:"new"})});
+      return J({success:true,message:"ধন্যবাদ! Seller Program চালু হলেই সবার আগে আপনাকে জানানো হবে।"});
+    }
+    if(!u)return J({success:false,message:"আগে customer account দিয়ে লগইন করুন"},401);
     if(action==="apply"){
       const payMethod=["bkash","nagad"].includes(b.pay_method)?b.pay_method:"bkash";
       const payNumber=digits(b.pay_number);
