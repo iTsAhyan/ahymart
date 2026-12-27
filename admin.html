@@ -80,7 +80,7 @@ nav#sidebar.open{left:0}.content{padding:12px}}
 <div class="card"><h3>👤 AhyMart Users (custom auth)</h3><div class="wrap"><table id="customUsers"><thead><tr><th>Name</th><th>Email / WhatsApp</th><th>Verified</th><th>Phone</th></tr></thead><tbody></tbody></table></div></div>
 </section><section class="page" id="page-users"><div class="card"><h3>👤 Recent Customers (account)</h3><div class="wrap"><table id="profiles"><thead><tr><th>Name</th><th>Phone</th><th>District</th><th>Address</th></tr></thead><tbody></tbody></table></div></div>
 </section><section class="page" id="page-partner">
-<div class="card"><h3>🤝 Partner Applications / Partners</h3><div class="wrap"><table id="partners"><thead><tr><th>Name</th><th>Contact</th><th>Ref</th><th>Payment</th><th>Why / Share</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>🤝 Partner Applications / Partners</h3><div class="wrap"><table id="partners"><thead><tr><th>Name</th><th>Contact</th><th>Ref</th><th>Payment</th><th>Email / WhatsApp</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
 <div class="card"><h3>💸 Withdraw Requests</h3><div class="wrap"><table id="withdraws"><thead><tr><th>Partner</th><th>Amount</th><th>Method / Number</th><th>Status</th><th>Time</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
 <div class="card"><h3>📜 Commission Ledger</h3><div class="wrap"><table id="commissions"><thead><tr><th>Ref</th><th>Product</th><th>Order</th><th>Amount</th><th>Status</th><th>Time</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
 </section></div></main></div>
@@ -219,7 +219,7 @@ function renderPartner(){
  var P=D.partners||[],W=D.withdraws||[],C=D.commissions||[];
  var pname=function(id){var x=P.find(function(p){return p.id===id});return x?esc(x.name)+' ('+esc(x.ref_code||'')+')':'#'+id};
  document.querySelector('#partners tbody').innerHTML=P.map(function(p){
-  return '<tr><td>'+esc(p.name)+'</td><td>'+esc(p.email||'')+'<br><small>'+esc(p.phone||'')+'</small></td><td>'+esc(p.ref_code||'-')+'</td><td>'+esc(p.pay_method||'')+'<br><small>'+esc(p.pay_number||'')+'</small></td><td><small>'+esc(p.why||'')+'<br>'+esc(p.where_share||'')+' '+esc(p.profile_link||'')+'</small></td><td><span class="badge '+(p.status==='approved'?'green':p.status==='rejected'?'red':'')+'">'+esc(p.status)+'</span></td><td>'+
+  return '<tr><td>'+esc(p.name)+'</td><td>'+esc(p.email||'')+'<br><small>'+esc(p.phone||'')+'</small></td><td>'+esc(p.ref_code||'-')+'</td><td>'+esc(p.pay_method||'')+'<br><small>'+esc(p.pay_number||'')+'</small></td><td><small>'+esc(p.email||'')+'<br>'+esc(p.whatsapp||'')+(p.policy_accepted?'<br>✅ Policy accepted':'')+'</small></td><td><span class="badge '+(p.status==='approved'?'green':p.status==='rejected'?'red':'')+'">'+esc(p.status)+'</span></td><td>'+
   (p.status!=='approved'?'<button class="green small" onclick="setPartner('+p.id+',\'approved\')">Approve</button> ':'')+
   (p.status!=='rejected'?'<button class="red small" onclick="setPartner('+p.id+',\'rejected\')">Reject</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan=7>Partner abedon nai</td></tr>';
  document.querySelector('#withdraws tbody').innerHTML=W.map(function(w){
