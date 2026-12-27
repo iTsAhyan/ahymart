@@ -82,6 +82,7 @@ nav#sidebar.open{left:0}.content{padding:12px}}
 </section><section class="page" id="page-partner">
 <div class="card"><h3>🤝 Partner Applications / Partners</h3><div class="wrap"><table id="partners"><thead><tr><th>Name</th><th>Contact</th><th>Ref</th><th>Payment</th><th>Email / WhatsApp</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
 <div class="card"><h3>💸 Withdraw Requests</h3><div class="wrap"><table id="withdraws"><thead><tr><th>Partner</th><th>Amount</th><th>Method / Number</th><th>Status</th><th>Time</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>🏪 Seller Interest (Become a Seller)</h3><div class="wrap"><table id="sellerInterest"><thead><tr><th>Name</th><th>Phone</th><th>Ki bikri korte chan</th><th>Shop / District</th><th>Time</th></tr></thead><tbody></tbody></table></div></div>
 <div class="card"><h3>📜 Commission Ledger</h3><div class="wrap"><table id="commissions"><thead><tr><th>Ref</th><th>Product</th><th>Order</th><th>Amount</th><th>Status</th><th>Time</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
 </section></div></main></div>
 <script>
@@ -130,7 +131,7 @@ async function loadAll(){
  if(!tok)return;
  try{
   var r=await api('/api/admin?action=data');
-  D={orders:r.orders||[],claims:r.payment_claims||[],sms:r.sms_payments||[],views:r.page_views||[],profiles:r.profiles||[],banned:r.banned_users||[],coupons:r.coupons||[],support:r.support_messages||[],vcodes:r.verification_codes||[],users:r.ahymart_users||[],notifications:r.notifications||[],partners:r.partners||[],commissions:r.commissions||[],withdraws:r.withdraws||[]};
+  D={orders:r.orders||[],claims:r.payment_claims||[],sms:r.sms_payments||[],views:r.page_views||[],profiles:r.profiles||[],banned:r.banned_users||[],coupons:r.coupons||[],support:r.support_messages||[],vcodes:r.verification_codes||[],users:r.ahymart_users||[],notifications:r.notifications||[],partners:r.partners||[],commissions:r.commissions||[],withdraws:r.withdraws||[],seller_interest:r.seller_interest||[]};
   renderAll();
  }catch(e){
   if(e.status===401||e.status===403){tok='';adminEmail='';localStorage.removeItem('ahymart_admin_token');localStorage.removeItem('ahymart_admin_email');
@@ -226,6 +227,8 @@ function renderPartner(){
   return '<tr><td>'+pname(w.partner_id)+'</td><td>'+fmt(w.amount)+'</td><td>'+esc(w.pay_method)+' '+esc(w.pay_number)+'</td><td><span class="badge '+(w.status==='paid'?'green':w.status==='rejected'?'red':'')+'">'+esc(w.status)+'</span></td><td><small>'+dt(w.created_at)+'</small></td><td>'+
   (w.status==='pending'?'<button class="green small" onclick="setWithdraw('+w.id+',\'approved\')">Approve</button> <button class="red small" onclick="setWithdraw('+w.id+',\'rejected\')">Reject</button>':'')+
   (w.status==='approved'?'<button class="green small" onclick="setWithdraw('+w.id+',\'paid\')">Paid Mark</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan=6>Withdraw request nai</td></tr>';
+ document.querySelector('#sellerInterest tbody').innerHTML=(D.seller_interest||[]).map(function(x){
+  return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.phone)+'</td><td>'+esc(x.what_sell)+'</td><td><small>'+esc(x.shop_name||'')+'<br>'+esc(x.district||'')+'</small></td><td><small>'+dt(x.created_at)+'</small></td></tr>'}).join('')||'<tr><td colspan=5>Seller interest nai</td></tr>';
  document.querySelector('#commissions tbody').innerHTML=C.slice(0,100).map(function(c){
   return '<tr><td>'+esc(c.ref_code)+'</td><td>'+esc(c.product_name)+' ×'+c.qty+'</td><td>'+esc(c.order_number)+'</td><td>'+fmt(c.amount)+'</td><td><span class="badge '+(c.status==='confirmed'?'green':c.status==='cancelled'?'red':'')+'">'+esc(c.status)+'</span></td><td><small>'+dt(c.created_at)+'</small></td><td>'+
   (c.status==='pending'?'<button class="green small" onclick="setCommission('+c.id+',\'confirmed\')">Confirm</button> <button class="red small" onclick="setCommission('+c.id+',\'cancelled\')">Cancel</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan=7>Commission nai</td></tr>';
