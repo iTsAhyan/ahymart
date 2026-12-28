@@ -710,6 +710,182 @@
     "currency": "BDT"
    },
    "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 50,
+   "name": "Premium Winter Hoodie for Men",
+   "category": "শীতের পোশাক",
+   "price": 850,
+   "old": 1190,
+   "keys": [
+    "হুডি",
+    "ছেলে",
+    "men",
+    "hoodie",
+    "winter"
+   ],
+   "brand": "AhyMart",
+   "description": "ছেলেদের প্রিমিয়াম উইন্টার হুডি — নরম উষ্ণ কাপড়, শীতে স্টাইল আর আরাম একসাথে। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 51,
+   "name": "Kids 3-Piece Winter Jacket Set",
+   "category": "শীতের পোশাক",
+   "price": 990,
+   "old": 1390,
+   "keys": [
+    "জ্যাকেট",
+    "বাচ্চা",
+    "kids",
+    "jacket",
+    "winter",
+    "set"
+   ],
+   "brand": "AhyMart",
+   "description": "বাচ্চাদের ৩ পিস উইন্টার জ্যাকেট সেট — পুরো শীতের জন্য উষ্ণ ও আরামদায়ক। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 52,
+   "name": "Striped Polo Shirt",
+   "category": "শীতের পোশাক",
+   "price": 590,
+   "old": 850,
+   "keys": [
+    "পোলো",
+    "শার্ট",
+    "polo",
+    "striped",
+    "shirt"
+   ],
+   "brand": "AhyMart",
+   "description": "স্ট্রাইপড পোলো শার্ট — স্মার্ট লুক, প্রতিদিনের আরামদায়ক পরা। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 53,
+   "name": "Sleeveless Winter Vest Jacket",
+   "category": "শীতের পোশাক",
+   "price": 1090,
+   "old": 1490,
+   "keys": [
+    "ভেস্ট",
+    "জ্যাকেট",
+    "vest",
+    "sleeveless",
+    "winter"
+   ],
+   "brand": "AhyMart",
+   "description": "স্লিভলেস উইন্টার ভেস্ট জ্যাকেট — হালকা ও উষ্ণ, শীতের স্টাইলের জন্য পারফেক্ট। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 54,
+   "name": "Comforter Set 5 Piece",
+   "category": "হোম ও লিভিং",
+   "price": 3490,
+   "old": 4490,
+   "keys": [
+    "কমফোর্টার",
+    "comforter",
+    "bedding",
+    "set"
+   ],
+   "brand": "AhyMart",
+   "description": "৫ পিস কমফোর্টার সেট — নরম উষ্ণ, শীতের রাতে আরামের ঘুম। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 55,
+   "name": "Baby Washable Diaper",
+   "category": "হোম ও লিভিং",
+   "price": 290,
+   "old": 450,
+   "keys": [
+    "ডায়াপার",
+    "বেবি",
+    "diaper",
+    "baby",
+    "washable"
+   ],
+   "brand": "AhyMart",
+   "description": "বেবি ওয়াশেবল ডায়াপার — ধুয়ে আবার ব্যবহার করা যায়, সাশ্রয়ী ও আরামদায়ক। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 56,
+   "name": "Stylish Shirt Combo",
+   "category": "শীতের পোশাক",
+   "price": 1190,
+   "old": 1690,
+   "keys": [
+    "শার্ট",
+    "কম্বো",
+    "shirt",
+    "combo",
+    "stylish"
+   ],
+   "brand": "AhyMart",
+   "description": "স্টাইলিশ শার্ট কম্বো — একসাথে স্মার্ট লুক, প্রতিদিনের জন্য পারফেক্ট। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 57,
+   "name": "Winter Indoor Slipper",
+   "category": "শীতের পোশাক",
+   "price": 390,
+   "old": 590,
+   "keys": [
+    "স্লিপার",
+    "জুতা",
+    "slipper",
+    "winter",
+    "indoor"
+   ],
+   "brand": "AhyMart",
+   "description": "উইন্টার ইনডোর স্লিপার — নরম উষ্ণ, বাসায় আরামে পরার জন্য। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
   }
  ]
 }
