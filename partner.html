@@ -82,6 +82,7 @@ h2.title{text-align:center;color:var(--navy);font-size:clamp(1.6rem,4vw,2.2rem);
 .card{background:#fff;border-radius:var(--radius);padding:32px;box-shadow:0 14px 36px #0a1f4412;border:1px solid #eef3fb}
 .narrow{max-width:640px;margin-left:auto;margin-right:auto}
 #stateCard{margin-top:-30px;position:relative;z-index:2}
+#apply,#applyCard{scroll-margin-top:20px}
 .status{text-align:center;font-size:1.08rem}
 .status p{margin:6px 0 16px}
 .status .btn{width:100%}
@@ -180,7 +181,7 @@ th{color:var(--mut);font-weight:600}
 </section>
 
 <p id="msg" class="msg" role="status"></p>
-<div class="card narrow" id="stateCard"><div id="state" class="status"><p class="empty">লোড হচ্ছে…</p></div></div>
+<div id="apply"><div class="card narrow" id="stateCard"><div id="state" class="status"><p class="empty">লোড হচ্ছে…</p></div></div></div>
 
 <section class="block" id="how">
 <p class="eyebrow">সহজ ৩ ধাপ</p>
@@ -216,7 +217,7 @@ th{color:var(--mut);font-weight:600}
 <p class="disclaimer">এটা শুধু উদাহরণ — আয়ের গ্যারান্টি নেই, বিক্রি হলেই commission।</p>
 </section>
 
-<section class="block" id="apply">
+<section class="block" id="applySection">
 <div class="card narrow" id="applyCard" hidden>
 <p class="eyebrow">মাত্র ১ মিনিট</p>
 <h2 class="title" style="margin-bottom:22px">📝 Partner হতে Apply করুন</h2>
@@ -328,6 +329,7 @@ function fillApply(u){
  if(u.email)$("aEmail").value=u.email;
  if(u.whatsapp)$("aWhatsapp").value=u.whatsapp;
  $("applyCard").hidden=false;
+ if(location.hash==="#apply")$("applyCard").scrollIntoView({behavior:"smooth"});
 }
 function render(d){
  var st=$("state");
@@ -361,6 +363,9 @@ $("applyForm").addEventListener("submit",function(e){e.preventDefault();
  .then(function(r){if(r.data&&r.data.success){showMsg("✅ "+r.data.message,true);$("applyCard").hidden=true;load()}
   else showMsg("⚠️ "+((r.data&&r.data.message)||"আবেদন হয়নি"),false)});
 });
+document.querySelectorAll('a[href="#apply"]').forEach(function(a){a.addEventListener("click",function(e){
+ if(!$("applyCard").hidden){e.preventDefault();history.replaceState(null,"","#apply");$("applyCard").scrollIntoView({behavior:"smooth"})}
+})});
 load();
 })();
 </script></body></html>
