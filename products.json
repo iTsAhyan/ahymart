@@ -645,6 +645,184 @@
    },
    "return_policy": "Damaged or wrong product can be returned within 7 days of delivery.",
    "image": "https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/mesh-nebulizer.webp"
+  },
+  {
+   "id": 42,
+   "name": "Kids Winter Hoodie",
+   "category": "শীতের পোশাক",
+   "price": 850,
+   "old": 1150,
+   "keys": [
+    "হুডি",
+    "বাচ্চা",
+    "kids",
+    "hoodie",
+    "winter"
+   ],
+   "brand": "AhyMart",
+   "description": "বাচ্চাদের জন্য নরম উষ্ণ উইন্টার হুডি — শীতে আরাম আর স্টাইল একসাথে। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 43,
+   "name": "Ladies Winter Hoodie",
+   "category": "শীতের পোশাক",
+   "price": 950,
+   "old": 1290,
+   "keys": [
+    "হুডি",
+    "মেয়ে",
+    "ladies",
+    "hoodie",
+    "winter",
+    "women"
+   ],
+   "brand": "AhyMart",
+   "description": "মেয়েদের জন্য আরামদায়ক উইন্টার হুডি — নরম কাপড়, শীতে উষ্ণ রাখে। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 44,
+   "name": "Premium Hoodie 400+ GSM",
+   "category": "শীতের পোশাক",
+   "price": 1150,
+   "old": 1550,
+   "keys": [
+    "হুডি",
+    "প্রিমিয়াম",
+    "hoodie",
+    "premium",
+    "gsm"
+   ],
+   "brand": "AhyMart",
+   "description": "৪০০+ GSM প্রিমিয়াম হুডি — ঘন, নরম ও টেকসই কাপড়ে শীতের সেরা আরাম। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 45,
+   "name": "Premium Sweatshirt 300 GSM",
+   "category": "শীতের পোশাক",
+   "price": 850,
+   "old": 1150,
+   "keys": [
+    "সোয়েটশার্ট",
+    "sweatshirt",
+    "premium"
+   ],
+   "brand": "AhyMart",
+   "description": "৩০০ GSM প্রিমিয়াম সোয়েটশার্ট — হালকা শীত ও প্রতিদিনের স্টাইলের জন্য পারফেক্ট। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 46,
+   "name": "12-in-1 Vegetable Slicer",
+   "category": "হোম ও লিভিং",
+   "price": 2590,
+   "old": 3290,
+   "keys": [
+    "স্লাইসার",
+    "সবজি",
+    "vegetable",
+    "slicer",
+    "chopper"
+   ],
+   "brand": "AhyMart",
+   "description": "সবজি কাটা এখন মিনিটে — ১২-ইন-১ ভেজিটেবল স্লাইসার, রান্নাঘরের কাজ সহজ। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 47,
+   "name": "Vacuum Storage Bags 5-Pack with Pump",
+   "category": "হোম ও লিভিং",
+   "price": 1450,
+   "old": 1950,
+   "keys": [
+    "ভ্যাকুয়াম",
+    "ব্যাগ",
+    "vacuum",
+    "storage",
+    "bag",
+    "pump"
+   ],
+   "brand": "AhyMart",
+   "description": "কম্বল-কাপড় কম জায়গায় গুছিয়ে রাখুন — পাম্পসহ ৫টি ভ্যাকুয়াম স্টোরেজ ব্যাগ। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 48,
+   "name": "Kids School Backpack",
+   "category": "হোম ও লিভিং",
+   "price": 1150,
+   "old": 1550,
+   "keys": [
+    "স্কুল",
+    "ব্যাগ",
+    "backpack",
+    "kids",
+    "school",
+    "bag"
+   ],
+   "brand": "AhyMart",
+   "description": "বাচ্চাদের স্কুল ব্যাগ — হালকা, মজবুত ও বই-খাতার জন্য যথেষ্ট জায়গা। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
+  },
+  {
+   "id": 49,
+   "name": "Bluetooth Music Bulb Speaker",
+   "category": "গ্যাজেট",
+   "price": 850,
+   "old": 1190,
+   "keys": [
+    "মিউজিক",
+    "বাল্ব",
+    "bluetooth",
+    "music",
+    "bulb",
+    "speaker"
+   ],
+   "brand": "AhyMart",
+   "description": "বাল্বেই গান আর রঙিন আলো — ব্লুটুথ মিউজিক বাল্ব স্পিকার, ঘরে পার্টির আমেজ। Cash on delivery across Bangladesh: delivery charge ৳70 in Dhaka and ৳120 outside Dhaka, paid in advance; product price on delivery.",
+   "shipping": {
+    "dhaka_bdt": 70,
+    "outside_dhaka_bdt": 120,
+    "currency": "BDT"
+   },
+   "return_policy": "Damaged or wrong product can be returned within 7 days of delivery."
   }
  ]
 }
