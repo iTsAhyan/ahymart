@@ -54,7 +54,13 @@ img{max-width:100%}a{color:#006aff;text-decoration:none}
 .video-card h2.title{color:#fff}
 .video-card .sub{color:#c9dbfa;margin-bottom:22px}
 .video-frame{position:relative;width:100%;max-width:860px;margin:0 auto;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#000;box-shadow:0 20px 44px #00000066;border:1px solid #ffffff2e}
-.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-frame video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;object-fit:cover;background:#000}
+.video-play{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.video-play span{width:84px;height:84px;border-radius:50%;background:linear-gradient(145deg,#ff8a1e,#ff6a00);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 36px #00000080,0 0 0 10px #ffffff2e;transition:transform .15s}
+.video-play:hover span,.video-play:focus-visible span{transform:scale(1.07)}
+.video-play svg{width:34px;height:34px;fill:#fff;margin-left:5px}
+.video-play.hide{display:none}
+@media(max-width:640px){.video-play span{width:68px;height:68px}.video-play svg{width:28px;height:28px}}
 /* SECTIONS */
 section.block{margin:56px 0 0}
 .eyebrow{text-align:center;color:var(--orange);font-weight:700;letter-spacing:1px;font-size:.85rem;text-transform:uppercase}
@@ -195,7 +201,11 @@ th{color:var(--mut);font-weight:600}
 <h2 class="title">ভিডিওতে দেখুন কীভাবে আয় করবেন</h2>
 <p class="sub">মাত্র ৩০ সেকেন্ডে বুঝে নিন — পুঁজি ছাড়া শেয়ার করলেই প্রতি বিক্রিতে ৳20–50 commission।</p>
 <div class="video-frame">
-<iframe src="https://www.youtube-nocookie.com/embed/ukPWySjlNmY?rel=0" title="AhyMart Partner Program — পুঁজি ছাড়াই আয় করুন" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<video id="partnerVideo" controls playsinline preload="none" poster="assets/partner-16x9-poster.jpg" disablepictureinpicture controlslist="nodownload">
+<source src="assets/partner-16x9.mp4" type="video/mp4">
+আপনার browser-এ video চলছে না।
+</video>
+<button class="video-play" id="partnerPlay" type="button" aria-label="ভিডিও চালু করুন"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
 </div>
 </div>
 </section>
@@ -388,4 +398,14 @@ document.querySelectorAll('a[href="#apply"]').forEach(function(a){a.addEventList
 })});
 load();
 })();
-</script></body></html>
+</script><script>
+(function(){
+var v=document.getElementById('partnerVideo'),b=document.getElementById('partnerPlay');
+if(!v||!b)return;
+b.addEventListener('click',function(){b.classList.add('hide');v.play();});
+v.addEventListener('play',function(){b.classList.add('hide');});
+v.addEventListener('pause',function(){if(v.currentTime>0&&!v.ended)b.classList.remove('hide');});
+v.addEventListener('ended',function(){b.classList.remove('hide');});
+})();
+</script>
+</body></html>
