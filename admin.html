@@ -84,6 +84,7 @@ nav#sidebar.open{left:0}.content{padding:12px}}
 </section><section class="page" id="page-vcodes"><div class="card"><h3>🔑 Verification Codes (email key na thakle ekhane dekha jabe)</h3><div class="wrap"><table id="vcodes"><thead><tr><th>Identifier</th><th>Channel</th><th>Purpose</th><th>Code</th><th>Used</th><th>Expiry</th></tr></thead><tbody></tbody></table></div></div>
 </section><section class="page" id="page-users">
 <div class="card"><h3>👤 Registered Users (website account)</h3>
+<p><small>⏳ নিয়ম: account তৈরি করে ৭ দিনের মধ্যে verification না করলে account চিরতরে delete হয়ে যাবে (order থাকলে delete হবে না)। Pending user-এর পাশে কত দিন বাকি দেখানো আছে।</small></p>
 <p class="toolbar"><input id="userSearch" class="search" placeholder="🔎 Naam / email / phone khujo..." oninput="renderUsers()">
 <select id="userFilter" onchange="renderUsers()"><option value="">Sob user</option><option value="verified">Verified</option><option value="pending">Pending</option><option value="ordered">Order koreche</option></select></p>
 <div class="wrap"><table id="customUsers"><thead><tr><th>Name</th><th>Email / WhatsApp</th><th>Phone</th><th>Verified</th><th>Order</th><th>Joined</th></tr></thead><tbody></tbody></table></div></div>
@@ -184,7 +185,7 @@ function renderUsers(){
  var q=((document.getElementById('userSearch')||{}).value||'').toLowerCase(),f=(document.getElementById('userFilter')||{}).value||'';
  document.querySelector('#customUsers tbody').innerHTML=(D.users||[]).map(function(u){u._orders=userOrderCount(u);return u})
   .filter(function(u){return (!q||String((u.name||'')+(u.email||'')+(u.whatsapp||'')+(u.phone||'')).toLowerCase().indexOf(q)>=0)&&(!f||(f==='verified'&&u.verified)||(f==='pending'&&!u.verified)||(f==='ordered'&&u._orders>0))})
-  .map(function(u){return '<tr><td>'+esc(u.name||'-')+(u.district?'<br><small>'+esc([u.thana,u.district].filter(Boolean).join(', '))+'</small>':'')+'</td><td>'+esc(u.email||u.whatsapp||'-')+'</td><td>'+esc(u.phone||u.whatsapp||'-')+'</td><td><span class="badge '+(u.verified?'green':'red')+'">'+(u.verified?'verified':'pending')+'</span></td><td>'+u._orders+'</td><td><small>'+dt(u.created_at)+'</small></td></tr>'}).join('')
+  .map(function(u){return '<tr><td>'+esc(u.name||'-')+(u.district?'<br><small>'+esc([u.thana,u.district].filter(Boolean).join(', '))+'</small>':'')+'</td><td>'+esc(u.email||u.whatsapp||'-')+'</td><td>'+esc(u.phone||u.whatsapp||'-')+'</td><td><span class="badge '+(u.verified?'green':'red')+'">'+(u.verified?'verified':'pending')+'</span>'+(u.verified?'':(u._orders>0?'<br><small>order আছে, delete হবে না</small>':'<br><small>'+(function(){var d=Math.ceil((new Date(u.created_at).getTime()+7*864e5-Date.now())/864e5);return d>0?'আর '+d+' দিনে delete হবে':'শীঘ্রই delete হবে'})()+'</small>'))+'</td><td>'+u._orders+'</td><td><small>'+dt(u.created_at)+'</small></td></tr>'}).join('')
   ||'<tr><td colspan=6>Registered user nai</td></tr>';
 }
 function renderAll(){
