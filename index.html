@@ -71,10 +71,13 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
   <div class="wrap banner-wrap">
     <div class="banner-viewport">
       <div class="banner-track" id="bannerTrack">
-        <figure class="banner-slide banner-image-slide" aria-roledescription="slide" aria-label="1 of 2">
+        <figure class="banner-slide banner-image-slide" id="couponSlide" aria-roledescription="slide" aria-label="1 of 3" style="cursor:pointer" title="Coupon code copy করতে click করুন">
+          <img src="assets/banner-coupon-ahymart27.png" alt="শুভ নববর্ষ 2027 — AhyMart27 coupon-এ প্রতিটা order-এ ৳99 ছাড়, শুধু আজ ১ জানুয়ারি" width="1640" height="924" fetchpriority="high" decoding="async" draggable="false">
+        </figure>
+        <figure class="banner-slide banner-image-slide" aria-roledescription="slide" aria-label="2 of 3">
           <img src="https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/banner-main.png" alt="AhyMart — সবকিছু এক জায়গায়, সারাদেশে ক্যাশ অন ডেলিভারি" width="1640" height="924" fetchpriority="high" decoding="async" draggable="false">
         </figure>
-        <figure class="banner-slide banner-image-slide" aria-roledescription="slide" aria-label="2 of 2">
+        <figure class="banner-slide banner-image-slide" aria-roledescription="slide" aria-label="3 of 3">
           <img src="https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/banner-account.png" alt="AhyMart.com-এ অ্যাকাউন্ট তৈরি করলেই প্রতিটি অর্ডারে ডিসকাউন্ট" width="1640" height="924" loading="eager" decoding="async" draggable="false">
         </figure>
       </div>
@@ -84,6 +87,15 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;save(
 </section>
 <script>
 (function(){
+  var cs=document.getElementById('couponSlide');
+  if(cs){
+    if(Date.now()>new Date('2027-01-01T23:59:59+06:00').getTime()){cs.remove();}
+    else{cs.addEventListener('click',function(){
+      function done(){var t=document.createElement('div');t.textContent='✅ Coupon code copy হয়েছে: AhyMart27';t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0b1a3a;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,.35)';document.body.appendChild(t);setTimeout(function(){t.remove();},2600);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText('AhyMart27').then(done).catch(done);}
+      else{var i=document.createElement('input');i.value='AhyMart27';document.body.appendChild(i);i.select();try{document.execCommand('copy');}catch(e){}i.remove();done();}
+    });}
+  }
   var slider=document.getElementById('bannerSlider');if(!slider)return;
   var track=document.getElementById('bannerTrack');
   var slides=track.children,dotsWrap=document.getElementById('bannerDots');
