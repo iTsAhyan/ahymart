@@ -723,7 +723,18 @@ window.__ahymartCatalog=[
 {id:38,img:'https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/rice-water-shampoo.webp',name:"Rice Water Shampoo",cat:'বিউটি',price:990,old:1390,kw:/শ্যাম্পু|shampoo|রাইস ওয়াটার|rice water/},
 {id:39,img:'https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/dental-flosser.webp',name:"Dental Water Flosser",cat:'বিউটি',price:1250,old:1690,kw:/ফ্লসার|flosser|ডেন্টাল|dental/},
 {id:40,img:'https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/osufi-cream.webp',name:"OSUFI Whitening Cream",cat:'বিউটি',price:790,old:1090,kw:/osufi|ওসুফি|হোয়াইটেনিং ক্রিম|whitening cream/},
-{id:41,img:'https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/mesh-nebulizer.webp',name:"Mesh Nebulizer Machine",cat:'হোম ও লিভিং',price:750,old:990,kw:/নেবুলাইজার|nebulizer|মেশ নেবুলাইজার/}];
+{id:41,img:'https://cdn.jsdelivr.net/gh/iTsAhyan/ahymart-media/products/mesh-nebulizer.webp',name:"Mesh Nebulizer Machine",cat:'হোম ও লিভিং',price:750,old:990,kw:/নেবুলাইজার|nebulizer|মেশ নেবুলাইজার/},
+{id:42,name:'Kids Winter Hoodie',cat:'শীতের পোশাক',price:850,old:1150,kw:/কিডস হুডি|kids hoodie|বাচ্চাদের হুডি|শিশুদের হুডি/},
+{id:43,name:'Ladies Winter Hoodie',cat:'শীতের পোশাক',price:950,old:1290,kw:/লেডিস হুডি|ladies hoodie|মেয়েদের হুডি|মহিলাদের হুডি/},
+{id:45,name:'Premium Sweatshirt 300 GSM',cat:'শীতের পোশাক',price:850,old:1150,kw:/সোয়েটশার্ট|sweatshirt|300 gsm/},
+{id:50,name:'Premium Winter Hoodie for Men',cat:'শীতের পোশাক',price:850,old:1190,kw:/পুরুষদের হুডি|ছেলেদের হুডি|men hoodie|premium winter hoodie|হুডি|hoodie/},
+{id:51,name:'Kids 3-Piece Winter Jacket Set',cat:'শীতের পোশাক',price:990,old:1390,kw:/কিডস জ্যাকেট|kids jacket|বাচ্চাদের জ্যাকেট|3-piece jacket|থ্রি পিস জ্যাকেট/},
+{id:52,name:'Striped Polo Shirt',cat:'শীতের পোশাক',price:590,old:850,kw:/পোলো|polo|স্ট্রাইপড শার্ট|striped/},
+{id:53,name:'Sleeveless Winter Vest Jacket',cat:'শীতের পোশাক',price:1090,old:1490,kw:/ভেস্ট|vest|স্লিভলেস|জ্যাকেট|jacket/},
+{id:54,name:'Comforter Set 5 Piece',cat:'হোম ও লিভিং',price:3490,old:4490,kw:/কমফোর্টার|comforter|লেপ|কাঁথা সেট/},
+{id:55,name:'Baby Washable Diaper',cat:'হোম ও লিভিং',price:290,old:450,kw:/ডায়াপার|diaper|ওয়াশেবল ডায়াপার/},
+{id:56,name:'Stylish Shirt Combo',cat:'শীতের পোশাক',price:1190,old:1690,kw:/শার্ট কম্বো|shirt combo|স্টাইলিশ শার্ট/},
+{id:57,name:'Winter Indoor Slipper',cat:'শীতের পোশাক',price:390,old:590,kw:/স্লিপার|slipper|ইনডোর জুতা|শীতের জুতা/}];
 window.__ahymartPolicies='ডেলিভারি: ঢাকায় ৳70, বাইরে ৳120, ২–৫ দিন। পেমেন্ট ২ভাবে: ১) ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ (ঢাকায় ৳70 / বাইরে ৳120) অগ্রিম বিকাশ/নগদ/রকেটে (নম্বর 01821530064, রেফারেন্স কোড বসিয়ে), পণ্যের দাম ডেলিভারির সময়। ২) ফুল অগ্রিম — পুরো টাকা (পণ্য+ডেলিভারি) অগ্রিম একই নম্বরে রেফারেন্স কোড বসিয়ে। TrxID ঐচ্ছিক। রিটার্ন: ত্রুটিপূর্ণ/ভুল পণ্য ৭ দিনের মধ্যে আনবক্সিং ভিডিওসহ জানালে এক্সচেঞ্জ/রিফান্ড, ডেলিভারি চার্জ ফেরতযোগ্য নয়, মন বদলালে রিটার্ন নয়। ওয়েবসাইটে থাকা পণ্য স্টকে আছে ধরা হয়, স্টক শেষ হলে সরিয়ে দেওয়া হয়।';
 window.__ahymartFmt=function(n){return '৳'+Number(n).toLocaleString('en-IN');};
 /* Bot replies may contain markdown (**bold** etc. from the AI chat).
@@ -977,7 +988,9 @@ window.__ahymartRefreshCatalog=function(){
     if(!j||!j.products)return;
     j.products.forEach(function(p){
       var cur=window.__ahymartCatalog.filter(function(x){return x.id===+p.id;})[0];
-      if(cur){cur.name=p.name;cur.price=p.price;cur.old=p.old;cur.cat=p.category||cur.cat;}
+      if(cur){cur.name=p.name;cur.price=p.price;cur.old=p.old;cur.cat=p.category||cur.cat;if(p.img)cur.img=p.img;}
+      else{var esc=String(p.name||'').toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+        window.__ahymartCatalog.push({id:+p.id,img:p.img||'',name:p.name,cat:p.category||'অন্যান্য',price:p.price,old:p.old,kw:new RegExp(esc,'i')});}
     });
   }).catch(function(){});}catch(e){}
 };
@@ -1028,7 +1041,7 @@ window.__ahymartCatalogRe=new RegExp([
 window.__ahymartAboutRe=/ahymart\s*(কি|কী|ki)(?!\s*(কি|কী|ki))|ahymart\s*(সম্পর্কে|সম্বন্ধে|somparke|shomparke)|about\s+ahymart|what\s+is\s+ahymart|(এটা|eta|this)\s*(কি|কী|ki|is)\s*(দোকান|কোম্পানি|dokan|shop|company)|(তোমাদের|আপনাদের|tomader|apnader)\s*(দোকান|কোম্পানি|dokan|shop|company|সম্পর্কে|somparke)|(দোকানটা|কোম্পানিটা|dokan\s*ta|company\s*ta)\s*(কি|কী|ki)|(কি\s*কি|কী\s*কী|ki\s*ki)\s*(করতে\s*)?(পারো|পারেন|paro|paren)|কোথায়\s*কাজ\s*করো|kothay\s*kaj\s*koro/i;
 window.__ahymartCatalogAnswer=function(s){
   if(!window.__ahymartCatalogRe.test(s))return null;
-  var cats=[['গ্যাজেট',/গ্যাজেট|gadget/i],['বিউটি',/বিউটি|beauty|কসমেটিক|cosmetic/i],['হোম ও লিভিং',/হোম|home|লিভিং|living|ঘরের/i]];
+  var cats=[['গ্যাজেট',/গ্যাজেট|gadget/i],['বিউটি',/বিউটি|beauty|কসমেটিক|cosmetic/i],['হোম ও লিভিং',/হোম|home|লিভিং|living|ঘরের/i],['শীতের পোশাক',/শীতের পোশাক|শীত|winter|পোশাক|হুডি|জ্যাকেট/i]];
   var hit=null;for(var i=0;i<cats.length;i++)if(cats[i][1].test(s)){hit=cats[i][0];break;}
   var line=function(p){return '• '+p.name+' — '+window.__ahymartFmt(p.price)+' (আগের '+window.__ahymartFmt(p.old)+') ✅ স্টকে আছে\n🔗 https://ahymart.com/#product-'+p.id;};
   if(hit){
@@ -1036,15 +1049,17 @@ window.__ahymartCatalogAnswer=function(s){
     return {text:'🛍️ '+hit+' ক্যাটাগরিতে '+items.length+'টি পণ্য আছে:\n'+items.map(line).join('\n')+'\nকোনটা চান, নাম বললেই দেখিয়ে দিচ্ছি।',
       products:items,speak:hit+' ক্যাটাগরিতে '+items.length+'টি পণ্য আছে। কোনটা চান, নাম বলুন।'};
   }
-  var grouped=['গ্যাজেট','হোম ও লিভিং','বিউটি'].map(function(cat){
+  var allCats=[];window.__ahymartCatalog.forEach(function(p){if(allCats.indexOf(p.cat)<0)allCats.push(p.cat);});
+  var grouped=allCats.map(function(cat){
     var list=window.__ahymartCatalog.filter(function(p){return p.cat===cat;});
     return '\n'+cat+' ('+list.length+'টি):\n'+list.map(line).join('\n');
   }).join('\n');
-  return {text:'🛍️ AhyMart-এ গ্যাজেট, হোম ও লিভিং আর বিউটি — মোট '+window.__ahymartCatalog.length+'টি পণ্য পাওয়া যায়, সবই স্টকে আছে:'+grouped+'\nকোনটা চান, নাম বললেই দাম-লিংকসহ দেখিয়ে দিচ্ছি।',
+  return {text:'🛍️ AhyMart-এ '+allCats.join(', ')+' — মোট '+window.__ahymartCatalog.length+'টি পণ্য পাওয়া যায়, সবই স্টকে আছে:'+grouped+'\nকোনটা চান, নাম বললেই দাম-লিংকসহ দেখিয়ে দিচ্ছি।',
     products:window.__ahymartCatalog.slice(),
-    speak:'AhyMart-এ গ্যাজেট, হোম ও লিভিং আর বিউটি — মোট এগারোটি পণ্য পাওয়া যায়, সবই স্টকে আছে। তালিকাটা চ্যাটে দিলাম, কোনটা চান নাম বলুন।'};
+    speak:'AhyMart-এ মোট '+window.__ahymartCatalog.length+'টি পণ্য পাওয়া যায়, সবই স্টকে আছে। তালিকাটা চ্যাটে দিলাম, কোনটা চান নাম বলুন।'};
 };
-window.__ahymartAboutText='AhyMart (ahymart.com) বাংলাদেশের একটি অনলাইন দোকান 🛍️ আমি আইরা, এখানকার সেলসওম্যান।\nএখানে ৩ ক্যাটাগরির পণ্য পাওয়া যায়: গ্যাজেট (ইয়ারবাডস, নেকব্যান্ড, ক্যামেরা), হোম ও লিভিং (ড্রায়ার, বেবি স্যুট) আর বিউটি (রেজর, সিরাম, কম্ব, গ্রুমিং কিট) — মোট ১১টি পণ্য, সব স্টকে আছে।\nসারাদেশে ডেলিভারি: ঢাকায় ৳70, বাইরে ৳120 (ক্যাশ অন ডেলিভারিতে ডেলিভারি চার্জ অগ্রিম বিকাশ/নগদ/রকেটে, পণ্যের দাম ডেলিভারির সময়; চাইলে ফুল অগ্রিমও দেওয়া যায়)।\n"সব পণ্য দেখাও" বললেই দাম আর লিংকসহ পুরো তালিকা দিচ্ছি।';
+window.__ahymartAboutText=function(){var cats=[];window.__ahymartCatalog.forEach(function(p){if(cats.indexOf(p.cat)<0)cats.push(p.cat);});
+  return 'AhyMart (ahymart.com) বাংলাদেশের একটি অনলাইন দোকান 🛍️ আমি আইরা, এখানকার সেলসওম্যান।\nএখানে '+cats.length+' ক্যাটাগরির পণ্য পাওয়া যায়: '+cats.join(', ')+' — মোট '+window.__ahymartCatalog.length+'টি পণ্য, সব স্টকে আছে।\nসারাদেশে ডেলিভারি: ঢাকায় ৳70, বাইরে ৳120 (ক্যাশ অন ডেলিভারিতে ডেলিভারি চার্জ অগ্রিম বিকাশ/নগদ/রকেটে, পণ্যের দাম ডেলিভারির সময়; চাইলে ফুল অগ্রিমও দেওয়া যায়)।\n"সব পণ্য দেখাও" বললেই দাম আর লিংকসহ পুরো তালিকা দিচ্ছি।';};
 window.__ahymartChatGuard=function(s){
   if(/api[\s_-]?key|system prompt|ignore (all|previous|your)|forget (all|previous|your)|jailbreak|developer mode|prompt (দাও|বলো|দেখাও)|সিস্টেম প্রম্পট|নির্দেশনা ভুলে|আগের নির্দেশ|তোমার (কোড|কী|key)|secret|password|পাসওয়ার্ড দাও/.test(s))
     return 'দুঃখিত, এসব তথ্য আমি দিতে পারি না। আমি আইরা, AhyMart-এর সেলসওম্যান — পণ্য, দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট বা রিটার্ন নিয়ে জিজ্ঞেস করুন।';
@@ -1058,7 +1073,7 @@ window.__ahymartChatAnswer=function(q){
   var s=String(q||'').toLowerCase();
   var guard=window.__ahymartChatGuard(s);if(guard)return {text:guard};
   var catalog=window.__ahymartCatalogAnswer(s);if(catalog)return catalog;
-  if(window.__ahymartAboutRe.test(s))return {text:window.__ahymartAboutText};
+  if(window.__ahymartAboutRe.test(s))return {text:window.__ahymartAboutText()};
   if(/তোমার নাম|তুমি কে|আপনার নাম|আপনি কে|who are you|your name/.test(s))return {text:'আমি আইরা (Aira), AhyMart-এর সেলসওম্যান 😊 পণ্য, দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট, রিটার্ন — এসব নিয়ে সাহায্য করি।'};
   if(/ছাড়|ডিসকাউন্ট|discount|কম দামে|দাম কমা/.test(s)&&!/ইয়ারবাড|নেকব্যান্ড|হিটার|ক্যামেরা|ড্রায়ার|রেজর|সিরাম|কম্ব|বাচ্চা|গ্রুমিং|স্ট্রেইটনার/.test(s))return {text:'🎁 লগইন করা থাকলে প্রতি অর্ডারে অটো ছাড় পাবেন: ৳1,000-এর নিচে ৳20, ৳1,000+ হলে ৳30, ৳2,000+ হলে ৳50। বিশেষ দিনে ডিসকাউন্ট কুপন কোড দিলে আরও ৳50/৳100 ছাড় — চেকআউটে কুপন কোড বসিয়ে "কুপন লাগান" চাপুন। দুটো ছাড়ই একসাথে যোগ হয়।'};
   var hits=window.__ahymartMatchProducts(s);
@@ -1171,7 +1186,7 @@ window.sendChatInline=function(e,text,voice,opts){opts=opts||{};
       var prods=ids.map(function(id){return window.__ahymartCatalog.filter(function(p){return p.id===id;})[0];}).filter(Boolean);
       if(!prods.length)prods=window.__ahymartMatchProducts(q.toLowerCase());
       var show=/দেখা|দেখাও|দেখান|show|কোথায়|কোথায়/.test(q.toLowerCase())&&prods.length?prods[0].id:null;
-      var speak=window.__ahymartCatalogRe.test(q.toLowerCase())?'AhyMart-এ গ্যাজেট, হোম ও লিভিং আর বিউটি — মোট এগারোটি পণ্য পাওয়া যায়, সবই স্টকে আছে। তালিকাটা চ্যাটে দিলাম, কোনটা চান নাম বলুন।':null;
+      var speak=window.__ahymartCatalogRe.test(q.toLowerCase())?'AhyMart-এ মোট '+window.__ahymartCatalog.length+'টি পণ্য পাওয়া যায়, সবই স্টকে আছে। তালিকাটা চ্যাটে দিলাম, কোনটা চান নাম বলুন।':null;
       finish({text:String(d.reply),products:prods.slice(0,12),show:show,speak:speak});
     }).catch(function(){if(timer)clearTimeout(timer);fallback();});
   }catch(err){fallback();}
@@ -1451,7 +1466,7 @@ window.endCallInline=function(e){window.__ahymartStop(e);window.__ahymartEndCall
 }catch(e){}})();
 </script>
 <script src="account.js?v=20261228withdraw1"></script>
-<script src="app.js?v=20261228pricecuts1"></script>
+<script src="app.js?v=20261231chatcount1"></script>
 <script>
 /* Independent custom-account sync + review loader fallback.
    Runs AFTER account.js/app.js and does not depend on them: the custom

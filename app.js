@@ -541,26 +541,27 @@ const CATALOG_RE=new RegExp([
 const ABOUT_RE=/ahymart\s*(কি|কী|ki)(?!\s*(কি|কী|ki))|ahymart\s*(সম্পর্কে|সম্বন্ধে|somparke|shomparke)|about\s+ahymart|what\s+is\s+ahymart|(এটা|eta|this)\s*(কি|কী|ki|is)\s*(দোকান|কোম্পানি|dokan|shop|company)|(তোমাদের|আপনাদের|tomader|apnader)\s*(দোকান|কোম্পানি|dokan|shop|company|সম্পর্কে|somparke)|(দোকানটা|কোম্পানিটা|dokan\s*ta|company\s*ta)\s*(কি|কী|ki)|(কি\s*কি|কী\s*কী|ki\s*ki)\s*(করতে\s*)?(পারো|পারেন|paro|paren)|কোথায়\s*কাজ\s*করো|kothay\s*kaj\s*koro/i;
 function catalogAnswer(s){
   if(!CATALOG_RE.test(s))return null;
-  const cats=[["গ্যাজেট",/গ্যাজেট|gadget/i],["বিউটি",/বিউটি|beauty|কসমেটিক|cosmetic/i],["হোম ও লিভিং",/হোম|home|লিভিং|living|ঘরের/i]];
+  const cats=[["গ্যাজেট",/গ্যাজেট|gadget/i],["বিউটি",/বিউটি|beauty|কসমেটিক|cosmetic/i],["হোম ও লিভিং",/হোম|home|লিভিং|living|ঘরের/i],["শীতের পোশাক",/শীতের পোশাক|শীত|winter|পোশাক|হুডি|জ্যাকেট/i]];
   const hit=(cats.find(([,re])=>re.test(s))||[])[0];
   const line=p=>"• "+p.name+" — "+fmt(p.price)+" (আগের "+fmt(p.old)+") ✅ স্টকে আছে\n🔗 https://ahymart.com/product.html?id="+p.id;
   if(hit){
     const items=PRODUCTS.filter(p=>p.cat===hit);
     return "🛍️ "+hit+" ক্যাটাগরিতে "+items.length+"টি পণ্য আছে:\n"+items.map(line).join("\n")+"\nকোনটা চান, নাম বললেই দেখিয়ে দিচ্ছি।";
   }
-  const grouped=["গ্যাজেট","হোম ও লিভিং","বিউটি"].map(cat=>{
+  const allCats=[...new Set(PRODUCTS.map(p=>p.cat))];
+  const grouped=allCats.map(cat=>{
     const list=PRODUCTS.filter(p=>p.cat===cat);
     return "\n"+cat+" ("+list.length+"টি):\n"+list.map(line).join("\n");
   }).join("\n");
-  return "🛍️ AhyMart-এ গ্যাজেট, হোম ও লিভিং আর বিউটি — মোট "+PRODUCTS.length+"টি পণ্য পাওয়া যায়, সবই স্টকে আছে:"+grouped+"\nকোনটা চান, নাম বললেই দাম-লিংকসহ দেখিয়ে দিচ্ছি।";
+  return "🛍️ AhyMart-এ "+allCats.join(", ")+" — মোট "+PRODUCTS.length+"টি পণ্য পাওয়া যায়, সবই স্টকে আছে:"+grouped+"\nকোনটা চান, নাম বললেই দাম-লিংকসহ দেখিয়ে দিচ্ছি।";
 }
-const ABOUT_TEXT="AhyMart (ahymart.com) বাংলাদেশের একটি অনলাইন দোকান 🛍️ আমি আইরা, এখানকার সেলসওম্যান।\nএখানে ৩ ক্যাটাগরির পণ্য পাওয়া যায়: গ্যাজেট (ইয়ারবাডস, নেকব্যান্ড, ক্যামেরা), হোম ও লিভিং (ড্রায়ার, বেবি স্যুট) আর বিউটি (রেজর, সিরাম, কম্ব, গ্রুমিং কিট) — মোট ১১টি পণ্য, সব স্টকে আছে।\nসারাদেশে ডেলিভারি: ঢাকায় ৳70, বাইরে ৳120 (ক্যাশ অন ডেলিভারিতে ডেলিভারি চার্জ অগ্রিম বিকাশ/নগদ/রকেটে, পণ্যের দাম ডেলিভারির সময়; চাইলে ফুল অগ্রিমও দেওয়া যায়)।\n\"সব পণ্য দেখাও\" বললেই দাম আর লিংকসহ পুরো তালিকা দিচ্ছি।";
+const aboutText=()=>{const cats=[...new Set(PRODUCTS.map(p=>p.cat))];return "AhyMart (ahymart.com) বাংলাদেশের একটি অনলাইন দোকান 🛍️ আমি আইরা, এখানকার সেলসওম্যান।\nএখানে "+cats.length+" ক্যাটাগরির পণ্য পাওয়া যায়: "+cats.join(", ")+" — মোট "+PRODUCTS.length+"টি পণ্য, সব স্টকে আছে।\nসারাদেশে ডেলিভারি: ঢাকায় ৳70, বাইরে ৳120 (ক্যাশ অন ডেলিভারিতে ডেলিভারি চার্জ অগ্রিম বিকাশ/নগদ/রকেটে, পণ্যের দাম ডেলিভারির সময়; চাইলে ফুল অগ্রিমও দেওয়া যায়)।\n\"সব পণ্য দেখাও\" বললেই দাম আর লিংকসহ পুরো তালিকা দিচ্ছি।";};
 function answer(q){
   const s=q.toLowerCase();
   if(/api[\s_-]?key|system prompt|ignore (all|previous|your)|jailbreak|developer mode|সিস্টেম প্রম্পট|secret|password|পাসওয়ার্ড দাও/.test(s))return "দুঃখিত, এসব তথ্য আমি দিতে পারি না। আমি আইরা, AhyMart-এর সেলসওম্যান — পণ্য, দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট বা রিটার্ন নিয়ে জিজ্ঞেস করুন।";
   if(/বোকাচোদা|মাদারচোদ|খানকি|চুদ|হারামি|fuck|shit|bitch|bastard/.test(s))return "আমি ভদ্রভাবে সাহায্য করতে এসেছি 😊 অনুগ্রহ করে ভদ্র ভাষায় পণ্য বা অর্ডার নিয়ে জিজ্ঞেস করুন।";
   const catalog=catalogAnswer(s);if(catalog)return catalog;
-  if(ABOUT_RE.test(s))return ABOUT_TEXT;
+  if(ABOUT_RE.test(s))return aboutText();
   if(/তোমার নাম|তুমি কে|আপনার নাম|আপনি কে|who are you/.test(s))return "আমি আইরা (Aira), AhyMart-এর সেলসওম্যান 😊";
   if(/যোগাযোগ|contact|মেসেঞ্জার|messenger|ফেসবুক|facebook|whatsapp|হোয়াটসঅ্যাপ|নম্বর|ফোন|ইমেইল|email/.test(s))return "📞 যোগাযোগ:\n📘 ফেসবুক পেজ: https://www.facebook.com/profile.php?id=61597784124546\n💙 মেসেঞ্জার: https://m.me/61597784124546\n💚 WhatsApp: +8801865185165 (https://wa.me/8801865185165)\n✉️ ইমেইল: support@ahymart.com";
   const hits=PRODUCTS.filter(p=>(p.name+" "+p.bn+" "+keywords(p)).toLowerCase().split(/\s+/).some(w=>w.length>2&&s.includes(w))).slice(0,4);
