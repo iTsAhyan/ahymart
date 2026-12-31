@@ -52,6 +52,10 @@ const TABLES = {
     cols: ["id", "provider", "amount", "trxid", "reference", "sender_phone", "raw_sender", "raw_message", "status", "matched_claim_id", "created_at"],
     intId: true,
   },
+  sms_log: {
+    cols: ["id", "sender", "provider", "amount", "trxid", "reference", "status", "detail", "raw_message", "queue_pending", "created_at"],
+    intId: true,
+  },
   support_messages: {
     cols: ["id", "user_id", "name", "number", "whatsapp", "type", "message", "reply", "status", "created_at", "replied_at"],
     intId: true,
@@ -108,6 +112,11 @@ const TABLES = {
 export async function ensureTables(env, sqls) {
   if (!hasD1(env)) return; // Supabase fallback: tables must pre-exist
   for (const sql of sqls) await runSql(env, sql, []);
+}
+export async function ensureSmsLogTable(env) {
+  await ensureTables(env, [
+    "CREATE TABLE IF NOT EXISTS sms_log (id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT, provider TEXT, amount INTEGER, trxid TEXT, reference TEXT, status TEXT, detail TEXT, raw_message TEXT, queue_pending INTEGER, created_at TEXT)"
+  ]);
 }
 export function hasD1(env) {
   return !!(env && (env.DB || (env.CF_ACCOUNT_ID && env.CF_D1_ID && env.CF_API_TOKEN)));

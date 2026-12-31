@@ -1,7 +1,7 @@
 // /api/admin — admin panel data + mutations, D1 via _db.js.
 // Auth: custom-auth session token (POST /api/auth?action=login) whose
 // ahymart_users email is allowlisted. Replaces direct Supabase REST + RLS.
-import { db } from "./_db.js";
+import { db, ensureSmsLogTable } from "./_db.js";
 import { requireAdmin } from "./admin-guard.js";
 import { ensurePartnerTables, syncCommissionForOrder } from "./partner.js";
 const J = (o, s = 200) => Response.json(o, { status: s, headers: { "Cache-Control": "no-store" } });
@@ -15,7 +15,7 @@ export async function onRequest({ request, env }) {
   const url = new URL(request.url);
   try {
     if (request.method === "GET" && (url.searchParams.get("action") || "data") === "data") {
-      await ensurePartnerTables(env).catch(()=>{});
+      await ensurePartnerTables(env).catch(()=>{}); await ensureSmsLogTable(env).catch(()=>{});
       const [orders, payment_claims, sms_payments, page_views, profiles, banned_users,
         coupons, support_messages, verification_codes, ahymart_users, notifications] = await Promise.all([
         safe(db(env, "/orders?select=*&order=id.desc&limit=1000")),
@@ -30,6 +30,7 @@ export async function onRequest({ request, env }) {
         safe(db(env, "/ahymart_users?select=id,name,email,whatsapp,verified,phone,district,thana,address,created_at&order=created_at.desc&limit=500")),
         safe(db(env, "/notifications?select=*&order=created_at.desc&limit=100")),
       ]);
+      const sms_log = await safe(db(env, "/sms_log?select=*&order=created_at.desc&limit=300"));
       const [partners, commissions, withdraws, seller_interest] = await Promise.all([
         safe(db(env, "/partners?select=*&order=created_at.desc&limit=500")),
         safe(db(env, "/commissions?select=*&order=created_at.desc&limit=500")),
@@ -38,7 +39,7 @@ export async function onRequest({ request, env }) {
       ]);
       return J({ success: true, email: admin.email, orders, payment_claims, sms_payments,
         page_views, profiles, banned_users, coupons, support_messages,
-        verification_codes, ahymart_users, notifications, partners, commissions, withdraws, seller_interest });
+        verification_codes, ahymart_users, notifications, sms_log, partners, commissions, withdraws, seller_interest });
     }
     if (request.method === "GET" && url.searchParams.get("action") === "connections") {
       const probe = async (name, number, target) => {
