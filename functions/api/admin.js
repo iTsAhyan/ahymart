@@ -5,6 +5,7 @@ import { db, ensureSmsLogTable } from "./_db.js";
 import { requireAdmin } from "./admin-guard.js";
 import { ensurePartnerTables, syncCommissionForOrder } from "./partner.js";
 import { purgeExpiredUnverified } from "./purge.js";
+import { ensureNewYearCoupon } from "./coupon.js";
 const J = (o, s = 200) => Response.json(o, { status: s, headers: { "Cache-Control": "no-store" } });
 const str = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
 const intId = v => { const n = parseInt(v, 10); return Number.isInteger(n) && n > 0 ? n : null; };
@@ -16,7 +17,7 @@ export async function onRequest({ request, env }) {
   const url = new URL(request.url);
   try {
     if (request.method === "GET" && (url.searchParams.get("action") || "data") === "data") {
-      await ensurePartnerTables(env).catch(()=>{}); await ensureSmsLogTable(env).catch(()=>{});
+      await ensurePartnerTables(env).catch(()=>{}); await ensureSmsLogTable(env).catch(()=>{}); await ensureNewYearCoupon(env).catch(()=>{});
       const purged = await purgeExpiredUnverified(env);
       const [orders, payment_claims, sms_payments, page_views, profiles, banned_users,
         coupons, support_messages, verification_codes, ahymart_users, notifications] = await Promise.all([
@@ -74,7 +75,7 @@ export async function onRequest({ request, env }) {
       case "coupon-create": {
         const code = str(b.code, 40).toUpperCase();
         const amount = parseInt(b.amount, 10);
-        if (!code || ![50, 100].includes(amount)) return J({ success: false, message: "coupon code/amount ভুল" }, 400);
+        if (!code || ![50, 99, 100].includes(amount)) return J({ success: false, message: "coupon code/amount ভুল" }, 400);
         await db(env, "/coupons", { method: "POST", body: JSON.stringify({
           code, amount, active: true,
           expires_at: b.expires_at || null,
