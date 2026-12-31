@@ -4,6 +4,7 @@
 import { db, ensureSmsLogTable } from "./_db.js";
 import { requireAdmin } from "./admin-guard.js";
 import { ensurePartnerTables, syncCommissionForOrder } from "./partner.js";
+import { purgeExpiredUnverified } from "./purge.js";
 const J = (o, s = 200) => Response.json(o, { status: s, headers: { "Cache-Control": "no-store" } });
 const str = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
 const intId = v => { const n = parseInt(v, 10); return Number.isInteger(n) && n > 0 ? n : null; };
@@ -16,6 +17,7 @@ export async function onRequest({ request, env }) {
   try {
     if (request.method === "GET" && (url.searchParams.get("action") || "data") === "data") {
       await ensurePartnerTables(env).catch(()=>{}); await ensureSmsLogTable(env).catch(()=>{});
+      const purged = await purgeExpiredUnverified(env);
       const [orders, payment_claims, sms_payments, page_views, profiles, banned_users,
         coupons, support_messages, verification_codes, ahymart_users, notifications] = await Promise.all([
         safe(db(env, "/orders?select=*&order=id.desc&limit=1000")),
@@ -37,7 +39,7 @@ export async function onRequest({ request, env }) {
         safe(db(env, "/withdraws?select=*&order=created_at.desc&limit=500")),
         safe(db(env, "/seller_interest?select=*&order=created_at.desc&limit=500")),
       ]);
-      return J({ success: true, email: admin.email, orders, payment_claims, sms_payments,
+      return J({ success: true, email: admin.email, purged_unverified: purged, orders, payment_claims, sms_payments,
         page_views, profiles, banned_users, coupons, support_messages,
         verification_codes, ahymart_users, notifications, sms_log, partners, commissions, withdraws, seller_interest });
     }

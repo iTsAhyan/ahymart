@@ -1,5 +1,6 @@
 import { db } from "./_db.js";
 import { syncCommissionForOrder } from "./partner.js";
+import { purgeExpiredUnverified } from "./purge.js";
 const enc=new TextEncoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 async function sha(s){return hex(await crypto.subtle.digest("SHA-256",enc.encode(s)))}
@@ -56,6 +57,7 @@ export async function onRequest({request,env}){
     if(!id)return J({success:false,message:channel==="email"?"সঠিক ইমেইল দিন":"সঠিক WhatsApp নম্বর দিন"},400);
     if(!b.name||String(b.name).trim().length<3)return J({success:false,message:"নাম দিন"},400);
     if(!b.password||String(b.password).length<6)return J({success:false,message:"পাসওয়ার্ড কমপক্ষে ৬ অক্ষর"},400);
+    await purgeExpiredUnverified(env);
     let u=await userBy(env,id,channel);
     if(u&&u.verified)return J({success:false,message:"এই অ্যাকাউন্ট আগে থেকেই আছে, লগইন করুন"},409);
     const row={name:String(b.name).trim(),password_hash:await hashPw(String(b.password)),verified:false,phone:channel==="whatsapp"?id:"",updated_at:new Date().toISOString()};
@@ -63,7 +65,7 @@ export async function onRequest({request,env}){
     if(u)await db(env,"/ahymart_users?id=eq."+u.id,{method:"PATCH",body:JSON.stringify(row)});
     else await db(env,"/ahymart_users",{method:"POST",body:JSON.stringify(row)});
     const c=await issueCode(env,id,channel,"register",b.captcha_ok);
-    return J({success:!c.error,...c,channel,identifier:id,message:c.captcha?"Captcha পূরণ করে আবার চেষ্টা করুন":c.error||(channel==="email"?(c.sent?"কোড ইমেইলে পাঠানো হয়েছে। Spam/Junk folder-ও চেক করুন।":"কোড তৈরি হয়েছে (email key নেই, admin panel-এ দেখা যাবে)। Spam folder চেক করুন।"):"WhatsApp-এ মেসেজটি ১০ মিনিটের মধ্যে পাঠান।")},c.error?429:200)}
+    return J({success:!c.error,...c,channel,identifier:id,message:c.captcha?"Captcha পূরণ করে আবার চেষ্টা করুন":c.error||(channel==="email"?(c.sent?"কোড ইমেইলে পাঠানো হয়েছে। Spam/Junk folder-ও চেক করুন।":"কোড তৈরি হয়েছে (email key নেই, admin panel-এ দেখা যাবে)। Spam folder চেক করুন।"):"WhatsApp-এ মেসেজটি ১০ মিনিটের মধ্যে পাঠান।")+" ৭ দিনের মধ্যে verify না করলে account delete হয়ে যাবে।"},c.error?429:200)}
   if(action==="resend"){
     const channel=b.channel==="whatsapp"?"whatsapp":"email";const id=normId(b.identifier,channel);if(!id)return J({success:false},400);
     const c=await issueCode(env,id,channel,b.purpose==="reset"?"reset":"register",b.captcha_ok);
@@ -78,9 +80,10 @@ export async function onRequest({request,env}){
     return J({success:true,verified:!!(u&&u.verified)})}
   if(action==="login"){
     const channel=b.channel==="whatsapp"?"whatsapp":"email";const id=normId(b.identifier,channel);if(!id)return J({success:false,message:"সঠিক তথ্য দিন"},400);
+    await purgeExpiredUnverified(env);
     const u=await userBy(env,id,channel);
     if(!u||!await checkPw(String(b.password||""),u.password_hash))return J({success:false,message:"ইমেইল/নম্বর বা পাসওয়ার্ড ভুল"},401);
-    if(!u.verified)return J({success:false,message:"অ্যাকাউন্ট verified নয়। আগে verification সম্পন্ন করুন।",unverified:true,channel,identifier:id},403);
+    if(!u.verified)return J({success:false,message:"অ্যাকাউন্ট verified নয়। আগে verification সম্পন্ন করুন। ৭ দিনের মধ্যে verify না করলে account delete হয়ে যাবে।",unverified:true,channel,identifier:id},403);
     return J({success:true,...await makeSession(env,u)})}
   if(action==="forgot"){
     const channel=b.channel==="whatsapp"?"whatsapp":"email";const id=normId(b.identifier,channel);if(!id)return J({success:false},400);
