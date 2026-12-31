@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{padding:7px;bor
 .wrap{overflow-x:auto}h3{margin:4px 0 10px}.bar-row{display:flex;align-items:center;gap:8px;font-size:.82rem;margin:3px 0}
 .bar{height:14px;background:#ff7a00;border-radius:4px;min-width:2px}.bar.blue{background:#2f6fed}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:1000px){.two{grid-template-columns:1fr}}
-small{color:#778}.search{width:100%;max-width:420px}
+small{color:#778}tr.warn td{background:#fff7e8}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar input,.toolbar select{margin:0}.search{width:100%;max-width:420px}
 .conn{display:flex;gap:14px;align-items:center}.dot{width:16px;height:16px;border-radius:50%;flex:0 0 16px;background:#bbb}
 .dot.online{background:#12805c;box-shadow:0 0 0 5px #12805c22}.dot.offline{background:#d92d20;box-shadow:0 0 0 5px #d92d2022}.dot.pairing{background:#ff7a00;box-shadow:0 0 0 5px #ff7a0022}
 @media(max-width:820px){#menuBtn{display:block}nav#sidebar{position:fixed;left:-250px;top:53px;z-index:25;transition:left .2s;box-shadow:4px 0 18px #0003}
@@ -63,7 +63,12 @@ nav#sidebar.open{left:0}.content{padding:12px}}
  <div class="card"><h3>🚫 Banned Users</h3>
   <p><input id="banMobile" placeholder="Mobile 01..."> <input id="banEmail" placeholder="Email (optional)"> <input id="banReason" placeholder="Reason"> <button class="red" onclick="banUser()">Ban</button></p>
   <div class="wrap"><table id="banned"><thead><tr><th>Mobile / Email</th><th>Reason</th><th>Time</th><th></th></tr></thead><tbody></tbody></table></div></div>
- <div class="card"><h3>📩 SMS Payments</h3><div class="wrap"><table id="sms"><thead><tr><th>Provider</th><th>Amount</th><th>TrxID</th><th>Reference</th><th>Status</th><th>Time</th></tr></thead><tbody></tbody></table></div></div>
+ <div class="card"><h3>📩 SMS Forwarder Log (forward howa sob SMS)</h3>
+  <div class="grid" id="smsStats" style="margin-bottom:10px"></div>
+  <p class="toolbar"><input id="smsSearch" class="search" placeholder="🔎 Sender / TrxID / reference khujo..." oninput="renderSms()">
+  <select id="smsFilter" onchange="renderSms()"><option value="">Sob status</option><option value="matched">✅ Matched</option><option value="unmatched">⚠️ Unmatched</option><option value="ignored">Ignored</option><option value="duplicate">Duplicate</option><option value="test">App Test</option></select></p>
+  <p><small>Phone theke forward hoye server-e asha prottek SMS ekhane thakbe. Jeta forward hoyni (app queue-te atke ache) seta server dekhte pay na — app-er pending count dekho.</small></p>
+  <div class="wrap"><table id="sms"><thead><tr><th>Sender</th><th>Provider</th><th>Amount</th><th>TrxID</th><th>Reference</th><th>Status</th><th>Time</th></tr></thead><tbody></tbody></table></div></div>
 </div>
 </section><section class="page" id="page-coupons"><div class="card"><h3>🎟️ Discount Coupons (bishesh din)</h3>
 <p><input id="cpCode" placeholder="Code (EID100)" style="text-transform:uppercase">
@@ -77,8 +82,12 @@ nav#sidebar.open{left:0}.content{padding:12px}}
 <p><input id="ntTitle" placeholder="Title" style="width:100%"><input id="ntBody" placeholder="Message" style="width:100%">
 <button class="green" onclick="broadcast()">Notification Pathao</button> <span id="ntMsg"></span></p></div>
 </section><section class="page" id="page-vcodes"><div class="card"><h3>🔑 Verification Codes (email key na thakle ekhane dekha jabe)</h3><div class="wrap"><table id="vcodes"><thead><tr><th>Identifier</th><th>Channel</th><th>Purpose</th><th>Code</th><th>Used</th><th>Expiry</th></tr></thead><tbody></tbody></table></div></div>
-<div class="card"><h3>👤 AhyMart Users (custom auth)</h3><div class="wrap"><table id="customUsers"><thead><tr><th>Name</th><th>Email / WhatsApp</th><th>Verified</th><th>Phone</th></tr></thead><tbody></tbody></table></div></div>
-</section><section class="page" id="page-users"><div class="card"><h3>👤 Recent Customers (account)</h3><div class="wrap"><table id="profiles"><thead><tr><th>Name</th><th>Phone</th><th>District</th><th>Address</th></tr></thead><tbody></tbody></table></div></div>
+</section><section class="page" id="page-users">
+<div class="card"><h3>👤 Registered Users (website account)</h3>
+<p class="toolbar"><input id="userSearch" class="search" placeholder="🔎 Naam / email / phone khujo..." oninput="renderUsers()">
+<select id="userFilter" onchange="renderUsers()"><option value="">Sob user</option><option value="verified">Verified</option><option value="pending">Pending</option><option value="ordered">Order koreche</option></select></p>
+<div class="wrap"><table id="customUsers"><thead><tr><th>Name</th><th>Email / WhatsApp</th><th>Phone</th><th>Verified</th><th>Order</th><th>Joined</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>👥 Customer Profile (order theke)</h3><div class="wrap"><table id="profiles"><thead><tr><th>Name</th><th>Phone</th><th>District</th><th>Address</th></tr></thead><tbody></tbody></table></div></div>
 </section><section class="page" id="page-partner">
 <div class="card"><h3>🤝 Partner Applications / Partners</h3><div class="wrap"><table id="partners"><thead><tr><th>Name</th><th>Contact</th><th>Ref</th><th>Payment</th><th>Email / WhatsApp</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
 <div class="card"><h3>💸 Withdraw Requests</h3><div class="wrap"><table id="withdraws"><thead><tr><th>Partner</th><th>Amount</th><th>Method / Number</th><th>Status</th><th>Time</th><th>Action</th></tr></thead><tbody></tbody></table></div></div>
@@ -89,7 +98,7 @@ nav#sidebar.open{left:0}.content{padding:12px}}
 var ADMINS=['ahyanarfinofficial@gmail.com','ahyancreationsltd@gmail.com'];
 var tok=localStorage.getItem('ahymart_admin_token')||'';
 var adminEmail=localStorage.getItem('ahymart_admin_email')||'';
-var D={orders:[],claims:[],sms:[],views:[],profiles:[],banned:[],coupons:[],support:[],vcodes:[],users:[],notifications:[]};
+var D={orders:[],claims:[],sms:[],views:[],profiles:[],banned:[],coupons:[],support:[],vcodes:[],users:[],notifications:[],smslog:[]};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(n){return '৳'+Number(n||0).toLocaleString('en-IN')}
 function dt(s){return s?new Date(s).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):''}
@@ -131,7 +140,7 @@ async function loadAll(){
  if(!tok)return;
  try{
   var r=await api('/api/admin?action=data');
-  D={orders:r.orders||[],claims:r.payment_claims||[],sms:r.sms_payments||[],views:r.page_views||[],profiles:r.profiles||[],banned:r.banned_users||[],coupons:r.coupons||[],support:r.support_messages||[],vcodes:r.verification_codes||[],users:r.ahymart_users||[],notifications:r.notifications||[],partners:r.partners||[],commissions:r.commissions||[],withdraws:r.withdraws||[],seller_interest:r.seller_interest||[]};
+  D={orders:r.orders||[],claims:r.payment_claims||[],sms:r.sms_payments||[],views:r.page_views||[],profiles:r.profiles||[],banned:r.banned_users||[],coupons:r.coupons||[],support:r.support_messages||[],vcodes:r.verification_codes||[],users:r.ahymart_users||[],notifications:r.notifications||[],partners:r.partners||[],commissions:r.commissions||[],withdraws:r.withdraws||[],seller_interest:r.seller_interest||[],smslog:r.sms_log||[]};
   renderAll();
  }catch(e){
   if(e.status===401||e.status===403){tok='';adminEmail='';localStorage.removeItem('ahymart_admin_token');localStorage.removeItem('ahymart_admin_email');
@@ -152,6 +161,32 @@ function chart(el,rows,dateFn,cls){
  var max=Math.max.apply(null,counts.concat([1]));
  document.getElementById(el).innerHTML=days.map(function(d,i){return '<div class="bar-row"><span style="width:74px">'+d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+'</span><div class="bar '+(cls||'')+'" style="width:'+Math.round(counts[i]/max*60)+'%"></div><b>'+counts[i]+'</b></div>'}).join('');
 }
+
+function smsRows(){
+ if((D.smslog||[]).length)return D.smslog;
+ return (D.sms||[]).map(function(s){return {sender:s.raw_sender||'-',provider:s.provider,amount:s.amount,trxid:s.trxid,reference:s.reference,status:s.status,created_at:s.created_at}});
+}
+function renderSms(){
+ var rows=smsRows(),q=((document.getElementById('smsSearch')||{}).value||'').toLowerCase(),f=(document.getElementById('smsFilter')||{}).value||'';
+ var cnt=function(st){return rows.filter(function(x){return x.status===st}).length};
+ var el=document.getElementById('smsStats');
+ if(el)el.innerHTML=[['📩 Mot SMS',rows.length,''],['✅ Matched',cnt('matched'),'green'],['⚠️ Unmatched',cnt('unmatched'),'red'],['🕐 Shesh SMS',rows.length?dt(rows[0].created_at):'ekhono nai','orange']].map(function(s){return '<div class="stat '+s[2]+'"><b>'+esc(s[1])+'</b><span>'+esc(s[0])+'</span></div>'}).join('');
+ document.querySelector('#sms tbody').innerHTML=rows.filter(function(x){return (!f||x.status===f)&&(!q||String((x.sender||'')+(x.provider||'')+(x.trxid||'')+(x.reference||'')+(x.status||'')).toLowerCase().indexOf(q)>=0)}).slice(0,200)
+  .map(function(x){var badge=x.status==='matched'?'green':x.status==='unmatched'?'red':x.status==='test'?'blue':'';
+   return '<tr'+(x.status==='unmatched'?' class="warn"':'')+'><td>'+esc(x.sender||'-')+(x.detail?'<br><small>'+esc(x.detail)+'</small>':'')+'</td><td>'+esc(x.provider||'-')+'</td><td>'+(x.amount?fmt(x.amount):'-')+'</td><td>'+esc(x.trxid||'-')+'</td><td>'+esc(x.reference||'-')+'</td><td><span class="badge '+badge+'">'+esc(x.status)+'</span></td><td><small>'+dt(x.created_at)+'</small></td></tr>'}).join('')
+  ||'<tr><td colspan=7>Ekhono kono SMS forward hoyni. App theke Test Connection dile ekhane test log dekhabe.</td></tr>';
+}
+function userOrderCount(u){
+ var mail=String(u.email||'').toLowerCase(),ph=String(u.phone||u.whatsapp||'').replace(/\D/g,'');
+ return (D.orders||[]).filter(function(o){return String(o.user_id||'')===String(u.id)||(mail&&String(o.user_email||'').toLowerCase()===mail)||(ph&&String(o.mobile||'').replace(/\D/g,'').slice(-11)===ph.slice(-11))}).length;
+}
+function renderUsers(){
+ var q=((document.getElementById('userSearch')||{}).value||'').toLowerCase(),f=(document.getElementById('userFilter')||{}).value||'';
+ document.querySelector('#customUsers tbody').innerHTML=(D.users||[]).map(function(u){u._orders=userOrderCount(u);return u})
+  .filter(function(u){return (!q||String((u.name||'')+(u.email||'')+(u.whatsapp||'')+(u.phone||'')).toLowerCase().indexOf(q)>=0)&&(!f||(f==='verified'&&u.verified)||(f==='pending'&&!u.verified)||(f==='ordered'&&u._orders>0))})
+  .map(function(u){return '<tr><td>'+esc(u.name||'-')+(u.district?'<br><small>'+esc([u.thana,u.district].filter(Boolean).join(', '))+'</small>':'')+'</td><td>'+esc(u.email||u.whatsapp||'-')+'</td><td>'+esc(u.phone||u.whatsapp||'-')+'</td><td><span class="badge '+(u.verified?'green':'red')+'">'+(u.verified?'verified':'pending')+'</span></td><td>'+u._orders+'</td><td><small>'+dt(u.created_at)+'</small></td></tr>'}).join('')
+  ||'<tr><td colspan=6>Registered user nai</td></tr>';
+}
 function renderAll(){
  var q=(document.getElementById('search').value||'').toLowerCase();
  var O=D.orders,C=D.claims,cust=customers();
@@ -165,7 +200,7 @@ function renderAll(){
  var revenue=delivered.reduce(function(s,o){return s+(+o.total||0)},0);
  var advanceCollected=C.filter(function(c){return c.status==='matched'||c.status==='approved'}).reduce(function(s,c){return s+(+c.amount||0)},0);
  var stats=[
-  ['👥 Mot Customer',cust.length,''],['👤 Account User',D.profiles.length,''],
+  ['👥 Mot Customer',cust.length,''],['👤 Registered User',(D.users||[]).length,''],['📦 Order (aj)',O.filter(function(o){return new Date(o.created_at).toDateString()===today}).length,'orange'],['⚠️ Unmatched SMS',(D.smslog||[]).filter(function(x){return x.status==='unmatched'}).length||D.sms.filter(function(x){return x.status==='unmatched'}).length,'red'],
   ['👀 Visitor (aj)',uniq(viewsToday),'orange'],['👀 Visitor (mot)',uniq(D.views),'orange'],
   ['📄 Page View (aj)',viewsToday.length,''],['📦 Mot Order',O.length,''],
   ['✅ Successful (delivered)',delivered.length,'green'],['🚚 Approved/Shipped',approved.length,'green'],
@@ -200,15 +235,14 @@ function renderAll(){
   .map(function(o){var items=(Array.isArray(o.items)?o.items:[]).map(function(it){return esc(it.name)+' ×'+esc(it.qty)}).join('<br>');
    return '<tr><td><b>'+esc(o.order_number)+'</b></td><td>'+esc(o.customer)+'<br>'+esc(o.mobile)+'<br><small>'+esc(o.address)+'</small></td><td><small>'+items+'</small></td><td>'+fmt(o.total)+'</td><td><span class="badge '+(payMethod(o)==='advance'?'blue':'')+'">'+(payMethod(o)==='advance'?'📱 Full Advance':'💵 COD (delivery adv.)')+'</span>'+(o.payment_reference?'<br><small>'+esc(o.payment_reference)+'</small>':'')+'</td><td><select onchange="setOrderStatus('+o.id+',this.value)">'+sts.map(function(s){return '<option '+(oStatus(o)===s?'selected':'')+' value="'+s+'">'+s+'</option>'}).join('')+'</select><br><button class="red small" style="margin-top:5px" onclick="deleteOrder('+o.id+')">🗑 Delete</button></td><td><small>'+dt(o.created_at)+'</small></td></tr>'}).join('')||'<tr><td colspan=7>Order nai</td></tr>';
  document.querySelector('#banned tbody').innerHTML=D.banned.map(function(b){return '<tr><td>'+esc(b.mobile||'')+'<br><small>'+esc(b.email||'')+'</small></td><td>'+esc(b.reason||'-')+'</td><td><small>'+dt(b.created_at)+'</small></td><td>'+(b.active?'<button class="green small" onclick="unban('+b.id+')">Unban</button>':'<span class="badge">unbanned</span>')+'</td></tr>'}).join('')||'<tr><td colspan=4>Keu banned na</td></tr>';
- document.querySelector('#sms tbody').innerHTML=D.sms.slice(0,50).map(function(s){return '<tr><td>'+esc(s.provider)+'</td><td>'+fmt(s.amount)+'</td><td>'+esc(s.trxid||'-')+'</td><td>'+esc(s.reference||'-')+'</td><td><span class="badge '+(s.status==='matched'?'green':'')+'">'+esc(s.status)+'</span></td><td><small>'+dt(s.created_at)+'</small></td></tr>'}).join('')||'<tr><td colspan=6>SMS nai</td></tr>';
+ renderSms();
  document.querySelector('#coupons tbody').innerHTML=(D.coupons||[]).map(function(c){var exp=c.expires_at&&new Date(c.expires_at)<new Date();
   return '<tr><td><b>'+esc(c.code)+'</b></td><td>'+fmt(c.amount)+'</td><td>'+c.used_count+' / '+(c.max_uses==null?'∞':c.max_uses)+'</td><td><small>'+(c.expires_at?dt(c.expires_at):'-')+'</small></td><td><span class="badge '+(c.active&&!exp?'green':'red')+'">'+(exp?'expired':c.active?'active':'off')+'</span></td><td>'+(c.active?'<button class="red small" onclick="setCoupon('+c.id+',false)">Deactivate</button>':'<button class="green small" onclick="setCoupon('+c.id+',true)">Activate</button>')+'</td></tr>'}).join('')||'<tr><td colspan=6>Coupon nai</td></tr>';
  document.querySelector('#supportMsgs tbody').innerHTML=(D.support||[]).map(function(m){
   return '<tr><td>'+esc(m.name)+'<br><small>'+esc(m.number)+' / WA '+esc(m.whatsapp)+'</small><br><small>'+dt(m.created_at)+'</small></td><td><span class="badge blue">'+esc(m.type)+'</span></td><td>'+esc(m.message)+'</td><td>'+(m.reply?esc(m.reply):'<input id="reply-'+m.id+'" placeholder="Reply likho" style="width:160px">')+'</td><td>'+(m.reply?'':'<button class="green small" onclick="replySupport('+m.id+')">Reply</button> ')+'<button class="red small" onclick="deleteSupport('+m.id+')">Delete</button></td></tr>'}).join('')||'<tr><td colspan=5>Support message nai</td></tr>';
  document.querySelector('#vcodes tbody').innerHTML=(D.vcodes||[]).map(function(v){
   return '<tr><td>'+esc(v.identifier)+'</td><td>'+esc(v.channel)+'</td><td>'+esc(v.purpose)+'</td><td><b>'+esc(v.code)+'</b></td><td>'+(v.used?'yes':'no')+'</td><td><small>'+dt(v.expires_at)+'</small></td></tr>'}).join('')||'<tr><td colspan=6>Code nai</td></tr>';
- document.querySelector('#customUsers tbody').innerHTML=(D.users||[]).map(function(u){
-  return '<tr><td>'+esc(u.name)+'</td><td>'+esc(u.email||u.whatsapp||'-')+'</td><td><span class="badge '+(u.verified?'green':'red')+'">'+(u.verified?'verified':'pending')+'</span></td><td>'+esc(u.phone||'-')+'</td></tr>'}).join('')||'<tr><td colspan=4>User nai</td></tr>';
+ renderUsers();
  document.querySelector('#profiles tbody').innerHTML=D.profiles.filter(function(p){return match(p.name+p.phone)}).slice(0,50)
   .map(function(p){return '<tr><td>'+esc(p.name||'-')+'</td><td>'+esc(p.phone||'-')+'</td><td>'+esc([p.thana,p.district].filter(Boolean).join(', ')||'-')+'</td><td><small>'+esc(p.address||'')+'</small></td></tr>'}).join('')||'<tr><td colspan=4>Account nai</td></tr>';
  renderPartner();
